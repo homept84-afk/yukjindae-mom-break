@@ -13,7 +13,7 @@
    *
    * 고른 것: '우리 집 거실 팝업북 diorama'
    *  - 위쪽: 크림·민트빛 수채화 엄마 휴식존 (mom_relax.jpg, 소파에서 차를 마시는 엄마) — v9 슬림 66px 배너.
-   *  - 아래쪽: 스테이지마다 랜덤으로 바뀌는 6종 탑다운 비행 배경(정글·사막·도시·바다·거실·주방) 위 플레이 필드.
+   *  - 아래쪽: 스테이지마다 랜덤으로 바뀌는 8종 탑다운 비행 배경(정글·사막·도시·바다·거실·주방·눈밭·놀이공원 중 6장 랜덤) 위 플레이 필드.
    *    v11(정통 1945 상하 방향 통일): 아빠는 아래, 디버프 피격체·보스는 위에서 아래로 내려오고, '엄마의 힐링룸' 방어선은 맨 아래!
   *    v12: 화면 여유 확보 — 전체 ~20% 축소, 디버프 내구력(HP) 차등, 동료 아빠 4종 랜덤 합류(최대 3명)·랜덤 무기(레이저/미사일/산탄), 버프 Lv3 MAX + 시간/피격 시 Lv다운!
    *    v13: 쫀득한 엄마 게이지 — 회피 회복 0% · 피격 -12~18% · 후반 자연 피로도 · 버프 회복 슬림화 → 90초 전 게임오버 가능!
@@ -44,6 +44,10 @@
    *           ③ 보스 격파 순간 0.0/0.14/0.28/0.42초 4단 연쇄 폭발(중심·좌상·우하·대폭발) + 45개 별·하트·불꽃 파티클 분수 + 3겹 충격파 링 + 0.12초 하얀/황금 히트 플래시 + playBossExplode() (저음 럼블 · 3연발 노이즈 폭발 · 승리 팡파레 도-미-솔-도)
    *           ④ 수달크림 알약은 레벨만 — '수달크림 Lv1' / 'Lv2' / 'Lv3 MAX' (배율 숫자 제거)
    *           ⑤ "엄마~!" 아이는 총알·레이저·미사일 피격 불가 — 오직 아빠가 직접 안아 막기(원 충돌)만 성공! + 0.21초마다 ctx.scale(-1, 1) 좌우 교차 반전하는 2프레임 달리기 · 통통 점프(|sin(age×13)|×6sc)
+   *    v15.5: ① 지역 목록 7개 개편 — 서울 · 경기북부·인천 · 경기남부 · 강원 · 충청 · 전라 · 경상 (부울경 삭제, 기존 저장값 '부울경'은 '경상'으로 자동 매핑)
+   *           ② 배경 8종 랜덤 풀(bg_snow.jpg 눈밭·아기 눈사람 · bg_park.jpg 놀이공원·회전목마 추가 — 한 판 6스테이지에 중복 없이 6장 랜덤) + 일반 BGM 3곡 랜덤 로테이션(트랙1 C장조 모험 · 트랙2 F장조 피크닉 · 트랙3 G장조 질주) · startGame마다 랜덤 1곡
+   *           ③ 보스 등장(spawnBoss) 순간 웅장한 단조 보스 전용 BGM(D2-Bb1-C2-A1 저음 펄스 + 빠른 단조 아르페지오 + 쿵-쾅 팀파니)으로 자동 전환 → 보스 퇴장 완료(clearBoss) 시 경쾌한 일반 BGM 복귀 · 🔊 ON/OFF · 필살기 ducking 연동
+   *           ④ 보스 HP 0 → G.bossDying 1.80초 연쇄 폭발 퇴장 — 공격 정지 · 탄막 정화(하트/별 반짝) · 0.00/0.22/0.45/0.68/0.92/1.18/1.45/1.70초 8단 연쇄 폭발(보스 몸체 랜덤 지점 + 1.70초 초대형 피날레: 3겹 충격파 링 · 별/하트/불꽃 55개 분수 · 승리 팡파레 · 점수 팝업) · 격렬한 떨림·상승·부풀기·붉음/흰색 교대 플래시 · 마지막 0.35초 페이드아웃 → 1.80초 후 제거 + 일반 BGM 복귀
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 디버프를 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -296,6 +300,11 @@
     border-color: transparent;
     color: #FFFFFF;
     box-shadow: 0 5px 12px rgba(29, 99, 220, 0.28);
+  }
+  /* v15.5: 지역 칩 7개 — 360px 좁은 화면에서도 2~3줄로 가지런히 줄바꿈 */
+  @media (max-width: 380px) {
+    .region-chips { gap: 6px; }
+    .region-chips .chip { padding: 0 11px; font-size: 13px; }
   }
 
   .btn {
@@ -2330,7 +2339,9 @@
           <button type="button" class="chip" data-region="경기북부·인천" aria-pressed="false">경기북부·인천</button>
           <button type="button" class="chip" data-region="경기남부" aria-pressed="false">경기남부</button>
           <button type="button" class="chip" data-region="강원" aria-pressed="false">강원</button>
-          <button type="button" class="chip" data-region="부울경" aria-pressed="false">부울경</button>
+          <button type="button" class="chip" data-region="충청" aria-pressed="false">충청</button>
+          <button type="button" class="chip" data-region="전라" aria-pressed="false">전라</button>
+          <button type="button" class="chip" data-region="경상" aria-pressed="false">경상</button>
         </div>
         <button type="button" id="btn-start" class="btn btn-primary btn-big">🏃 시작하기</button>
       </div>
@@ -2590,7 +2601,15 @@
 
   // ======================= CONSTANTS =======================
   var DURATION = 90;
-  var REGIONS = ['서울', '경기북부·인천', '경기남부', '강원', '부울경'];
+  // v15.5: 지역 7개 — 부울경 삭제 → 충청 · 전라 · 경상 추가 (기존 저장값 '부울경'은 normalizeRegion에서 '경상'으로 자동 매핑)
+  var REGIONS = ['서울', '경기북부·인천', '경기남부', '강원', '충청', '전라', '경상'];
+  var REGION_ALIAS = { '부울경': '경상' };
+  function normalizeRegion(r) {
+    if (!r) return '';
+    r = String(r).trim();
+    if (REGION_ALIAS[r]) r = REGION_ALIAS[r];
+    return REGIONS.indexOf(r) === -1 ? '' : r;
+  }
   var K = {
     bestScore: 'ykd_best_score',
     bestMins: 'ykd_best_mins',
@@ -2955,13 +2974,15 @@
   ];
   var BOSS_COUNT = BOSS_SEQ.length;
 
-  // v9: 스테이지별 랜덤 스크롤 배경 6종 — 매 판 6종을 섞어 1~6단계에 중복 없이 1회씩 배정
-  var BG_THEMES = ['jungle', 'desert', 'city', 'ocean', 'home', 'kitchen'];
+  // v15.5: 스테이지별 랜덤 스크롤 배경 8종 — 매 판 8종을 섞어 6스테이지에 중복 없이 6장 랜덤 배정
+  var BG_THEMES = ['jungle', 'desert', 'city', 'ocean', 'home', 'kitchen', 'snow', 'park'];
   var BG_SRC = {
     jungle: 'bg_jungle.jpg', desert: 'bg_desert.jpg', city: 'bg_city.jpg',
-    ocean: 'bg_ocean.jpg', home: 'bg_home.jpg', kitchen: 'bg_kitchen.jpg'
+    ocean: 'bg_ocean.jpg', home: 'bg_home.jpg', kitchen: 'bg_kitchen.jpg',
+    snow: 'bg_snow.jpg', park: 'bg_park.jpg'
   };
-  var BG_NAMES = { jungle: '정글', desert: '사막', city: '도시', ocean: '바다', home: '거실', kitchen: '주방' };
+  var BG_NAMES = { jungle: '정글', desert: '사막', city: '도시', ocean: '바다', home: '거실', kitchen: '주방', snow: '눈밭', park: '놀이공원' };
+  var BG_PER_RUN = 6;          // v15.5: 한 판 6스테이지에 중복 없이 6장 랜덤 선택 (8종 풀)
   var BG_ASPECT = 854 / 480;   // 배경 이미지 세로/가로 비율 (480×854)
   var BG_FADE_TIME = 0.8;      // 스테이지 전환 크로스페이드(초)
 
@@ -2971,7 +2992,7 @@
       var j = Math.floor(Math.random() * (i + 1));
       var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
     }
-    return pool;
+    return pool.slice(0, BG_PER_RUN);
   }
 
   function buildBossPlan() {
@@ -3132,8 +3153,8 @@
   }
 
   var myNick = lsGet(K.nick) || '';
-  var myRegion = lsGet(K.region) || '서울';
-  if (REGIONS.indexOf(myRegion) === -1) myRegion = '서울';
+  // v15.5: 기존 localStorage에 저장된 '부울경'은 '경상'으로 안전하게 자동 매핑
+  var myRegion = normalizeRegion(lsGet(K.region)) || '서울';
   var bestScore = parseInt(lsGet(K.bestScore) || '0', 10) || 0;
   var bestMins = parseInt(lsGet(K.bestMins) || '0', 10) || 0;
   var soundOn = lsGet(K.sound) !== '0';
@@ -3432,10 +3453,13 @@
   }
 
   // ======================= v15.4: 신나는 파스텔 오락실 루프 BGM (Web Audio · 외부 mp3 없음) =======================
-  //  - 4마디(16분음표 64스텝) C장조 레트로 슈팅 루프 · 초반 1~3단계 132 BPM → 후반 4~6단계(45초~) 150 BPM 옥타브 텐션업!
+  //  - 4마디(16분음표 64스텝) 레트로 슈팅 루프 · 초반 1~3단계 132 BPM → 후반 4~6단계(45초~) 150 BPM 옥타브 텐션업!
+  //  - v15.5: 일반 BGM 3곡 랜덤 로테이션 — 트랙1 C장조 모험(기존) · 트랙2 F장조 피크닉/슈팅 · 트랙3 G장조 질주/아케이드 · startGame마다 랜덤 1곡!
+  //  - v15.5: 보스 등장(spawnBoss) 순간 웅장한 단조 보스 전용 BGM(D2-Bb1-C2-A1 저음 펄스 + 빠른 단조 아르페지오 + 쿵-쾅 팀파니)으로 자동 전환 → 보스 퇴장(clearBoss) 시 일반 BGM 복귀!
   //  - 마스터 gain 0.10(은은하고 선명) → 효과음·실사 필살기 "육.진.대!" 음성을 묻지 않는다. 컷인 중에는 25%로 ducking 후 자연 복귀.
   //  - 게임 루프(update)가 0.18초 lookahead로 미리 스케줄 → startGame 자동 재생 · endGame 부드러운 정지 · 🔊 버튼 ON/OFF 연동
   var BGM_EARLY_BPM = 132, BGM_LATE_BPM = 150, BGM_LATE_STAGE_FROM = 3;
+  var BOSS_BGM_BPM = 144; // v15.5: 보스 전용 BGM 템포
   var BGM_BASE_GAIN = 0.10, BGM_DUCK_FACTOR = 0.25, BGM_LOOKAHEAD = 0.18, BGM_LEN = 64;
   // 멜로디(16분음표 64스텝 · 0=쉼표 · MIDI 번호) — 밝고 통통 튀는 C장조
   var BGM_MELODY = [
@@ -3451,12 +3475,77 @@
     41, 0, 41, 0, 48, 0, 41, 0, 41, 0, 45, 0, 48, 0, 0, 0,
     43, 0, 43, 0, 50, 0, 43, 0, 43, 0, 47, 0, 50, 0, 0, 0
   ];
-  var BGM = { on: false, duck: false, step: 0, nextTime: 0, ac: null, master: null };
+  // v15.5 트랙2: F장조 피크닉/슈팅 루프 (F · Dm · Bb · C7)
+  var BGM_F_MELODY = [
+    77, 0, 81, 0, 84, 0, 81, 0, 79, 0, 81, 0, 77, 0, 0, 0,
+    86, 0, 84, 0, 81, 0, 84, 0, 81, 0, 77, 0, 79, 0, 81, 0,
+    82, 0, 86, 0, 84, 0, 82, 0, 81, 0, 79, 0, 77, 0, 0, 0,
+    79, 0, 81, 0, 84, 0, 86, 0, 84, 0, 81, 0, 79, 0, 84, 0
+  ];
+  var BGM_F_BASS = [
+    41, 0, 41, 0, 48, 0, 41, 0, 41, 0, 45, 0, 48, 0, 0, 0,
+    50, 0, 50, 0, 57, 0, 50, 0, 50, 0, 53, 0, 57, 0, 0, 0,
+    46, 0, 46, 0, 53, 0, 46, 0, 46, 0, 50, 0, 53, 0, 0, 0,
+    48, 0, 48, 0, 55, 0, 48, 0, 48, 0, 52, 0, 55, 0, 0, 0
+  ];
+  // v15.5 트랙3: G장조 질주/아케이드 루프 (G · Em · C · D)
+  var BGM_G_MELODY = [
+    79, 83, 86, 83, 79, 0, 86, 0, 88, 86, 83, 81, 83, 0, 0, 0,
+    88, 86, 83, 86, 88, 0, 91, 0, 88, 86, 83, 81, 79, 0, 83, 0,
+    84, 88, 91, 88, 84, 0, 88, 0, 86, 84, 81, 83, 84, 0, 0, 0,
+    86, 84, 81, 84, 86, 0, 90, 0, 86, 83, 81, 79, 81, 83, 86, 0
+  ];
+  var BGM_G_BASS = [
+    43, 0, 43, 43, 55, 0, 43, 0, 43, 0, 50, 0, 55, 0, 43, 0,
+    40, 0, 40, 40, 52, 0, 40, 0, 40, 0, 47, 0, 52, 0, 40, 0,
+    48, 0, 48, 48, 55, 0, 48, 0, 48, 0, 52, 0, 55, 0, 48, 0,
+    50, 0, 50, 50, 57, 0, 50, 0, 50, 0, 54, 0, 57, 0, 50, 0
+  ];
+  // v15.5: 일반 BGM 3곡 랜덤 풀 (startGame마다 pickBgmTrack으로 1곡 선택)
+  var BGM_TRACKS = [
+    { key: 'c', name: 'C장조 모험', melody: BGM_MELODY, bass: BGM_BASS },
+    { key: 'f', name: 'F장조 피크닉', melody: BGM_F_MELODY, bass: BGM_F_BASS },
+    { key: 'g', name: 'G장조 질주', melody: BGM_G_MELODY, bass: BGM_G_BASS }
+  ];
+  var BGM_TRACK_COUNT = BGM_TRACKS.length;
+  // v15.5: 보스 전용 BGM — D단조(D2-Bb1-C2-A1 저음 브라스/신스 펄스 + 빠른 단조 아르페지오 + 쿵-쾅 팀파니/드럼)
+  var BOSS_BGM_BASS = [
+    38, 0, 38, 0, 38, 0, 38, 38, 0, 38, 0, 38, 45, 0, 38, 0,
+    34, 0, 34, 0, 34, 0, 34, 34, 0, 34, 0, 34, 41, 0, 34, 0,
+    36, 0, 36, 0, 36, 0, 36, 36, 0, 36, 0, 36, 43, 0, 36, 0,
+    33, 0, 33, 0, 33, 0, 33, 33, 0, 33, 0, 33, 40, 0, 33, 0
+  ];
+  var BOSS_BGM_ARP = [
+    62, 65, 69, 74, 62, 65, 69, 74, 62, 65, 69, 74, 69, 65, 62, 65,
+    58, 62, 65, 70, 58, 62, 65, 70, 58, 62, 65, 70, 65, 62, 58, 62,
+    60, 64, 67, 72, 60, 64, 67, 72, 60, 64, 67, 72, 67, 64, 60, 64,
+    57, 61, 64, 69, 57, 61, 64, 69, 57, 61, 64, 69, 64, 61, 57, 61
+  ];
+  var BGM = { on: false, duck: false, step: 0, nextTime: 0, ac: null, master: null, track: 0, mode: 'normal' };
 
   function bgmHz(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
   function bgmIsLate() { return (G.stageIndex || 0) >= BGM_LATE_STAGE_FROM; } // 4~6단계(45초~) 후반 텐션업
-  function bgmBpm() { return bgmIsLate() ? BGM_LATE_BPM : BGM_EARLY_BPM; }
+  function bgmTrack() { return BGM_TRACKS[BGM.track] || BGM_TRACKS[0]; }
+  function pickBgmTrack() { // v15.5: startGame마다 3곡 중 랜덤 1곡
+    BGM.track = Math.floor(Math.random() * BGM_TRACK_COUNT) % BGM_TRACK_COUNT;
+    return BGM.track;
+  }
+  function bgmBpm() {
+    if (BGM.mode === 'boss') return BOSS_BGM_BPM; // v15.5: 보스전 전용 BGM 템포
+    return bgmIsLate() ? BGM_LATE_BPM : BGM_EARLY_BPM;
+  }
   function bgmStepDur() { return 60 / bgmBpm() / 4; } // 16분음표 1스텝 길이(초)
+  // v15.5: BGM 모드 전환('normal' ↔ 'boss') — 보스 등장/퇴장 시 새 루프로 즉시 교체
+  function setBgmMode(mode) {
+    var want = (mode === 'boss') ? 'boss' : 'normal';
+    if (BGM.mode === want) return;
+    BGM.mode = want;
+    BGM.step = 0;
+    if (BGM.on && BGM.ac) {
+      BGM.nextTime = (BGM.ac.currentTime || 0) + 0.03;
+      bgmSchedule();
+    }
+  }
 
   function bgmRampTo(target, tc) {
     if (!BGM.master || !BGM.ac) return;
@@ -3508,17 +3597,56 @@
       osc.stop(t0 + 0.04);
     } catch (e) {}
   }
+  // v15.5: 보스 BGM 팀파니/드럼 쿵-쾅 (피치가 떨어지는 저음 타격)
+  function bgmDrum(ac, dest, t0, vol, f0) {
+    try {
+      var osc = ac.createOscillator();
+      var g = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f0 || 110, t0);
+      if (osc.frequency.exponentialRampToValueAtTime) osc.frequency.exponentialRampToValueAtTime(Math.max(40, (f0 || 110) * 0.45), t0 + 0.14);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
+      osc.connect(g);
+      g.connect(dest);
+      osc.start(t0);
+      osc.stop(t0 + 0.24);
+    } catch (e) {}
+  }
+  // v15.5: 보스 전용 BGM — 웅장한 단조 (저음 브라스/신스 펄스 + 빠른 단조 아르페지오 + 쿵-쾅 팀파니/드럼)
+  function bgmPlayBossStep(step, t0, sd) {
+    var ac = BGM.ac, dest = BGM.master;
+    if (!ac || !dest) return;
+    var s = ((step % BGM_LEN) + BGM_LEN) % BGM_LEN;
+    var b = BOSS_BGM_BASS[s];
+    if (b > 0) {
+      bgmTone(ac, dest, bgmHz(b), t0, sd * 3.2, 'sawtooth', 0.62);        // D2-Bb1-C2-A1 묵직한 저음 펄스
+      bgmTone(ac, dest, bgmHz(b + 12), t0, sd * 1.4, 'square', 0.16);
+    }
+    var a = BOSS_BGM_ARP[s];
+    if (a > 0) {
+      bgmTone(ac, dest, bgmHz(a), t0, sd * 0.9, 'square', 0.17);          // 긴장감 있는 빠른 단조 아르페지오
+    }
+    // 쿵-쾅 팀파니/드럼 비트 (한 마디 16스텝 기준)
+    if (s % 16 === 0) bgmDrum(ac, dest, t0, 0.75, 110);
+    else if (s % 16 === 8) bgmDrum(ac, dest, t0, 0.5, 88);
+    if (s % 16 === 4 || s % 16 === 12) bgmDrum(ac, dest, t0, 0.34, 220);
+    if (s % 4 === 2) bgmHat(ac, dest, t0, 0.18);
+  }
   function bgmPlayStep(step, t0, sd) {
     var ac = BGM.ac, dest = BGM.master;
     if (!ac || !dest) return;
+    if (BGM.mode === 'boss') { bgmPlayBossStep(step, t0, sd); return; } // v15.5: 보스전 전용 BGM
     var late = bgmIsLate();
+    var track = bgmTrack(); // v15.5: 트랙1 C장조 · 트랙2 F장조 · 트랙3 G장조
     var s = ((step % BGM_LEN) + BGM_LEN) % BGM_LEN;
-    var m = BGM_MELODY[s];
+    var m = track.melody[s];
     if (m > 0) {
       bgmTone(ac, dest, bgmHz(m), t0, sd * 1.7, 'triangle', 0.5);
       if (late) bgmTone(ac, dest, bgmHz(m + 12), t0, sd * 1.0, 'square', 0.16); // 후반: 옥타브 텐션!
     }
-    var b = BGM_BASS[s];
+    var b = track.bass[s];
     if (b > 0) {
       bgmTone(ac, dest, bgmHz(b), t0, sd * 2.6, 'triangle', 0.7);
       if (late) bgmTone(ac, dest, bgmHz(b + 12), t0 + sd * 0.5, sd * 0.9, 'square', 0.2);
@@ -3556,6 +3684,8 @@
     BGM.on = true;
     BGM.duck = false;
     BGM.step = 0;
+    // v15.5: 보스가 있으면 보스 전용 BGM, 없으면 일반 BGM(랜덤 트랙)
+    BGM.mode = (G.boss && (G.boss.state === 'fight' || G.boss.state === 'enter' || G.boss.state === 'dying')) ? 'boss' : 'normal';
     BGM.nextTime = (ac.currentTime || 0) + 0.05;
     bgmRampTo(BGM_BASE_GAIN, 0.3); // 부드럽게 페이드인
     bgmSchedule();
@@ -3563,6 +3693,7 @@
   function stopBgm(immediate) {
     BGM.on = false;
     BGM.duck = false;
+    BGM.mode = 'normal';
     if (!BGM.master || !BGM.ac) return;
     if (immediate) bgmRampTo(0.0001, 0.001);
     else bgmRampTo(0.0001, 0.07); // 엔딩/일시정지: 부드럽게 페이드아웃
@@ -3669,7 +3800,7 @@
     }
   })();
 
-  // v9: 스테이지별 랜덤 스크롤 배경 6종 (정글·사막·도시·바다·거실·주방)
+  // v15.5: 스테이지별 랜덤 스크롤 배경 8종 (정글·사막·도시·바다·거실·주방·눈밭·놀이공원)
   var imgBg = {};
   var imgBgOk = {};
   (function loadBgImgs() {
@@ -3760,6 +3891,8 @@
     // v15.4: 보스 격파 4단 연쇄 폭발 큐 · 하얀/황금 히트 플래시
     bossBlasts: [],
     bossFlash: 0,
+    // v15.5: 보스 격파 1.80초 연쇄 폭발 퇴장 타이머(0 = 퇴장 중 아님 · 1.80 → 0 카운트다운)
+    bossDying: 0,
     // v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 상태
     kid: null,
     kidSpawned: KID_EVENT.times.map(function () { return false; }),
@@ -3767,7 +3900,7 @@
     kidHitSndCd: 0,
     kidStats: { spawned: 0, stoppedShot: 0, stoppedHug: 0, missed: 0 },
     bgScroll: 0,
-    bgPlan: ['jungle', 'desert', 'city', 'ocean', 'home', 'kitchen'],
+    bgPlan: ['jungle', 'desert', 'city', 'ocean', 'home', 'kitchen', 'snow', 'park'],
     bgCur: '',
     bgPrev: '',
     bgFade: 1
@@ -4077,7 +4210,7 @@
     if (!lastResultData) return;
     var v = resultNickInput.value.trim().slice(0, 10);
     var nick = v || '열정대디';
-    var region = resultRegionSelect.value;
+    var region = normalizeRegion(resultRegionSelect.value) || myRegion;
     if (REGIONS.indexOf(region) === -1) region = myRegion;
     var entry = lastResultData.entry;
     var changed = (nick !== entry.nick) || (region !== entry.region);
@@ -4302,6 +4435,7 @@
     // v15.4: 보스 격파 연쇄 폭발 큐·히트 플래시 초기화 + 이전 판 BGM 정지
     G.bossBlasts = [];
     G.bossFlash = 0;
+    G.bossDying = 0; // v15.5: 보스 퇴장 타이머 초기화
     stopBgm();
     // v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 초기화
     G.kid = null;
@@ -4353,6 +4487,7 @@
     showScreen('game');
     initGame();
     playStart();
+    pickBgmTrack(); // v15.5: 매 판 일반 BGM 3곡(C장조·F장조·G장조) 중 랜덤 1곡 선택
     startBgm(); // v15.4: 게임 시작과 함께 신나는 파스텔 오락실 BGM 자동 재생 (첫 터치 제스처 안에서 AudioContext unlock)
     if (splashVisible) hideSplash();
     rafId = requestAnimationFrame(loop);
@@ -5525,7 +5660,7 @@
         bb.t -= dt;
         if (bb.t <= 0) {
           G.bossBlasts.splice(i, 1);
-          fireBossBlast(bb.x, bb.y, bb.s);
+          fireBossBlast(bb.x, bb.y, bb.s, bb); // v15.5: finale·reward 포함
         }
       }
     }
@@ -6054,6 +6189,7 @@
       say: '', sayT: 0, sayDur: 1.3, sayCd: 0, hitIdx: 0,
       autoSndCd: 0
     };
+    setBgmMode('boss'); // v15.5: 보스 등장 순간 → 웅장한 단조 보스 전용 BGM으로 자동 전환!
     if (wrap) wrap.classList.add('has-boss');
     if (bossBar) bossBar.hidden = false;
     if (bossNameEl) bossNameEl.textContent = def.hpLabel;
@@ -6098,9 +6234,11 @@
     if (b.sayT > 0) b.sayT = Math.max(0, b.sayT - dt);
     if (b.sayCd > 0) b.sayCd = Math.max(0, b.sayCd - dt);
     if (b.autoSndCd > 0) b.autoSndCd = Math.max(0, b.autoSndCd - dt);
+    // v15.5: 보스 HP 0 → 1.80초 동안 연쇄 폭발하며 떨고 떠오르다 퇴장 (G.bossDying 카운트다운)
     if (b.state === 'dying') {
       b.dyingT += dt;
-      if (b.dyingT >= 0.8) clearBoss();
+      G.bossDying = Math.max(0, BOSS_DYING_DUR - b.dyingT);
+      if (b.dyingT >= BOSS_DYING_DUR) clearBoss();
     }
   }
 
@@ -6871,12 +7009,23 @@
     }
   }
 
+  // ======================= v15.5: 보스 격파 1.80초 연쇄 폭발 퇴장 =======================
+  //  - 보스 HP가 0이 되는 순간: 공격 정지 + 화면 내 보스 탄막 일제 정화(하트/별 반짝!) + playBossExplode() 저음 럼블 시작
+  //  - 0.00 / 0.22 / 0.45 / 0.68 / 0.92 / 1.18 / 1.45 / 1.70초 총 8단 연쇄 폭발 (보스 몸체 위 랜덤 지점)
+  //  - 1.70초 초대형 피날레: 3겹 충격파 링 + 별/하트/불꽃 55개 분수 + 승리 팡파레 + 점수 팝업!
+  //  - 그동안 보스는 제자리에서 격렬하게 떨며 살짝 떠오르고 부풀며 붉음/흰색 교대 플래시 → 마지막 0.35초 페이드아웃
+  //  - 1.80초 후 보스 객체 제거 + 일반 BGM 복귀
+  var BOSS_DYING_DUR = 1.80;
+  var BOSS_DYING_FADE = 0.35;
+  var BOSS_EXPLODE_TIMES = [0.00, 0.22, 0.45, 0.68, 0.92, 1.18, 1.45, 1.70];
+
   function defeatBoss() {
     var b = G.boss;
     if (!b || b.state === 'dying' || b.state === 'retreat') return;
     var def = b.def;
-    b.state = 'dying';
+    b.state = 'dying'; // v15.5: 보스 공격 정지 (updateBoss가 dying 상태에선 바로 return)
     b.dyingT = 0;
+    G.bossDying = BOSS_DYING_DUR; // v15.5: 약 1.80초 연쇄 폭발 퇴장 시작!
     G.bossDefeated++;
     G.score += def.reward;
     G.gauge = Math.min(100, G.gauge + def.gaugeHeal);
@@ -6884,28 +7033,27 @@
     if (G.combo > G.maxCombo) G.maxCombo = G.combo;
     G.comboTimer = Math.max(G.comboTimer, 3.2);
     G.shake = Math.max(G.shake, 1.7);
-    bossExplosion(b, def);
-    // v15.4: 보스 HP 0 → 격파 순간! 45개 별·하트·불꽃 파티클 분수 + 3겹 대형 충격파 링 + 화면 전체 강한 쉐이크 + 4단 연쇄 폭발
-    G.shake = Math.max(G.shake, 2.4);
-    bossDefeatFountain(b.x, b.y + b.h * 0.1);
-    bossChainBlasts(b);
-    // v7: 격파 대사 말풍선
-    if (def.say && def.say.defeat) sayBossLine(b, def.say.defeat, 1.3);
-    // 남아 있던 보스 탄막도 폭발과 함께 정리
+    // v15.5: 화면 안 보스 탄막 일제 정화 — 하트/별 반짝!
+    var clearedShots = 0;
     for (var i = 0; i < G.items.length; i++) {
       var it = G.items[i];
       if (!it.dead && it.isShot) {
         it.dead = true;
-        burstAt(it.x, it.y, '#FFD166', 6);
+        clearedShots++;
+        burstAt(it.x, it.y, '#FF8FB1', 4); // 하트 반짝
+        burstAt(it.x, it.y, '#FFD166', 4); // 별 반짝
       }
     }
-    G.items = G.items.filter(function (o) { return !o.dead; });
+    if (clearedShots > 0) G.items = G.items.filter(function (o) { return !o.dead; });
+    // v7: 격파 대사 말풍선
+    if (def.say && def.say.defeat) sayBossLine(b, def.say.defeat, 1.7);
     showBossBanner(def.defeatText, 'win', 1.5);
     // v15.1: 후반(4~6단계) 보스 격파 보너스 — 필살기 게이지 +6% (초반 1~3단계는 기존 그대로 0)
     var bossUltBonus = ultGainBoss();
     if (bossUltBonus > 0) addUlt(bossUltBonus);
     addPopup(G.W / 2, Math.min(G.H * 0.70, b.y + b.h * 0.66), '엄마 휴식 +' + def.gaugeHeal + '% · 콤보 +' + def.comboBonus + '!' + (bossUltBonus > 0 ? (' · 필살기 +' + bossUltBonus + '%') : ''), '#1D63DC', 16);
-    playBossExplode(); // v15.4: 묵직한 저음 럼블 + 3연발 노이즈 폭발 + 짧은 승리 팡파레(도-미-솔-도)
+    bossChainBlasts(b); // v15.5: 8단 연쇄 폭발 큐 (0.00 ~ 1.70초)
+    playBossExplode(); // v15.5: 묵직한 저음 럼블 + 7연발 노이즈 폭발 + 1.70초 피날레 대폭발·승리 팡파레
     try { if (navigator.vibrate) navigator.vibrate([30, 40, 80]); } catch (e) {}
     updateHudScore();
     updateComboUI(true);
@@ -6914,15 +7062,15 @@
     updateBossBarUI();
   }
 
-  // ======================= v15.4: 보스 격파 4단 연쇄 폭발 + 묵직한 폭발음 =======================
-  //  0.0s 중심 → 0.14s 좌상 → 0.28s 우하 → 0.42s 대폭발! (연쇄 플래시 · 강한 쉐이크 · 0.12초 히트 플래시 · 3겹 충격파 링 · 45개 파티클 분수)
+  // ======================= v15.5: 보스 격파 8단 연쇄 폭발 =======================
+  //  0.00 중심 → 0.22 → 0.45 → 0.68 → 0.92 → 1.18 → 1.45 (보스 몸체 위 랜덤 지점) → 1.70 초대형 피날레!
   function bossDefeatFountain(cx, cy) {
     var sc = G.sc || 1;
     var cols = ['#FFD166', '#FFF3B0', '#FF8FB1', '#FF9F43', '#FFE08A', '#7FBEFF', '#C8A8FF', '#FFB3C7'];
     var shapes = ['star', 'heart', 'flame'];
     var maxR = Math.max(G.W, G.H);
-    for (var i = 0; i < 45; i++) {
-      var a = (Math.PI * 2 * i) / 45 + Math.random() * 0.28;
+    for (var i = 0; i < 55; i++) { // v15.5: 별·하트·불꽃 55개 분수
+      var a = (Math.PI * 2 * i) / 55 + Math.random() * 0.28;
       var sp = (90 + Math.random() * 230) * sc;
       G.particles.push({
         x: cx + (Math.random() - 0.5) * 18 * sc,
@@ -6940,11 +7088,13 @@
     G.rings.push({ x: cx, y: cy, color: '#FFD166', life: -0.05, max: 0.66, r0: 16 * sc, r1: maxR * 0.52, big: true });
     G.rings.push({ x: cx, y: cy, color: '#FF8FB1', life: -0.1, max: 0.70, r0: 14 * sc, r1: maxR * 0.38, big: true });
   }
-  function fireBossBlast(x, y, radiusScale) {
+  function fireBossBlast(x, y, radiusScale, opts) {
     var sc = G.sc || 1;
     var s = radiusScale || 1;
+    var o = opts || {};
+    var finale = !!o.finale;
     var maxR = Math.max(G.W, G.H);
-    var n = Math.round(12 * s);
+    var n = Math.round((finale ? 24 : 12) * s);
     var shapes = ['star', 'heart', 'flame'];
     for (var i = 0; i < n; i++) {
       var a = Math.random() * Math.PI * 2;
@@ -6957,33 +7107,47 @@
         max: 0.45 + Math.random() * 0.35,
         color: (i % 2 === 0) ? '#FFD166' : ((i % 3 === 0) ? '#FF8FB1' : '#FFF3B0'),
         shape: shapes[i % 3],
-        size: (5.5 + Math.random() * 5) * sc * s
+        size: (5.5 + Math.random() * 5) * sc * Math.min(1.4, s)
       });
     }
     G.rings.push({ x: x, y: y, color: '#FFFFFF', life: 0, max: 0.42, r0: 12 * sc * s, r1: maxR * 0.34 * s, big: true });
     G.rings.push({ x: x, y: y, color: '#FFD166', life: -0.04, max: 0.46, r0: 10 * sc * s, r1: maxR * 0.24 * s, big: true });
-    G.bossFlash = Math.max(G.bossFlash || 0, 0.12); // 하얀/황금 0.12초 히트 플래시
-    G.shake = Math.max(G.shake || 0, 1.9 * s);
+    G.bossFlash = Math.max(G.bossFlash || 0, finale ? 0.18 : 0.10); // 하얀/황금 히트 플래시
+    G.shake = Math.max(G.shake || 0, (finale ? 2.6 : 1.7) * Math.min(1.4, s));
+    if (finale) {
+      // v15.5: 1.70초 초대형 피날레 — 3겹 충격파 링 · 별/하트/불꽃 55개 분수 · 점수 팝업!
+      bossDefeatFountain(x, y);
+      bossExplosion({ x: x, y: y, h: 1, w: 1 }, { kind: 'finale' });
+      G.shake = Math.max(G.shake || 0, 3.0);
+      var rw = (typeof o.reward === 'number') ? o.reward : 20000;
+      addPopup(G.W / 2, Math.min(G.H * 0.60, y + 34 * sc), '+' + rw.toLocaleString() + '점', '#B87900', 24);
+    }
   }
   function bossChainBlasts(b) {
     var sc = G.sc || 1;
     var cx = b.x, cy = b.y + b.h * 0.1;
     var w = b.w || 70 * sc, h = b.h || 70 * sc;
     var cl = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
-    var stages = [
-      { d: 0.00, x: cx, y: cy, s: 1.00 }, // 중심
-      { d: 0.14, x: cl(cx - w * 0.78, 28 * sc, G.W - 28 * sc), y: cl(cy - h * 0.30, 60 * sc, G.H - 40 * sc), s: 0.86 }, // 좌상
-      { d: 0.28, x: cl(cx + w * 0.82, 28 * sc, G.W - 28 * sc), y: cl(cy + h * 0.50, 60 * sc, G.H - 40 * sc), s: 0.92 }, // 우하
-      { d: 0.42, x: cx, y: cy, s: 1.48 } // 대폭발!
-    ];
+    var reward = (b.def && typeof b.def.reward === 'number') ? b.def.reward : 20000;
     G.bossBlasts = [];
-    for (var i = 0; i < stages.length; i++) {
-      if (stages[i].d <= 0) fireBossBlast(stages[i].x, stages[i].y, stages[i].s);
-      else G.bossBlasts.push({ t: stages[i].d, x: stages[i].x, y: stages[i].y, s: stages[i].s });
+    for (var i = 0; i < BOSS_EXPLODE_TIMES.length; i++) {
+      var d = BOSS_EXPLODE_TIMES[i];
+      var finale = (i === BOSS_EXPLODE_TIMES.length - 1);
+      var x, y, s;
+      if (i === 0) { x = cx; y = cy; s = 1.00; }
+      else if (finale) { x = cx; y = cy; s = 1.70; }
+      else {
+        x = cl(cx + (Math.random() - 0.5) * w * 0.72, 24 * sc, G.W - 24 * sc);
+        y = cl(cy + (Math.random() - 0.5) * h * 0.62, 60 * sc, G.H - 40 * sc);
+        s = 0.68 + Math.random() * 0.30;
+      }
+      var blast = { t: d, x: x, y: y, s: s, finale: finale, reward: reward };
+      if (d <= 0) fireBossBlast(x, y, s, blast);
+      else G.bossBlasts.push(blast);
     }
   }
 
-  // v15.4: 묵직한 저음 럼블 "쿠구구궁~" + 3연발 노이즈 폭발 "콰앙! 쾅! 콰아아앙!" + 경쾌한 짧은 승리 팡파레(도-미-솔-도!)
+  // v15.5: 8단 연쇄 폭발 사운드 — 0초 저음 럼블 "쿠구구궁~" + 0.00~1.45초 7연발 노이즈 폭발 + 1.70초 피날레 대폭발·승리 팡파레(도-미-솔-도)
   var noiseBuf = null, noiseBufAc = null;
   function getNoiseBuffer(ac) {
     if (noiseBuf && noiseBufAc === ac) return noiseBuf;
@@ -7029,21 +7193,26 @@
   }
   function playBossExplode() {
     if (!soundOn) return;
-    // 묵직한 저음 럼블 "쿠구구궁~"
-    beep(120, 1.15, 'sawtooth', 0.20, 0, 34);
-    beep(62, 1.05, 'square', 0.12, 0.04, 28);
+    // 1) 묵직한 저음 럼블 "쿠구구궁~" (1.80초 내내 깔리는 저음)
+    beep(120, 1.75, 'sawtooth', 0.20, 0, 34);
+    beep(62, 1.70, 'square', 0.12, 0.04, 28);
     beep(180, 0.5, 'triangle', 0.12, 0, 60);
-    beep(92, 0.9, 'sawtooth', 0.10, 0.22, 40);
-    // 3연발 노이즈 폭발 "콰앙! 쾅! 콰아아앙!"
-    noiseBurst(0.00, 0.34, 0.26, 2200, 200);
-    noiseBurst(0.14, 0.26, 0.22, 2600, 300);
-    noiseBurst(0.42, 0.62, 0.30, 3000, 120);
-    beep(140, 0.5, 'sawtooth', 0.16, 0.42, 30);
-    // 경쾌한 짧은 승리 팡파레 도-미-솔-도!
+    beep(92, 1.50, 'sawtooth', 0.10, 0.22, 40);
+    // 2) 0.00 ~ 1.45초 7연발 노이즈 폭발 "콰앙! 쾅! ..."
+    var times = [0.00, 0.22, 0.45, 0.68, 0.92, 1.18, 1.45];
+    for (var i = 0; i < times.length; i++) {
+      noiseBurst(times[i], (i % 2 === 0) ? 0.24 : 0.18, (i % 2 === 0) ? 0.24 : 0.19, 2400 + i * 70, 260);
+      beep(150 - i * 8, 0.28, 'sawtooth', 0.12, times[i], 44);
+    }
+    // 3) 1.70초 초대형 피날레 폭발 "콰아아아앙!"
+    noiseBurst(1.70, 0.62, 0.32, 3200, 110);
+    beep(140, 0.55, 'sawtooth', 0.18, 1.70, 28);
+    beep(70, 0.6, 'square', 0.14, 1.70, 30);
+    // 4) 1.70초 승리 팡파레 도-미-솔-도!
     var fan = [523.25, 659.25, 783.99, 1046.5];
-    for (var i = 0; i < fan.length; i++) {
-      beep(fan[i], i === 3 ? 0.34 : 0.13, 'triangle', 0.14, 0.66 + i * 0.095);
-      beep(fan[i] * 2, 0.09, 'sine', 0.05, 0.66 + i * 0.095 + 0.01);
+    for (var f = 0; f < fan.length; f++) {
+      beep(fan[f], f === 3 ? 0.34 : 0.13, 'triangle', 0.14, 1.70 + f * 0.095);
+      beep(fan[f] * 2, 0.09, 'sine', 0.05, 1.70 + f * 0.095 + 0.01);
     }
   }
 
@@ -7059,8 +7228,10 @@
 
   function clearBoss() {
     G.boss = null;
+    G.bossDying = 0; // v15.5: 보스 1.80초 퇴장 타이머 종료
     if (bossBar) bossBar.hidden = true;
     if (wrap) wrap.classList.remove('has-boss');
+    setBgmMode('normal'); // v15.5: 보스 퇴장 완료 → 경쾌한 일반 BGM으로 자연 복귀!
   }
 
   // ======================= HUD / UI UPDATES =======================
@@ -7424,7 +7595,7 @@
     }
   }
 
-  // ======================= v9: 스테이지별 랜덤 스크롤 배경 (6종·미러 타일링·크로스페이드) =======================
+  // ======================= v9: 스테이지별 랜덤 스크롤 배경 (v15.5: 8종 풀·미러 타일링·크로스페이드) =======================
   function drawBgTheme(ctx, key, W, H, scroll, th) {
     var im = key ? imgBg[key] : null;
     if (!im || !imgBgOk[key]) return false;
@@ -8924,19 +9095,28 @@
     var def = b.def;
     var t = performance.now() / 1000;
     var col = bossColors(b.kind);
-    var rageOn = bossRage(b) && b.state !== 'retreat';
+    var rageOn = bossRage(b) && b.state !== 'retreat' && b.state !== 'dying';
     ctx.save();
     var shakeX = 0, shakeY = 0;
     if (b.hurtShake > 0) {
       var hs = (b.hurtShake / 0.32) * 9 * sc;
-      shakeX = (Math.random() - 0.5) * hs;
-      shakeY = (Math.random() - 0.5) * hs * 0.6;
+      shakeX += (Math.random() - 0.5) * hs;
+      shakeY += (Math.random() - 0.5) * hs * 0.6;
     }
     // v7: 필살기 강타 넉백 + 분노 페이즈 미세 떨림 가속
     if (b.knockT > 0) shakeX += b.knockDir * 34 * sc * Math.pow(b.knockT / 0.5, 2) * 1.6;
     if (rageOn) { shakeX += Math.sin(t * 46) * 1.6 * sc; shakeY += Math.cos(t * 39) * 1.2 * sc; }
     var cx = b.x + shakeX;
     var cy = b.y + shakeY;
+    // v15.5: 보스 격파 1.80초 — 제자리에서 격렬하게 떨며 점차 위로 떠오른다
+    var dyingK = 0;
+    if (b.state === 'dying') {
+      dyingK = Math.max(0, Math.min(1, b.dyingT / BOSS_DYING_DUR));
+      var dj = (7 + 13 * dyingK) * sc;
+      cx += (Math.random() - 0.5) * dj * 2;
+      cy += (Math.random() - 0.5) * dj * 1.3;
+      cy -= dyingK * dyingK * 30 * sc; // 점차 위로 떠오르며
+    }
     // 바닥 그림자
     ctx.fillStyle = 'rgba(29,63,120,0.16)';
     ctx.beginPath();
@@ -9064,12 +9244,19 @@
     // 피격 찌부러짐
     var sq = Math.max(0, Math.min(1, (b.hitFlash || 0) / 0.2));
     if (sq > 0) { sx *= 1 + 0.14 * sq; sy *= 1 - 0.12 * sq; rot += 0.06 * sq * Math.sin(idleT * 40); }
-    if (b.state === 'dying') rot += Math.sin(b.dyingT * 30) * 0.12;
+    if (b.state === 'dying') {
+      // v15.5: 살짝 부풀며 격렬하게 떨고 → 마지막 0.35초 globalAlpha 페이드아웃
+      rot += Math.sin(b.dyingT * 34) * 0.16;
+      sx *= 1 + 0.20 * dyingK;
+      sy *= 1 + 0.20 * dyingK;
+    }
 
-    // 격파 직전 점멸 / 후퇴 페이드
+    // 격파 중 페이드아웃 / 후퇴 페이드
     var alpha = 1;
-    if (b.state === 'dying') alpha = 0.45 + 0.55 * Math.abs(Math.sin(b.dyingT * 38));
-    else if (b.state === 'retreat') alpha = Math.max(0.15, 1 - (b.retreatT / 0.55) * 0.7);
+    if (b.state === 'dying') {
+      var fadeLeft = BOSS_DYING_DUR - b.dyingT;
+      alpha = fadeLeft < BOSS_DYING_FADE ? Math.max(0, fadeLeft / BOSS_DYING_FADE) : 1;
+    } else if (b.state === 'retreat') alpha = Math.max(0.15, 1 - (b.retreatT / 0.55) * 0.7);
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(rot);
@@ -9093,6 +9280,24 @@
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = Math.min(0.85, (b.hitFlash / 0.2) * 0.75);
       ctx.drawImage(img, -b.w / 2, -b.h / 2, b.w, b.h);
+      ctx.restore();
+    }
+    // v15.5: 보스 격파 중 붉음/흰색 교대 플래시 (0.07초 간격)
+    if (b.state === 'dying' && ok) {
+      var whitePhase = (Math.floor(b.dyingT * 14) % 2) === 0;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = (whitePhase ? 0.62 : 0.30) * alpha;
+      ctx.drawImage(img, -b.w / 2, -b.h / 2, b.w, b.h);
+      if (!whitePhase) {
+        var rdg = ctx.createRadialGradient(0, 0, b.w * 0.1, 0, 0, b.w * 0.74);
+        rdg.addColorStop(0, 'rgba(255,70,96,0.66)');
+        rdg.addColorStop(1, 'rgba(255,70,96,0)');
+        ctx.fillStyle = rdg;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.w * 0.74, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
     ctx.restore();
@@ -9644,6 +9849,7 @@
     stopBgm(); // v15.4: 엔딩 → BGM 부드럽게 정지
     G.bossBlasts = [];
     G.bossFlash = 0;
+    G.bossDying = 0; // v15.5: 90초 완주 등 즉시 결과 화면 전환 시 보스 퇴장 타이머 정리
 
     var finalGauge = Math.round(Math.max(0, Math.min(100, G.gauge)));
     var mins = Math.max(1, Math.round(finalGauge * 0.25 + G.blocked * 0.35 + G.maxCombo * 0.3));
