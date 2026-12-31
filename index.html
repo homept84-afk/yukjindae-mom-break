@@ -160,6 +160,14 @@
    *              withFever() Math.round 정수 처리 · HUD 🔥×1.5/×2/×3 · 컷인/팝업 '피버! 점수 ×1.5/×2/×3!' · 로딩 팁 '피버 ×1.5~×3' · 황금 상자 피버 +3,750/+5,000/+7,500! · 설명서(game_guide.jpg) 동기화
    *           ② 🥚 '육.친.대!!' 이스터에그 희귀화 — SCRUM_CHANCE 0.10 → 0.02 (2% · 진짜 전설급!)
    *           ③ 적 총알 피해 +2%p 상향 — 몹 총알 pellet/ring/missile/bomb 5/6/7/8% → 7/8/9/10% · 보스 일반 탄막 5% → 7% · 보스 마지막 발악 4% → 5% · 스플래시 버전 배지 v15.21
+   *    v15.22: 🏆 실시간 TOP 10 중복 제거 + 상위 칭호 확장 + 1·2·3위 프리미엄 포디움!
+   *           ① TOP 10 중복 제거 — dedupeTopByPlayer(): 닉네임+지역(앞뒤·연속 공백·대소문자 무시)이 같으면 최고 점수 1건만 표시(점수 내림차순 정렬 후 첫 1건 유지) ·
+   *              실시간 API 응답(normalizeLiveTop)·로컬 랭킹 저장(saveRanks)·목록 렌더(renderRankList) 모두 적용 · 서버가 10개만 내려줘도 남은 유일 기록으로 1위부터 재번호 ·
+   *              (Code.gs는 재배포 없이 그대로 동작 — 원하면 추후 서버 단에서도 같은 기준으로 중복 제거 가능)
+   *           ② 상위 칭호 4단계 — 100,000+ '👑 10만 엄마 구원자'(기준 130,000 → 100,000) · 200,000+ '🏆 20만 전설의 대디' · 300,000+ '⚡ 30만 육아의 신 대디' · 500,000+ '🏛️ 50만 명예의 전당 대디' ·
+   *              엔딩 배지·결과 카드 캔버스·실시간 TOP 10 각 행 칭호 칩 모두 getTitle(score)로 점수 기준 최신 칭호 재계산(서버의 옛 칭호 무시) · 2026 시즌 1 기록(516k/460k/333k 등) 즉시 반영
+   *           ③ 1·2·3위 프리미엄 포디움 — 🥇 1위(골드 그라데이션·밝은 금 테두리·황금 글로우·골드 점수·살짝 큰 패딩/폰트) · 🥈 2위(실버 블루그레이) · 🥉 3위(웜 브론즈) ·
+   *              4위 이하는 기존 슬림한 흰 행 그대로(위계감) · 스플래시 버전 배지 v15.22
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -610,7 +618,7 @@
     border-radius: 14px;
     padding: 7px 10px;
   }
-  .rank-item.is-new { border-color: var(--blue2); background: #EAF3FF; }
+  .rank-item.is-new { border-color: var(--blue2); background: #EAF3FF; outline: 2.5px solid rgba(43, 127, 255, 0.65); outline-offset: 1px; } /* v15.22: 포디움 행이어도 '나' 표시 */
   .rank-no {
     width: 26px;
     height: 26px;
@@ -649,6 +657,62 @@
   .rank-score-box { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
   .rank-score { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 15px; color: var(--blue); white-space: nowrap; }
   .rank-mins { font-size: 11px; font-weight: 700; color: var(--ink-mute); white-space: nowrap; }
+  /* v15.22: 닉네임·지역 아래 최신 칭호 칩 — 20만+ 상위 칭호는 진한 골드(흰 글자 대비 4.5:1 이상)로 선명하게 */
+  .rank-main { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+  .rank-title {
+    display: inline-block;
+    max-width: 100%;
+    padding: 1px 8px;
+    border-radius: 999px;
+    border: 1px solid #FFE08A;
+    background: #FFF3C4;
+    color: #7A4A00;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rank-title.is-top {
+    border-color: #9C5A00;
+    background: linear-gradient(135deg, #9C5A00 0%, #C2410C 100%);
+    color: #FFFFFF;
+  }
+  /* v15.22: 1·2·3위 프리미엄 포디움 — 금·은·동 메달 + 그라데이션 + 글로우 (4위 이하는 기존 슬림한 흰 행) */
+  .rank-item.is-podium { grid-template-columns: 32px minmax(0, 1fr) auto; }
+  .rank-item.is-podium .rank-no { width: 32px; height: 32px; font-size: 21px; line-height: 1; padding: 0; }
+  .rank-item.p1 {
+    padding: 11px 12px;
+    border: 2px solid #E8A400;
+    background:
+      radial-gradient(circle at 10% 0%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 42%),
+      linear-gradient(135deg, #FFF9DE 0%, #FFE27A 48%, #FFC93C 100%);
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.55), 0 5px 14px rgba(200, 150, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  .rank-item.p1 .rank-no { background: radial-gradient(circle at 35% 30%, #FFFBE0 0%, #FFE066 55%, #E5A200 100%); box-shadow: 0 0 10px rgba(245, 180, 0, 0.8); }
+  .rank-item.p1 .rank-nick { font-size: 15px; color: #4A2E00; }
+  .rank-item.p1 .rank-score { color: #8A5300; font-size: 18px; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
+  .rank-item.p2 {
+    padding: 9px 11px;
+    border: 2px solid #9FB0C6;
+    background:
+      radial-gradient(circle at 10% 0%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 42%),
+      linear-gradient(135deg, #FFFFFF 0%, #E9EFF7 50%, #CFD9E6 100%);
+    box-shadow: 0 4px 12px rgba(120, 140, 170, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .rank-item.p2 .rank-no { background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #DCE6F2 55%, #98A9BF 100%); box-shadow: 0 0 8px rgba(150, 170, 195, 0.65); }
+  .rank-item.p2 .rank-score { color: #3F4F63; font-size: 17px; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8); }
+  .rank-item.p3 {
+    padding: 9px 11px;
+    border: 2px solid #C47A42;
+    background:
+      radial-gradient(circle at 10% 0%, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0) 42%),
+      linear-gradient(135deg, #FFF3E6 0%, #F4CFAE 52%, #E2A676 100%);
+    box-shadow: 0 4px 12px rgba(180, 110, 50, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  }
+  .rank-item.p3 .rank-no { background: radial-gradient(circle at 35% 30%, #FFF0E0 0%, #E8B486 55%, #B26A34 100%); box-shadow: 0 0 8px rgba(190, 120, 60, 0.6); }
+  .rank-item.p3 .rank-score { color: #6E3A12; font-size: 17px; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
 
   /* ---------- v15: 🏆 단톡방 실시간 TOP 10 랭킹 (엔딩 최상단 히어로 카드) ---------- */
   .rank-live-card {
@@ -2755,7 +2819,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.21</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.22</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3057,7 +3121,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.21';
+  var APP_VERSION = 'v15.22';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -3383,7 +3447,11 @@
   };
   var lastEndingLine = { legend: '', good: '', retry: '' };
   var TITLES = [
-    { min: 130000, name: '10만 엄마 구원자', desc: '전설이 되어 10만 엄마를 쉬게 했어요!', icon: '👑' },
+    // v15.22: 상위 칭호 4단계 확장 — 10만 기준 130,000 → 100,000 · 20만/30만/50만 신설 (getTitle이 위에서부터 첫 매칭 반환)
+    { min: 500000, name: '50만 명예의 전당 대디', desc: '50만 엄마를 쉬게 한 전설 중의 전설! 명예의 전당에 영원히 남았어요!', icon: '🏛️' },
+    { min: 300000, name: '30만 육아의 신 대디', desc: '30만 엄마를 편안하게 만든 육아의 신! 이제 아무도 못 따라와요!', icon: '⚡' },
+    { min: 200000, name: '20만 전설의 대디', desc: '20만 엄마의 구원! 이제 당신은 전설이 되었어요!', icon: '🏆' },
+    { min: 100000, name: '10만 엄마 구원자', desc: '전설이 되어 10만 엄마를 쉬게 했어요!', icon: '👑' },
     { min: 60000, name: '전설의 육진대 마스터', desc: '육진대의 자랑, 완벽한 회피 실력!', icon: '🏆' },
     { min: 30000, name: '열정 아빠', desc: '오늘도 엄마의 자유시간을 든든히 지켰어요!', icon: '💪' },
     { min: 12000, name: '슈퍼 루키 대디', desc: '손맛이 붙었어요. 내일은 더 잘할 수 있어요!', icon: '🌱' },
@@ -3712,6 +3780,34 @@
   function lsSet(key, value) {
     try { localStorage.setItem(key, String(value)); } catch (e) {}
   }
+  function lsRemove(key) {
+    try { localStorage.removeItem(key); } catch (e) {}
+  }
+
+  // ======================= v15.22: TOP 10 중복 제거 =======================
+  // 닉네임+지역을 비교용으로 정규화 — 앞뒤 공백 제거 + 연속 공백 1칸으로 축소 + 소문자
+  function normPlayerText(v) {
+    return String(v === undefined || v === null ? '' : v).trim().replace(/\s+/g, ' ').toLowerCase();
+  }
+  // 같은 플레이어(닉네임+지역)의 기록은 점수가 가장 높은 1건만 유지 — 점수 내림차순 정렬 후 첫 1건 채택
+  // 서버(Code.gs)는 최대 10개만 내려주므로, 중복이 빠지면 남은 유일 기록으로 1위부터 다시 번호를 붙인다.
+  // (원하면 추후 Code.gs 서버 단에서도 같은 기준으로 중복 제거할 수 있다 — 지금은 시트 재배포 없이 프론트에서 처리)
+  function dedupeTopByPlayer(rows) {
+    if (!rows || !rows.length) return [];
+    var sorted = rows.slice();
+    sorted.sort(function (a, b) { return (Number(b.score) || 0) - (Number(a.score) || 0); });
+    var seen = {};
+    var out = [];
+    for (var i = 0; i < sorted.length; i++) {
+      var r = sorted[i] || {};
+      var nickRaw = (r.nick !== undefined) ? r.nick : r.nickname;
+      var key = normPlayerText(nickRaw) + '|' + normPlayerText(r.region);
+      if (seen[key]) continue;
+      seen[key] = true;
+      out.push(r);
+    }
+    return out;
+  }
 
   var myNick = lsGet(K.nick) || '';
   // v15.5: 기존 localStorage에 저장된 '부울경'은 '경상'으로 안전하게 자동 매핑
@@ -3756,16 +3852,20 @@
       } catch (e) {}
     }
     arr.sort(function (a, b) { return (b.score - a.score) || (b.mins - a.mins); });
-    return arr;
+    return dedupeTopByPlayer(arr); // v15.22: 닉네임+지역 중복은 최고 점수 1건만 (기존 저장값에도 즉시 적용)
   }
 
   function saveRanks(list) {
-    list.sort(function (a, b) { return (b.score - a.score) || (b.mins - a.mins); });
-    var next = list.slice(0, 10); // v15: 내 기기 TOP 10
+    var next = dedupeTopByPlayer(list); // v15.22: 닉네임+지역 중복 제거(최고 점수 1건만)
+    next.sort(function (a, b) { return (b.score - a.score) || (b.mins - a.mins); });
+    next = next.slice(0, 10); // v15: 내 기기 TOP 10
     for (var i = 0; i < 10; i++) {
       if (!next[i]) break;
       var val = JSON.stringify(next[i]);
       if (lsGet(K.rank(i + 1)) !== val) lsSet(K.rank(i + 1), val);
+    }
+    for (var j = next.length; j < 10; j++) { // v15.22: 중복 제거로 짧아진 뒤쪽 슬롯은 비워 둔다
+      if (lsGet(K.rank(j + 1)) !== null) lsRemove(K.rank(j + 1));
     }
     ranks = next;
   }
@@ -4618,7 +4718,8 @@
   // ======================= RANK / START UI =======================
   // v15: items를 넘기면 그 목록(실시간 TOP 10 또는 내 기기 TOP 10)을 그린다 · 모든 렌더링은 textContent만 사용
   function renderRankList(ol, highlightId, items) {
-    var list = (items === undefined) ? ranks : items;
+    // v15.22: 닉네임+지역 중복 제거(최고 점수 1건만) — 남은 유일 기록으로 1위부터 재번호 부여
+    var list = dedupeTopByPlayer((items === undefined) ? ranks : items);
     ol.textContent = '';
     if (!list || !list.length) {
       var empty = document.createElement('li');
@@ -4630,13 +4731,17 @@
     for (var i = 0; i < list.length; i++) {
       var r = list[i];
       var isMe = !!(r.id && highlightId && r.id === highlightId);
+      var rankPos = i + 1;
+      var isPodium = rankPos <= 3; // v15.22: 1·2·3위 프리미엄 포디움 (금·은·동)
       var li = document.createElement('li');
-      li.className = 'rank-item' + (isMe ? ' is-new' : '');
+      li.className = 'rank-item' + (isPodium ? ' is-podium p' + rankPos : '') + (isMe ? ' is-new' : '');
 
       var no = document.createElement('span');
-      no.className = 'rank-no rank-' + (i + 1);
-      no.textContent = String(i + 1);
+      no.className = 'rank-no rank-' + rankPos;
+      no.textContent = isPodium ? ['🥇', '🥈', '🥉'][rankPos - 1] : String(rankPos);
 
+      var main = document.createElement('div');
+      main.className = 'rank-main';
       var who = document.createElement('div');
       who.className = 'rank-who';
       var nick = document.createElement('span');
@@ -4653,6 +4758,14 @@
         me.textContent = '나';
         who.appendChild(me);
       }
+      main.appendChild(who);
+
+      // v15.22: 각 행 칭호 — 서버가 옛 칭호를 내려줘도 점수 기준으로 최신 칭호 재계산 (getTitle 단일 함수)
+      var titleNow = getTitle(Number(r.score) || 0);
+      var tt = document.createElement('span');
+      tt.className = 'rank-title' + (titleNow.min >= 200000 ? ' is-top' : '');
+      tt.textContent = titleNow.icon + ' ' + titleNow.name;
+      main.appendChild(tt);
 
       var box = document.createElement('div');
       box.className = 'rank-score-box';
@@ -4663,13 +4776,13 @@
       mn.className = 'rank-mins';
       var mins = Number(r.mins) || 0;
       if (mins > 0) mn.textContent = mins + '분';
-      else if (r.title) mn.textContent = r.title;
-      else mn.textContent = (Number(r.blocked) || 0) + '회 몹 격파'; // v15.18: '회피 성공' → '몹 격파' (blocked 필드는 숫자 그대로 호환 유지)
+      else if ((Number(r.blocked) || 0) > 0) mn.textContent = (Number(r.blocked) || 0) + '회 몹 격파'; // v15.18: '회피 성공' → '몹 격파' (blocked 필드는 숫자 그대로 호환 유지)
+      else mn.textContent = '';
       box.appendChild(sc);
       box.appendChild(mn);
 
       li.appendChild(no);
-      li.appendChild(who);
+      li.appendChild(main);
       li.appendChild(box);
       ol.appendChild(li);
     }
@@ -4709,7 +4822,7 @@
         ts: Number(o.ts) || 0
       });
     }
-    return out;
+    return dedupeTopByPlayer(out); // v15.22: 서버 TOP 10 안의 닉네임+지역 중복 제거(최고 점수 1건만)
   }
 
   // v15.12: 랭킹 카드 동기화 상태 배지 — 연결 전/중/완료/실패를 한눈에
@@ -4787,6 +4900,11 @@
     }
     for (i = 0; i < top.length; i++) {
       if (top[i].nick === d.entry.nick && top[i].region === d.entry.region && Number(top[i].score) === Number(d.score)) return top[i].id;
+    }
+    // v15.22: 같은 닉네임+지역의 기존 최고 기록이 내 이번 점수 이상이면(중복 제거로 한 행에 합쳐진 경우) 그 행을 내 기록으로 표시
+    var myKey = normPlayerText(d.entry.nick) + '|' + normPlayerText(d.entry.region);
+    for (i = 0; i < top.length; i++) {
+      if ((normPlayerText(top[i].nick) + '|' + normPlayerText(top[i].region)) === myKey && Number(top[i].score) >= Number(d.score)) return top[i].id;
     }
     return null;
   }
@@ -11841,7 +11959,8 @@
       : '휴식 게이지 소진! 아쉽게 끝났어요';
     resultKicker.textContent = d.ending.icon + ' ' + d.ending.label + ' · ' + headText;
     resultTitle.textContent = '오늘 엄마를 ' + d.mins + '분 쉬게 한 대디!';
-    titleBadge.textContent = d.title.icon + ' ' + d.title.name;
+    var titleNowBadge = getTitle(Number(d.score) || 0); // v15.22: 점수 기준 최신 칭호로 재계산
+    titleBadge.textContent = titleNowBadge.icon + ' ' + titleNowBadge.name;
     if (bossLine) bossLine.textContent = '💥 몹 격파 ' + (d.mobKills || 0) + '회! · 👑 보스 격파 ' + (d.bossDefeated || 0) + '/3!';
 
     cardStatus.textContent = '';
@@ -12074,9 +12193,9 @@
     ctx.fillStyle = '#1B2C55';
     ctx.fillText(part3, hx, hy);
 
-    // title badge (칭호)
+    // title badge (칭호) — v15.22: 점수 기준 최신 칭호로 재계산 (엔딩 배지·TOP 10과 같은 getTitle 사용)
     ctx.font = '400 40px Jua, Pretendard, sans-serif';
-    var badgeText = d.title.name;
+    var badgeText = getTitle(Number(d.score) || 0).name;
     var tw = ctx.measureText(badgeText).width;
     var badgeW = Math.max(360, tw + 150);
     if (badgeW > 900) {
