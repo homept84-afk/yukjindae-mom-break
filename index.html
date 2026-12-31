@@ -79,6 +79,14 @@
    *           ③ PPL 컷인·엄마 경고 컷인을 필드 상단의 슬림 배너로 대폭 축소 — PPL은 얇은 가로 리본 배너(필드 상단 · 기존 밴드 대비 높이 약 40%↓),
    *              엄마 경고는 상단 콤팩트 슬림 경고 배너(사진 48px · 기존 카드 대비 높이 약 70%↓ · pointer-events: none 유지) → 아빠·몹·총알 보이는 화면 넓게 확보
    *           ④ 스플래시 버전 배지 v15.10
+   *    v15.11: ① PPL 컷인(#ppl-cutin)을 필드 중앙(가로/세로 가운데)으로 — 상단 슬림(62px)보다 시원하고 v15.9 거대 밴드(102px)보다 컴팩트한 중간 황금 크기
+   *              (CSS 두께 82~84px · 사진 60px(맨투맨 62px) · 글자 14.6px · 살짝 경쾌한 대각 밴드 -3deg · pointer-events: none 유지)
+   *           ② 엄마 경고 컷인(#mom-cutin)도 필드 중앙으로 — 상단 슬림 배너(64px)에서 중간 황금 크기의 가로 슬림 카드(높이 90px · 사진 66px · 글자 23px · 중앙 팝 바운스 인 · pointer-events: none 유지)
+   *           ③ 필살기 게이지 충전 상향 — 몹 명중 +0.3%→+0.45% · 격파 +2%→+3% · 5콤보 +2%→+3% · 버프 +3%→+4% (후반 ×1.5 유지: +0.675/+4.5/+4.5/+6% · 보스 +6%) · #ult-hint 문구 동기화
+   *           ④ 필살기 버튼 100% 준비 완료(is-ready) → 황금·주황·붉은 화염 글로우 + 불꽃 오라(::before/::after) + 통통 박동 · 문구 '🔥 필살기 발동!' (transform/box-shadow 중심 · 레이아웃 흔들림 0)
+   *           ⑤ 중간 스킵 불가 2곳 — ① 3초 로딩 팁(#screen-loading-tip) 탭/클릭 건너뛰기 제거(3.0초 끝까지 본 뒤 startGame · 하단 '잠시 후 자동으로 시작됩니다...') ② 필살기 "육.진.대~!" 실사 컷인 탭/클릭/스페이스 중간 스킵 완전 제거(끝까지 재생)
+   *           ⑥ PPL 버프 드랍 비율 변경(합 100%) — 우정한우 20% · 김칩스 25% · 수달크림 20% · 육진대 모임 20% · 맨투맨 15% (시작 화면·범례·설명서 이미지 동기화)
+   *           ⑦ 스플래시 버전 배지 v15.11
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -866,7 +874,7 @@
       radial-gradient(circle at 8% 96%, rgba(205, 242, 224, 0.7) 0%, rgba(205, 242, 224, 0) 44%),
       linear-gradient(180deg, #FFF6E6 0%, #F3F9FF 58%, #E6F3FF 100%);
     overflow: hidden;
-    cursor: pointer;
+    cursor: default; /* v15.11: 중간 스킵 불가 — 3.0초 끝까지 표시 */
     -webkit-tap-highlight-color: transparent;
   }
   .loading-tip-inner {
@@ -1788,8 +1796,8 @@
     white-space: nowrap;
   }
   .ult-btn {
-    width: 96px;
-    min-width: 96px;
+    width: 104px;
+    min-width: 104px;
     height: 38px;
     min-height: 38px;
     padding: 2px 6px;
@@ -1810,19 +1818,55 @@
   }
   .ult-btn:active { transform: scale(0.95); }
   .ult-btn .ult-btn-txt { display: inline-block; }
+  /* v15.11: 필살기 게이지 100% 준비 완료 — 버튼이 황금·주황·붉은 화염 글로우 + 불꽃 오라로 불타오른다 (transform/box-shadow만 → 레이아웃 흔들림 0) */
   .ult-btn.is-ready {
-    background: linear-gradient(135deg, #FFE066, #FFB020);
-    border-color: #FFFFFF;
-    color: #5A3200;
-    font-size: 14.5px;
-    box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.55), 0 4px 14px rgba(255, 176, 32, 0.55);
-    animation: ultBtnPulse 0.62s ease-in-out infinite;
+    position: relative;
+    overflow: visible;
+    background: linear-gradient(135deg, #FFF3B0 0%, #FFD166 26%, #FF9F1C 58%, #FF4D2E 100%);
+    border-color: #FFF7D6;
+    color: #FFFFFF;
+    font-size: 12px;
+    letter-spacing: -0.02em;
+    text-shadow: 0 1px 2px rgba(120, 20, 0, 0.75), 0 0 6px rgba(255, 220, 120, 0.9);
+    box-shadow: 0 0 0 3px rgba(255, 224, 130, 0.95), 0 0 12px 4px rgba(255, 140, 26, 0.9), 0 0 26px 8px rgba(255, 77, 46, 0.6);
+    animation: ultBtnBlaze 0.52s ease-in-out infinite;
   }
-  @keyframes ultBtnPulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.55), 0 6px 18px rgba(255, 176, 32, 0.55); }
-    50% { transform: scale(1.07); box-shadow: 0 0 0 7px rgba(255, 209, 102, 0.35), 0 8px 24px rgba(255, 176, 32, 0.75); }
+  .ult-btn.is-ready::before {
+    content: '';
+    position: absolute;
+    left: -9px; right: -9px; top: -11px; bottom: -11px;
+    z-index: -1;
+    border-radius: 18px;
+    background: radial-gradient(ellipse at 50% 82%, rgba(255, 246, 180, 0.98) 0%, rgba(255, 176, 40, 0.82) 34%, rgba(255, 80, 30, 0.5) 60%, rgba(255, 60, 20, 0) 80%);
+    -webkit-filter: blur(3px);
+    filter: blur(3px);
+    pointer-events: none;
+    -webkit-animation: ultBtnFlameFlicker 0.3s ease-in-out infinite alternate;
+    animation: ultBtnFlameFlicker 0.3s ease-in-out infinite alternate;
+  }
+  .ult-btn.is-ready::after {
+    content: '';
+    position: absolute;
+    left: -6px; right: -6px; bottom: -15px; height: 20px;
+    z-index: -1;
+    border-radius: 50%;
+    background: linear-gradient(90deg, rgba(255, 209, 102, 0) 0%, rgba(255, 214, 80, 0.95) 16%, rgba(255, 120, 30, 0.98) 50%, rgba(255, 214, 80, 0.95) 84%, rgba(255, 209, 102, 0) 100%);
+    -webkit-filter: blur(4px);
+    filter: blur(4px);
+    pointer-events: none;
+    -webkit-animation: ultBtnFlameFlicker 0.24s ease-in-out infinite alternate-reverse;
+    animation: ultBtnFlameFlicker 0.24s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes ultBtnBlaze {
+    0%, 100% { transform: scale(1) rotate(-1.5deg); box-shadow: 0 0 0 3px rgba(255, 224, 130, 0.95), 0 0 12px 3px rgba(255, 140, 26, 0.9), 0 0 24px 6px rgba(255, 77, 46, 0.55); }
+    50% { transform: scale(1.1) rotate(1.5deg); box-shadow: 0 0 0 5px rgba(255, 240, 170, 0.98), 0 0 18px 6px rgba(255, 150, 30, 1), 0 0 34px 13px rgba(255, 70, 30, 0.78); }
+  }
+  @keyframes ultBtnFlameFlicker {
+    0% { opacity: 0.72; transform: scale(0.94) translateY(1px); }
+    100% { opacity: 1; transform: scale(1.1) translateY(-2px); }
   }
   .ult-btn.nudge { animation: ultBtnNudge 0.28s ease; }
+  .ult-btn.is-ready .ult-btn-txt { display: inline-block; }
   @keyframes ultBtnNudge {
     0%, 100% { transform: translateX(0); }
     25% { transform: translateX(-4px); }
@@ -1996,15 +2040,15 @@
     to { box-shadow: 0 6px 18px rgba(255, 143, 177, 0.72), 0 0 0 6px rgba(255, 143, 177, 0.5); }
   }
 
-  /* ---------- v5: PPL 특수버프 미니 컷인 (v15.2: 1.3초 스윕 · 게임 일시정지 없음 · v15.10: 필드 상단 얇은 가로 리본 배너) ---------- */
+  /* ---------- v5: PPL 특수버프 미니 컷인 (v15.2: 1.3초 스윕 · 게임 일시정지 없음 · v15.11: 필드 중앙 중간 황금 크기 대각 밴드) ---------- */
   .ppl-cutin {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
     z-index: 18;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
-    padding: 9px 8px 0;
+    padding: 0 8px;
     box-sizing: border-box;
     overflow: hidden;
     pointer-events: none;
@@ -2013,17 +2057,17 @@
   .ppl-band {
     position: relative;
     flex: 0 0 auto;
-    width: min(94%, 360px);
+    width: min(94%, 352px);
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 6px 12px;
-    border-top: 2px solid #FFFFFF;
-    border-bottom: 2px solid #FFFFFF;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(15, 25, 55, 0.28), 0 -1px 0 rgba(255, 255, 255, 0.4) inset, 0 1px 0 rgba(255, 255, 255, 0.4) inset;
-    transform: rotate(-1.5deg);
+    gap: 10px;
+    padding: 8px 16px 8px 14px;
+    border-top: 3px solid #FFFFFF;
+    border-bottom: 3px solid #FFFFFF;
+    border-radius: 16px;
+    box-shadow: 0 8px 22px rgba(15, 25, 55, 0.34), 0 -1px 0 rgba(255, 255, 255, 0.4) inset, 0 1px 0 rgba(255, 255, 255, 0.4) inset;
+    transform: rotate(-3deg);
     overflow: hidden;
     opacity: 0;
   }
@@ -2033,18 +2077,18 @@
   }
   /* v15.2: PPL 컷인 1.5초 → 1.3초 — 스윕 인 0.15s(11.5%) → 선명하게 유지 1.0s(11.5%→88.5%) → 스윕 아웃 0.15s */
   @keyframes pplBandSweep {
-    0% { opacity: 0; transform: translateX(-115%) rotate(-1.5deg) scale(0.96); }
-    11.5% { opacity: 1; transform: translateX(0%) rotate(-1.5deg) scale(1.03); }
-    16% { transform: translateX(0%) rotate(-1.5deg) scale(1); }
-    88.5% { opacity: 1; transform: translateX(3%) rotate(-1.5deg) scale(1); }
-    100% { opacity: 0; transform: translateX(115%) rotate(-1.5deg) scale(0.96); }
+    0% { opacity: 0; transform: translateX(-115%) rotate(-8deg) scale(0.88); }
+    11.5% { opacity: 1; transform: translateX(0%) rotate(-3deg) scale(1.08); }
+    16% { transform: translateX(0%) rotate(-3deg) scale(1); }
+    88.5% { opacity: 1; transform: translateX(3%) rotate(-3deg) scale(1); }
+    100% { opacity: 0; transform: translateX(115%) rotate(2deg) scale(0.94); }
   }
   .ppl-band.ppl-kimchips { background: linear-gradient(100deg, #FFB020 0%, #FF8A00 44%, #FFD166 78%, #FFF3B0 100%); color: #5A2B00; }
   .ppl-band.ppl-soothal { background: linear-gradient(100deg, #FFB7C9 0%, #FFD9E4 36%, #B9F5E4 72%, #E6FFFA 100%); color: #5B2A45; }
   .ppl-band.ppl-mtm { background: linear-gradient(100deg, #16224A 0%, #23356F 48%, #3B4E92 78%, #FFD166 100%); color: #FFFFFF; }
   .ppl-band.ppl-hanwoo { background: linear-gradient(100deg, #3A0A17 0%, #6E1226 38%, #A61F38 64%, #E3A93C 100%); color: #FFFFFF; }
   .ppl-band.ppl-hanwoo .ppl-badge { background: #FFD166; color: #5A1018; }
-  .ppl-band.ppl-hanwoo .ppl-line { color: #FFE9A8; font-size: clamp(10.2px, 2.85vw, 12.8px); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45); }
+  .ppl-band.ppl-hanwoo .ppl-line { color: #FFE9A8; font-size: clamp(12.4px, 3.45vw, 14px); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45); }
   .ppl-band.ppl-hanwoo .ppl-sub { color: #FFF4D6; opacity: 0.96; }
   /* v14: 육진대 모임 — 돗자리 사진 스티커와 어울리는 민트·스카이 가로 밴드 */
   .ppl-band.ppl-meeting { background: linear-gradient(100deg, #34C6A3 0%, #7EE0C3 34%, #9BD4FF 68%, #FFF3B0 100%); color: #0F3D3A; }
@@ -2061,14 +2105,14 @@
   @keyframes pplSpeedMove { from { transform: translateX(0); } to { transform: translateX(-22px); } }
   .ppl-badge {
     position: absolute;
-    top: 2px;
-    left: 8px;
+    top: 3px;
+    left: 10px;
     z-index: 3;
     font-family: 'Jua', 'Pretendard', sans-serif;
-    font-size: 8px;
+    font-size: 9.5px;
     letter-spacing: 0.03em;
     line-height: 1;
-    padding: 2px 6px;
+    padding: 2px 7px;
     border-radius: 999px;
     background: #FFFFFF;
     color: #B45309;
@@ -2083,28 +2127,28 @@
   .ppl-cutin.is-levelup .ppl-badge {
     background: linear-gradient(90deg, #FFE066, #FF8FB1 55%, #FF4D8D);
     color: #5A1020;
-    font-size: 8.8px;
+    font-size: 10px;
     box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9), 0 0 7px rgba(255, 77, 141, 0.75);
   }
   .ppl-figure {
     position: relative;
     z-index: 2;
     flex-shrink: 0;
-    width: 46px;
-    height: 46px;
+    width: 60px;
+    height: 60px;
     box-sizing: border-box;
     padding: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
     background: rgba(255, 255, 255, 0.86);
-    border: 1.5px solid #FFFFFF;
+    border: 2px solid #FFFFFF;
     border-radius: 50%;
-    box-shadow: 0 2px 6px rgba(15, 25, 55, 0.20);
+    box-shadow: 0 3px 8px rgba(15, 25, 55, 0.22);
   }
   .ppl-figure.is-dad {
-    width: 52px;
-    height: 52px;
+    width: 62px;
+    height: 62px;
     padding: 0;
     background: none;
     border: none;
@@ -2124,7 +2168,7 @@
   .ppl-line {
     font-family: 'Jua', 'Pretendard', sans-serif;
     font-weight: 400;
-    font-size: clamp(11px, 3.0vw, 13.5px);
+    font-size: clamp(13.5px, 3.75vw, 15px);
     line-height: 1.1;
     letter-spacing: -0.01em;
     white-space: nowrap;
@@ -2134,24 +2178,24 @@
   .ppl-sub {
     font-family: 'Pretendard', sans-serif;
     font-weight: 800;
-    font-size: clamp(8.4px, 2.3vw, 9.8px);
+    font-size: clamp(9.8px, 2.7vw, 11px);
     letter-spacing: -0.01em;
     white-space: nowrap;
     opacity: 0.92;
   }
   .ppl-band.ppl-mtm .ppl-sub { color: #FFFFFF; opacity: 0.95; }
 
-  /* ---------- v14: 엄마 경고 컷인 (#mom-cutin) — v15.10: 필드 상단 콤팩트 슬림 경고 배너 ----------
-     PPL 버프 컷인(.ppl-band: 얇은 가로 리본 배너)과 구분되는 연출:
-     필드 상단에 가로로 납작하게 뜨는 슬림 경고 배너(작은 엄마 사진 + 카피 + 💢/🔥 미니 배지) + 전체 화면 붉은 테두리 비네팅 + 저음 경고음 (1.15초, 일시정지 X) */
+  /* ---------- v14: 엄마 경고 컷인 (#mom-cutin) — v15.11: 필드 중앙 중간 황금 크기 가로 슬림 경고 카드 ----------
+     PPL 버프 컷인(.ppl-band: 살짝 기운 대각 밴드)과 구분되는 연출:
+     필드 가운데에 똑바로 뿅! 하고 뜨는 가로 슬림 경고 카드(엄마 사진 66px + 카피 + 💢/🔥 배지) + 전체 화면 붉은 테두리 비네팅 + 저음 경고음 (1.15초, 일시정지 X · pointer-events: none) */
   .mom-cutin {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
     z-index: 15; /* ult-cutin(20) · ppl-cutin(18)보다 아래 — 게임은 멈추지 않는다 */
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
-    padding: 10px 10px 0;
+    padding: 0 10px;
     box-sizing: border-box;
     overflow: hidden;
     pointer-events: none;
@@ -2183,70 +2227,70 @@
     0%, 100% { opacity: 0.72; }
     50% { opacity: 1; }
   }
-  /* 상단 슬림 경고 배너 — 위→아래 살짝 바운스 드롭 */
+  /* 필드 중앙 가로 슬림 경고 카드 — 가운데에서 똥! 하고 튀어나오는 팝 바운스 */
   .mom-cutin-card {
     position: relative;
     z-index: 2;
     flex: 0 1 auto;
     width: auto;
-    max-width: 94%;
+    max-width: 92%;
     box-sizing: border-box;
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 8px;
-    padding: 5px 11px 5px 6px;
-    border-radius: 14px;
-    border: 3px solid #FF9F1C;
+    gap: 10px;
+    padding: 8px 16px 8px 8px;
+    border-radius: 18px;
+    border: 4px solid #FF9F1C;
     background: linear-gradient(180deg, #FFFBF2 0%, #FFE9C7 100%);
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.92), 0 6px 14px rgba(60, 10, 20, 0.38), 0 3px 0 rgba(120, 30, 10, 0.18);
-    transform: translateY(-150%) rotate(-2deg) scale(0.9);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.92), 0 10px 22px rgba(60, 10, 20, 0.42), 0 4px 0 rgba(120, 30, 10, 0.2);
+    transform: translateY(-16px) rotate(-3deg) scale(0.72);
     opacity: 0;
   }
   .mom-cutin.is-show .mom-cutin-card {
     -webkit-animation: momCardDrop 1.15s cubic-bezier(0.22, 1.25, 0.36, 1) both;
     animation: momCardDrop 1.15s cubic-bezier(0.22, 1.25, 0.36, 1) both;
   }
-  /* 낙하 0~36%(바운스) → 유지 36~82% → 사라짐 82~100% */
+  /* 팝 인 0~34%(바운스) → 유지 34~82% → 사라짐 82~100% */
   @keyframes momCardDrop {
-    0% { opacity: 0; transform: translateY(-150%) rotate(-3deg) scale(0.9); }
-    16% { opacity: 1; transform: translateY(6%) rotate(1deg) scale(1.03); }
-    26% { transform: translateY(-3%) rotate(-0.6deg) scale(0.99); }
+    0% { opacity: 0; transform: translateY(-16px) rotate(-3deg) scale(0.72); }
+    16% { opacity: 1; transform: translateY(2px) rotate(1.2deg) scale(1.07); }
+    26% { transform: translateY(-1px) rotate(-0.6deg) scale(0.98); }
     34% { transform: translateY(0) rotate(0deg) scale(1); }
     82% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
-    100% { opacity: 0; transform: translateY(8%) rotate(0deg) scale(0.97); }
+    100% { opacity: 0; transform: translateY(6px) rotate(0deg) scale(0.96); }
   }
   .mom-cutin.is-annoyed .mom-cutin-card { border-color: #FF9F1C; background: linear-gradient(180deg, #FFFBF2 0%, #FFE7C2 100%); color: #4A2000; }
   .mom-cutin.is-angry .mom-cutin-card { border-color: #E5484D; background: linear-gradient(180deg, #FFF5F2 0%, #FFD7CF 100%); color: #5A1018; }
-  .mom-cutin.is-critical .mom-cutin-card { border-color: #B3122E; background: linear-gradient(180deg, #3A0D1C 0%, #6E081B 62%, #8E1230 100%); color: #FFF3C4; box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.9), 0 6px 14px rgba(40, 4, 12, 0.5); }
+  .mom-cutin.is-critical .mom-cutin-card { border-color: #B3122E; background: linear-gradient(180deg, #3A0D1C 0%, #6E081B 62%, #8E1230 100%); color: #FFF3C4; box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.9), 0 10px 22px rgba(40, 4, 12, 0.5); }
   .mom-cutin.is-critical.is-show .mom-cutin-card {
     -webkit-animation: momCardDrop 1.15s cubic-bezier(0.22, 1.25, 0.36, 1) both, momCardPulse 0.34s ease-in-out 0.38s infinite;
     animation: momCardDrop 1.15s cubic-bezier(0.22, 1.25, 0.36, 1) both, momCardPulse 0.34s ease-in-out 0.38s infinite;
   }
   @keyframes momCardPulse {
-    0%, 100% { box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.9), 0 6px 14px rgba(40, 4, 12, 0.5); }
-    50% { box-shadow: 0 0 0 2px rgba(255, 209, 102, 1), 0 6px 14px rgba(40, 4, 12, 0.5), 0 0 14px 3px rgba(255, 210, 70, 0.8); }
+    0%, 100% { box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.9), 0 10px 22px rgba(40, 4, 12, 0.5); }
+    50% { box-shadow: 0 0 0 2px rgba(255, 209, 102, 1), 0 10px 22px rgba(40, 4, 12, 0.5), 0 0 18px 5px rgba(255, 210, 70, 0.8); }
   }
-  /* 💢 / 🔥 이펙트 배지 — 배너 양쪽 위 모서리에 툭 얹힌다 */
+  /* 💢 / 🔥 이펙트 배지 — 카드 양쪽 위 모서리에 툭 얹힌다 */
   .mom-cutin-badge {
     position: absolute;
     z-index: 3;
-    width: 24px;
-    height: 24px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 13px;
+    font-size: 16px;
     line-height: 1;
     background: #FFFFFF;
-    border: 2px solid #FF9F1C;
-    box-shadow: 0 2px 5px rgba(60, 10, 20, 0.30);
+    border: 2.5px solid #FF9F1C;
+    box-shadow: 0 3px 7px rgba(60, 10, 20, 0.32);
     opacity: 0;
     transform: scale(0.4);
   }
-  .mom-cutin-badge-l { top: -9px; left: -8px; }
-  .mom-cutin-badge-r { top: -9px; right: -8px; }
+  .mom-cutin-badge-l { top: -12px; left: -10px; }
+  .mom-cutin-badge-r { top: -12px; right: -10px; }
   .mom-cutin.is-angry .mom-cutin-badge { border-color: #E5484D; }
   .mom-cutin.is-critical .mom-cutin-badge { border-color: #FFD166; background: #FFF3C4; }
   .mom-cutin.is-show .mom-cutin-badge {
@@ -2267,12 +2311,12 @@
     position: relative;
     z-index: 2;
     flex: 0 0 auto;
-    width: 48px;
-    height: 48px;
-    border-radius: 9px;
+    width: 66px;
+    height: 66px;
+    border-radius: 11px;
     overflow: hidden;
-    border: 2px solid #FFFFFF;
-    box-shadow: 0 2px 5px rgba(30, 10, 20, 0.24);
+    border: 2.5px solid #FFFFFF;
+    box-shadow: 0 3px 7px rgba(30, 10, 20, 0.26);
     background: #FFF3E0;
   }
   .mom-cutin-img { width: 100%; height: 100%; object-fit: cover; object-position: 36% 30%; display: block; }
@@ -2287,15 +2331,15 @@
     flex-direction: column;
     align-items: flex-start;
     text-align: left;
-    gap: 1.5px;
+    gap: 2px;
   }
   .mom-cutin-kicker {
     display: inline-block;
     font-family: 'Jua', 'Pretendard', sans-serif;
-    font-size: 8.5px;
+    font-size: 10px;
     line-height: 1;
     letter-spacing: 0.02em;
-    padding: 2px 6px;
+    padding: 3px 8px;
     border-radius: 999px;
     background: #FFFFFF;
     color: #B45309;
@@ -2306,7 +2350,7 @@
   .mom-cutin-line {
     font-family: 'Jua', 'Pretendard', sans-serif;
     font-weight: 400;
-    font-size: clamp(15px, 4.7vw, 19px);
+    font-size: clamp(19px, 5.9vw, 25px);
     line-height: 1.06;
     letter-spacing: -0.01em;
     white-space: nowrap;
@@ -2319,7 +2363,7 @@
   .mom-cutin-sub {
     font-family: 'Pretendard', sans-serif;
     font-weight: 800;
-    font-size: clamp(8.5px, 2.5vw, 10px);
+    font-size: clamp(9.8px, 2.8vw, 11.5px);
     line-height: 1.15;
     letter-spacing: -0.01em;
     white-space: nowrap;
@@ -2336,7 +2380,7 @@
     justify-content: center;
     background: rgba(8, 14, 40, 0.82);
     touch-action: manipulation;
-    cursor: pointer;
+    cursor: default; /* v15.11: 중간 스킵 불가 — 영상·음성 끝까지 재생 */
     -webkit-animation: ultDimIn 0.12s ease-out both;
     animation: ultDimIn 0.12s ease-out both;
   }
@@ -2488,21 +2532,6 @@
     0% { opacity: 0; transform: translateY(10px) scale(0.8); }
     100% { opacity: 1; transform: translateY(0) scale(1); }
   }
-  .ult-cutin-skip {
-    position: absolute;
-    right: 8px;
-    bottom: 6px;
-    z-index: 4;
-    font-family: 'Pretendard', sans-serif;
-    font-size: 10.5px;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.82);
-    background: rgba(15, 25, 55, 0.55);
-    padding: 2px 7px;
-    border-radius: 999px;
-    pointer-events: none;
-  }
-
   /* ---------- v4: 결과 화면 보스 격파 줄 ---------- */
   .result-boss {
     display: inline-block;
@@ -2528,13 +2557,13 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.10</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.11</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
   <!-- ================= v15.7: 시작하기 → 3.0초(v15.8) 로딩중... 미니 튜토리얼 (#screen-loading-tip) =================
-       딱 두 가지만 한눈에: ① 스페셜 PPL 버프 5종(실제 게임 아이콘) ② 필살기 "육.진.대~!" — 하단 로딩중... + 0→100% 파스텔 진행 바(3초 · 탭하면 건너뛰기) -->
-  <section id="screen-loading-tip" class="screen loading-tip" role="button" aria-label="로딩중... 탭하면 바로 시작">
+       딱 두 가지만 한눈에: ① 스페셜 PPL 버프 5종(실제 게임 아이콘) ② 필살기 "육.진.대~!" — 하단 로딩중... + 0→100% 파스텔 진행 바(3초 · v15.11: 중간 스킵 불가 — 3.0초 끝까지 본 뒤 자동 시작) -->
+  <section id="screen-loading-tip" class="screen loading-tip" aria-label="로딩중... 잠시 후 자동으로 시작됩니다">
     <div class="loading-tip-inner">
       <div class="loading-tip-card loading-tip-ppl-card">
         <h2 class="loading-tip-title">🟡 스페셜 PPL 버프 5종</h2>
@@ -2554,7 +2583,7 @@
       <div class="loading-tip-foot">
         <div class="loading-tip-bar" id="loading-tip-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="loading-tip-fill" id="loading-tip-fill"></span></div>
         <p class="loading-tip-label" id="loading-tip-label">로딩중...</p>
-        <p class="loading-tip-skip">탭하면 바로 시작!</p>
+        <p class="loading-tip-skip">잠시 후 자동으로 시작됩니다...</p>
       </div>
     </div>
   </section>
@@ -2594,13 +2623,13 @@
         <p>90초 동안 <strong>엄마 휴식 게이지</strong>를 지켜라! 시간이 갈수록 6단계로 빨라지고, 적 몹도 더 자주 등장합니다.</p>
         <ul class="legend">
           <li>🌱 워밍업 → 🚀 본격 출격 → 🚨 비상사태 → ⚡ 저녁 전쟁 → 🔥 주말 오후 피크타임 → 👑 파이널 올인 러시</li>
-          <li>💕 자동 하트총알로 적 몹 격파! 적 몹에 맞힐 때마다 +10점 · 필살기 +0.3%, 격파하면 보너스 +200~600점 · 필살기 +2% — PPL 버프 5종은 하늘에서 천천히 둥실둥실 내려와요! (적 몹 내구력: 칭얼 2방 · 컨디션 4방 · 급야근 7방 · 고열 10방)</li>
+          <li>💕 자동 하트총알로 적 몹 격파! 적 몹에 맞힐 때마다 +10점 · 필살기 +0.45%, 격파하면 보너스 +200~600점 · 필살기 +3% — PPL 버프 5종은 하늘에서 천천히 둥실둥실 내려와요! (적 몹 내구력: 칭얼 2방 · 컨디션 4방 · 급야근 7방 · 고열 10방)</li>
           <li>💙 육진대 모임(돗자리 사진) PPL을 먹으면 개성 다른 동료 아빠가 최대 2명 합류(총 3명)! 동료 합류 시 레이저·미사일·산탄 랜덤 지원! 다른 4종 PPL엔 동료 합류 없음! 버프 레벨은 Lv3 MAX까지!</li>
           <li>🔴 적 총알 (피하기!) — 적 몹·보스가 쏘는 심플한 레드 총알 1종! 닿으면 게이지가 훅! (칭얼 몹 단발 -7% · 컨디션 몹 2갈래 -8% · 급야근 몹 느린 추적 -9% · 고열 몹 3갈래 -10% · 보스 탄막 -6%) · 동료 퇴장 · 버프 Lv다운 — 지속 상태이상 없이 즉시 게이지만 깎여요!</li>
           <li>💢 엄마 게이지가 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 "나만 육아해?!" / "오늘도 늦어?!" / "다 두고 나갈 거야!!"를 외쳐요! 회피로는 게이지가 차지 않고, 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어드니 우정한우육가공(게이지 +8/12/16%)으로 지켜 주세요!</li>
           <li>🌀 디버프 적 몹 4종은 화면 위·중단(y 16~48%)에 등장해 천천히 좌우/물결/호버링하며 총을 쏘고, 8~12초 지나면 위로 퇴각해요! 동시 등장 1~3기(보스전 2기) — 쏴서 격파할 적 몹과 피해야 할 적 총알은 완전히 달라요!</li>
-          <li>🟡 스페셜 PPL 5종 챙겨 먹기(합 100% · Lv3 MAX)! — 🥩 우정한우육가공(25% · 게이지 +8/12/16%) / 🍿 김칩스(25% · 4/5/6초 하트 강화: 10뎀 1발→14뎀 2갈래→18뎀 3갈래) / 🧴 수달크림(25% · 이동 속도 업! ×1.45/1.65/1.85 · 4/5/6초) / 👕 육진대 맨투맨(10% · 4/5/6초 완전 무적+변신) / 👨‍👦‍👦 육진대 모임(15% · 동료 아빠 합류, 만땅이면 조용히 +300점) — 5종 모두 1.3초 SPECIAL PPL 컷인!</li>
-          <li>🏃 적 몹 명중(+0.3%)·격파(+2%)·5콤보 보너스(+2%)·버프(+3%)로 필살기 충전 → 100%에서 실사 컷인 한 방! 4~6단계 후반엔 충전이 1.5배(명중 +0.45% · 격파 +3% · 5콤보 +3% · 버프 +4.5% · 보스 격파 +6%)라 몰아칠수록 시원하게 터져요!</li>
+          <li>🟡 스페셜 PPL 5종 챙겨 먹기(합 100% · Lv3 MAX)! — 🥩 우정한우육가공(20% · 게이지 +8/12/16%) / 🍿 김칩스(25% · 4/5/6초 하트 강화: 10뎀 1발→14뎀 2갈래→18뎀 3갈래) / 🧴 수달크림(20% · 이동 속도 업! ×1.45/1.65/1.85 · 4/5/6초) / 👕 육진대 맨투맨(15% · 4/5/6초 완전 무적+변신) / 👨‍👦‍👦 육진대 모임(20% · 동료 아빠 합류, 만땅이면 조용히 +300점) — 5종 모두 1.3초 SPECIAL PPL 컷인!</li>
+          <li>🏃 적 몹 명중(+0.45%)·격파(+3%)·5콤보 보너스(+3%)·버프(+4%)로 필살기 충전 → 100%에서 실사 컷인 한 방! 4~6단계 후반엔 충전이 1.5배(명중 +0.675% · 격파 +4.5% · 5콤보 +4.5% · 버프 +6% · 보스 격파 +6%)라 몰아칠수록 시원하게 터져요!</li>
           <li>🏃‍♂️ <strong>"엄마~!" 달려가는 아이 돌발 이벤트</strong> — 한 판에 5번(12초·20초·40초·58초·79초) 상단에 경고 띠가 뜨고 두 팔을 벌린 파스텔 전신 아이가 힐링룸 문으로 다다다 천천히 달려와요! (보스가 떠 있으면 보스 퇴장 후 바로 출발!) 총알로는 못 막아요! 아빠가 직접 달려가 몸으로 안아 막으면 "휴~ 아빠가 막았어!" +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +3%! 문턱까지 도달하면 "엄마~!" 도착! 게이지 -8%!</li>
           <li>👾 25·50·75초 랜덤 보스 3연전 (총 5종!) — 상시 자동 하트·별 총알로 정통 격파! 장난감 폭격 대장 · 거대 떼쓰기 대마왕 · 새벽 3시 불면 아기킹 · 월요일 아침 출근 대마왕 · 주말 집안일 괴수!</li>
         </ul>
@@ -2634,7 +2663,7 @@
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_mtm.png" alt="" />육진대 맨투맨</span>
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_group.png" alt="" />육진대 모임</span>
         </div>
-        <p class="legend-hint">🎯 쏘고 격파! 디버프 적 몹 4종 — 화면 위·중단(y 16~48%)에 등장해 천천히 좌우/물결/호버링하며 총을 쏘고 8~12초 뒤 위로 퇴각! 아빠 탄이 맞힐 때마다 +10점 · 필살기 +0.3%, 격파 시 보너스 +200~600점 · 필살기 +2%(4~6단계 후반 ×1.5) + 콤보 +1! (내구력: 칭얼 몹 2방 · 컨디션 몹 4방 · 급야근 몹 7방 · 고열 몹 10방 · 동시 등장 1~3기, 보스전 2기) 🔴 적 총알 (피하기!) — 적 몹·보스가 쏘는 심플한 레드 총알 1종! 모양은 모두 같고 발사 패턴만 달라요 — 칭얼 몹 = 단발(-7%) / 컨디션 몹 = 2갈래(-8%) / 급야근 몹 = 느린 추적(-9%) / 고열 몹 = 3갈래(-10%) / 보스 탄막 -6% — 맞으면 지속 상태이상 없이 즉시 게이지만 깎여요! 맞으면 동료 아빠 1명 퇴장 + 활성 버프 1개 Lv다운! 💢 70%·40%·20% 아래로 떨어지면 엄마가 화면 상단 슬림 경고 배너로 외쳐요! 💕 PPL 버프 5종은 하늘에서 천천히 둥실둥실 내려와요(약 3.8~5.0초 간격)! 아빠로 쏙 받아먹기! 🌙 4~6단계 후반엔 적 몹 발사 간격 ×0.82로 더 자주, 적 총알은 ×0.80 속도로 천천히 날아와요! 🟡 반짝이는 후광(+) 스페셜 PPL 5종은 아빠로 챙겨 먹기(우정한우육가공 25% · 김칩스 25% · 수달크림 25% · 육진대 맨투맨 10% · 육진대 모임 15% = 합 100%, Lv3 MAX)! 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어요! PPL은 시간이 지나거나 피격되면 Lv이 한 단계씩 내려가요! 💙 육진대 모임 PPL만 동료 아빠 합류(최대 3명 · 만땅이면 조용히 +300점)! 👕 육진대 맨투맨 무적(4/5/6초) 땐 분대 전원 맨투맨 변신+황금 오라! 🍿 김칩스(4/5/6초) 땐 메인 아빠 하트가 10뎀 1발 → 14뎀 2갈래 → 18뎀 3갈래로 강화! 🧴 수달크림은 이동 속도 업!(4/5/6초 · ×1.45/1.65/1.85) 🥩 우정한우육가공은 엄마 휴식 게이지 +8/12/16%! 💥 보스 탄막은 총알로 안 터져요 — 요리조리 피하기! 🏃‍♂️ "엄마~!" 달려가는 아이 돌발 이벤트(12초·20초·40초·58초·79초)는 총알로는 못 막아요! 아빠가 직접 달려가 몸으로 안아 막으면 +1,500점 · 필살기 +12% · 게이지 +3%, 힐링룸 문턱에 닿으면 "엄마~!" 도착! 게이지 -8%!</p>
+        <p class="legend-hint">🎯 쏘고 격파! 디버프 적 몹 4종 — 화면 위·중단(y 16~48%)에 등장해 천천히 좌우/물결/호버링하며 총을 쏘고 8~12초 뒤 위로 퇴각! 아빠 탄이 맞힐 때마다 +10점 · 필살기 +0.45%, 격파 시 보너스 +200~600점 · 필살기 +3%(4~6단계 후반 ×1.5) + 콤보 +1! (내구력: 칭얼 몹 2방 · 컨디션 몹 4방 · 급야근 몹 7방 · 고열 몹 10방 · 동시 등장 1~3기, 보스전 2기) 🔴 적 총알 (피하기!) — 적 몹·보스가 쏘는 심플한 레드 총알 1종! 모양은 모두 같고 발사 패턴만 달라요 — 칭얼 몹 = 단발(-7%) / 컨디션 몹 = 2갈래(-8%) / 급야근 몹 = 느린 추적(-9%) / 고열 몹 = 3갈래(-10%) / 보스 탄막 -6% — 맞으면 지속 상태이상 없이 즉시 게이지만 깎여요! 맞으면 동료 아빠 1명 퇴장 + 활성 버프 1개 Lv다운! 💢 70%·40%·20% 아래로 떨어지면 엄마가 화면 상단 슬림 경고 배너로 외쳐요! 💕 PPL 버프 5종은 하늘에서 천천히 둥실둥실 내려와요(약 3.8~5.0초 간격)! 아빠로 쏙 받아먹기! 🌙 4~6단계 후반엔 적 몹 발사 간격 ×0.82로 더 자주, 적 총알은 ×0.80 속도로 천천히 날아와요! 🟡 반짝이는 후광(+) 스페셜 PPL 5종은 아빠로 챙겨 먹기(우정한우육가공 20% · 김칩스 25% · 수달크림 20% · 육진대 맨투맨 15% · 육진대 모임 20% = 합 100%, Lv3 MAX)! 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어요! PPL은 시간이 지나거나 피격되면 Lv이 한 단계씩 내려가요! 💙 육진대 모임 PPL만 동료 아빠 합류(최대 3명 · 만땅이면 조용히 +300점)! 👕 육진대 맨투맨 무적(4/5/6초) 땐 분대 전원 맨투맨 변신+황금 오라! 🍿 김칩스(4/5/6초) 땐 메인 아빠 하트가 10뎀 1발 → 14뎀 2갈래 → 18뎀 3갈래로 강화! 🧴 수달크림은 이동 속도 업!(4/5/6초 · ×1.45/1.65/1.85) 🥩 우정한우육가공은 엄마 휴식 게이지 +8/12/16%! 💥 보스 탄막은 총알로 안 터져요 — 요리조리 피하기! 🏃‍♂️ "엄마~!" 달려가는 아이 돌발 이벤트(12초·20초·40초·58초·79초)는 총알로는 못 막아요! 아빠가 직접 달려가 몸으로 안아 막으면 +1,500점 · 필살기 +12% · 게이지 +3%, 힐링룸 문턱에 닿으면 "엄마~!" 도착! 게이지 -8%!</p>
       </div>
 
       <div class="board-card">
@@ -2695,10 +2724,10 @@
             <span class="ult-pct" id="ult-pct">0%</span>
           </div>
           <div class="ult-track"><div class="ult-fill" id="ult-fill"></div></div>
-          <div class="ult-hint" id="ult-hint">몹 명중 +0.3% · 격파 +2% · 콤보 +2% · 버프 +3%</div>
+          <div class="ult-hint" id="ult-hint">몹 명중 +0.45% · 격파 +3% · 콤보 +3% · 버프 +4%</div>
         </div>
         <button type="button" id="btn-ult" class="ult-btn" aria-label="필살기 발동" aria-disabled="true">
-          <span class="ult-btn-txt" id="ult-btn-txt">💥 필살기!</span>
+          <span class="ult-btn-txt" id="ult-btn-txt">💥 0%</span>
         </button>
       </div>
 
@@ -2715,7 +2744,7 @@
         <canvas id="game-canvas"></canvas>
         <!-- v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 경고 띠 (1.2초 · 포인터 통과) -->
         <div class="kid-alert" id="kid-alert" hidden aria-hidden="true"><span id="kid-alert-text">🚨 "엄마~!" 아이가 달려온다! 막아라!</span></div>
-        <!-- v14: 엄마 경고 컷인 — v15.10: 필드 상단에 콤팩트하게 뜨는 슬림 경고 배너 (1.15초, 게임 일시정지 X, pointer-events: none) -->
+        <!-- v14: 엄마 경고 컷인 — v15.11: 필드 가운데에 뜨는 중간 황금 크기 가로 슬림 경고 카드 (1.15초, 게임 일시정지 X, pointer-events: none) -->
         <div class="mom-cutin" id="mom-cutin" hidden aria-hidden="true">
           <div class="mom-cutin-vig" id="mom-cutin-vig" aria-hidden="true"></div>
           <div class="mom-cutin-card" id="mom-cutin-card">
@@ -2729,7 +2758,7 @@
             </div>
           </div>
         </div>
-        <!-- v5: PPL 특수버프 미니 컷인 (v15.2: 1.3초, 게임 흐름 유지 · v15.10: 필드 상단 얇은 가로 리본 배너 · pointer-events: none) -->
+        <!-- v5: PPL 특수버프 미니 컷인 (v15.2: 1.3초, 게임 흐름 유지 · v15.11: 필드 중앙 중간 크기 대각 밴드 · pointer-events: none) -->
         <div class="ppl-cutin" id="ppl-cutin" hidden aria-hidden="true">
           <div class="ppl-band" id="ppl-band">
             <div class="ppl-speed" aria-hidden="true"></div>
@@ -2762,7 +2791,6 @@
         <div class="ult-cutin-title" aria-hidden="true"><span class="ult-char uc0" id="ult-char-0">육</span><span class="ult-dot ud0">·</span><span class="ult-char uc1" id="ult-char-1">진</span><span class="ult-dot ud1">·</span><span class="ult-char uc2" id="ult-char-2">대</span><span class="ult-bang ub">!!</span></div>
         <div class="ult-cutin-sub">TRUST ME, I'M DAD!</div>
         <div class="ult-cutin-sub2">육진대 맨투맨 풀파워!</div>
-        <div class="ult-cutin-skip">탭하면 스킵</div>
       </div>
     </div>
     <audio id="ult-audio" src="ult_cutin.m4a" preload="auto"></audio>
@@ -2841,7 +2869,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.10';
+  var APP_VERSION = 'v15.11';
   // v15.8: 시작하기 → 3.0초 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 3초가 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   var LOADING_TIP_TIME = 3.0;
   // v15.5: 지역 7개 — 부울경 삭제 → 충청 · 전라 · 경상 추가 (기존 저장값 '부울경'은 normalizeRegion에서 '경상'으로 자동 매핑)
@@ -2863,7 +2891,7 @@
   };
   // v15.8: 1945 정통 슈팅 룰 — 디버프 4종이 「적 몹(Enemy Mob)」으로 변신!
   //   · 쏴야 할 것 = 적 몹 4종: 화면 상단~중단(y 16~48%)에 등장해 천천히 좌우/물결/호버링하며 적 총알을 쏜다.
-  //       아빠 탄을 맞힐 때마다 +10점 & 필살기 +0.3% · 격파 시 보너스 +200~600점 & 필살기 +2%(후반 ×1.5)!
+  //       아빠 탄을 맞힐 때마다 +10점 & 필살기 +0.45% · 격파 시 보너스 +200~600점 & 필살기 +3%(후반 ×1.5)!
   //   · 피해야 할 것 = 적 몹·보스가 쏘는 적 총알 1종(레드 원형 + 흰 점 — 클래식 아케이드 탄알).
   //       맞으면 엄마 휴식 게이지만 -7/-8/-9/-10% (보스 탄막 -6%) — 상태이상 절대 0건!
   //   · 먹어야 할 것 = 하늘에서 천천히 내려오는 PPL 버프 5종(둥근 실사 사진 스티커 + 금빛 링)
@@ -2901,8 +2929,8 @@
   var MOB_RETREAT_SPEED = 150;                      // 체류 시간이 끝나면 위로 퇴각하는 속도(px/s × sc)
   var MOB_LIFE_MIN = 8.0, MOB_LIFE_MAX = 12.0;      // 체류 시간(초) — 지나면 위로 퇴각
   var MOB_HIT_SCORE = 10;                           // 아빠 탄이 적 몹에 명중할 때마다 +10점
-  var MOB_HIT_ULT = 0.3;                            // 명중당 필살기 +0.3% (약 3~4타마다 +1%)
-  var MOB_KILL_ULT = 2;                             // 적 몹 격파 시 필살기 +2% (후반 ×1.5 = +3%)
+  var MOB_HIT_ULT = 0.45;                           // v15.11: 명중당 필살기 +0.45% (0.3 → 상향 · 후반 ×1.5 = +0.675%)
+  var MOB_KILL_ULT = 3;                             // v15.11: 적 몹 격파 시 필살기 +3% (2 → 상향 · 후반 ×1.5 = +4.5%)
   var MOB_FIRST_SHOT_MIN = 0.9, MOB_FIRST_SHOT_MAX = 1.3; // 등장 후 첫 발사까지
   var MOB_FIRE_WARN = 0.35;                         // 발사 0.35초 전 예고 링 반짝
   // v13: 1~2단계 기본 HP · 3~4단계 +10% · 5~6단계 +20% 소폭 상승
@@ -2981,16 +3009,16 @@
     meeting:    { dur: 4, r: 19.5 * BUFF_SIZE_MULT, color: '#2B7FFF', halo: '#3B82F6', name: '육진대 모임', ppl: true },
     heart:      { dur: 0, r: 18 * BUFF_SIZE_MULT, color: '#2B7FFF', halo: '#3B82F6', name: '기부하트' }
   };
-  // v14: PPL 버프 5종 합계 100% — 우정한우 25 · 김칩스 25 · 수달크림 25 · 맨투맨 10 · 육진대 모임 15
+  // v14: PPL 버프 5종 합계 100% — v15.11: 우정한우 20 · 김칩스 25 · 수달크림 20 · 맨투맨 15 · 육진대 모임 20
   //   (일반 버프 정기모임·소모임·점벙은 완전 삭제 — meeting은 '동료 아빠 합류 전용' PPL로 승격)
-  var BUFF_TABLE = [['hanwoo', 25], ['kimchips', 25], ['soothal', 25], ['sweatshirt', 10], ['meeting', 15]];
+  var BUFF_TABLE = [['hanwoo', 20], ['kimchips', 25], ['soothal', 20], ['sweatshirt', 15], ['meeting', 20]];
   // v14: PPL 5종 정의(아이콘·가중치·역할·컷인 문구의 단일 출처) — meeting은 돗자리 모임 사진 스티커 icon_group.png에 연결
   var PPL_DEFS = {
-    hanwoo:     { key: 'hanwoo',     name: '우정한우육가공', weight: 25, icon: 'icon_hanwoo.png',   cutinImg: 'icon_hanwoo.png',   aura: '#B3122E', cls: 'ppl-hanwoo',   dad: false, line: '우정한우육가공! 입에서 녹는다!' },
+    hanwoo:     { key: 'hanwoo',     name: '우정한우육가공', weight: 20, icon: 'icon_hanwoo.png',   cutinImg: 'icon_hanwoo.png',   aura: '#B3122E', cls: 'ppl-hanwoo',   dad: false, line: '우정한우육가공! 입에서 녹는다!' },
     kimchips:   { key: 'kimchips',   name: '김칩스',       weight: 25, icon: 'icon_kimchips.png', cutinImg: 'icon_kimchips.png', aura: '#FFB020', cls: 'ppl-kimchips', dad: false, line: '김칩스! 너무 맛있다.' },
-    soothal:    { key: 'soothal',    name: '수달크림',     weight: 25, icon: 'icon_soothal.png',  cutinImg: 'icon_soothal.png',  aura: '#2DD4BF', cls: 'ppl-soothal',  dad: false, line: '수달크림! 피부가 뽀송뽀송~' },
-    sweatshirt: { key: 'sweatshirt', name: '육진대 맨투맨', weight: 10, icon: 'icon_mtm.png',     cutinImg: 'dad_mtm.png',       aura: '#FFC02E', cls: 'ppl-mtm',      dad: true,  line: '육진대 맨투맨 변신!' },
-    meeting:    { key: 'meeting',    name: '육진대 모임',   weight: 15, icon: 'icon_group.png',   cutinImg: 'icon_group.png',    aura: '#2DA98C', cls: 'ppl-meeting',  dad: false, line: '육진대 모임! 아빠들 모여라~' }
+    soothal:    { key: 'soothal',    name: '수달크림',     weight: 20, icon: 'icon_soothal.png',  cutinImg: 'icon_soothal.png',  aura: '#2DD4BF', cls: 'ppl-soothal',  dad: false, line: '수달크림! 피부가 뽀송뽀송~' },
+    sweatshirt: { key: 'sweatshirt', name: '육진대 맨투맨', weight: 15, icon: 'icon_mtm.png',     cutinImg: 'dad_mtm.png',       aura: '#FFC02E', cls: 'ppl-mtm',      dad: true,  line: '육진대 맨투맨 변신!' },
+    meeting:    { key: 'meeting',    name: '육진대 모임',   weight: 20, icon: 'icon_group.png',   cutinImg: 'icon_group.png',    aura: '#2DA98C', cls: 'ppl-meeting',  dad: false, line: '육진대 모임! 아빠들 모여라~' }
   };
   // v15.9: 적 총알 1종 — 테두리·글로우·트레일·링 없이 레드 원형 + 중앙 흰 하이라이트 점 (클래식 아케이드 탄알)
   var ENEMY_BULLET_COLOR = '#FF2D3F';
@@ -3150,8 +3178,8 @@
   // ======================= v4: 필살기 · 보스 상수 =======================
   var ULT_MAX = 100;
   var ULT_GAIN_BLOCK = 1;    // v12: 격파·회피 +1% — v15.1: 4~6단계(후반)는 ×1.5 → +1.5%
-  var ULT_GAIN_COMBO = 2;    // v12: 5콤보 보너스 +2% — v15.1: 후반 ×1.5 → +3%
-  var ULT_GAIN_BUFF = 3;     // v12: 버프 획득 +3% — v15.1: 후반 ×1.5 → +4.5%
+  var ULT_GAIN_COMBO = 3;    // v15.11: 5콤보 보너스 +3% (2 → 상향 · 후반 ×1.5 → +4.5%)
+  var ULT_GAIN_BUFF = 4;     // v15.11: 버프 획득 +4% (3 → 상향 · 후반 ×1.5 → +6%)
   var ULT_GAIN_BOSS = 6;     // v15.1: 후반(4~6단계) 보스 격파 보너스 +6% (초반 0% — 기존 그대로)
   var ULT_LATE_STAGE_FROM = 3;  // v15.1: 4단계(45초~)부터 후반 — 1~3단계(0~45초)는 기존 그대로
   var ULT_LATE_MULT = 1.5;      // v15.1: 후반 필살기 충전 1.5배 (사용자 지정: 2배 아님!)
@@ -3160,7 +3188,7 @@
   // v15.6: 4~6단계(45~90초) 후반 적 탄막 — 속도 ×0.80(보고 슥슥 피하기) · 스폰 간격 ×0.82(개수 약 +22%)
   function isLateBulletStage() { return (G.stageIndex >= LATE_BULLET_STAGE_FROM); }
   function ultGainBlock() { return isUltLateStage() ? (ULT_GAIN_BLOCK * ULT_LATE_MULT) : ULT_GAIN_BLOCK; }
-  // v15.8: 적 몹 명중·격파 보상 — 명중당 +0.3% · 격파 +2% (후반 ×1.5 = +0.45% / +3%)
+  // v15.11: 적 몹 명중·격파 보상 — 명중당 +0.45% · 격파 +3% (후반 ×1.5 = +0.675% / +4.5%)
   function ultGainMobHit() { return isUltLateStage() ? (MOB_HIT_ULT * ULT_LATE_MULT) : MOB_HIT_ULT; }
   function ultGainMobKill() { return isUltLateStage() ? (MOB_KILL_ULT * ULT_LATE_MULT) : MOB_KILL_ULT; }
   function ultGainCombo() { return isUltLateStage() ? (ULT_GAIN_COMBO * ULT_LATE_MULT) : ULT_GAIN_COMBO; }
@@ -4223,7 +4251,7 @@
   // ======================= v15.7/v15.8: 시작하기 → 3.0초 로딩중... 미니 튜토리얼 (#screen-loading-tip) =======================
   //  - 시작하기를 누르면 곧바로 게임이 아니라 3.0초 동안 스페셜 PPL 버프 5종 · 필살기 안내를 보여준 뒤 자동으로 startGame()
   //  - 90초 타이머는 로딩이 끝나고 initGame()이 불릴 때 시작 → 로딩 3초가 게임 시간에서 깎이지 않는다!
-  //  - 탭하면 건너뛰기(즉시 startGame) · 진행 바는 0→100% 부드럽게(매 프레임 transform scaleX + setTimeout 안전 마감)
+  //  - v15.11: 중간 스킵 불가 — 탭/클릭/키보드 건너뛰기 없이 3.0초 끝까지 본 뒤 자동 startGame · 진행 바는 0→100% 부드럽게(매 프레임 transform scaleX + setTimeout 안전 마감)
   function updateLoadingTipUI() {
     var p = Math.max(0, Math.min(1, (LOAD_TIP.t || 0) / LOADING_TIP_TIME));
     if (loadingTipFill) loadingTipFill.style.transform = 'scaleX(' + p.toFixed(4) + ')';
@@ -4280,13 +4308,7 @@
     if (!soundOn) return;
     try { getAC(); } catch (e) {}
   }
-  if (loadingTipEl) {
-    loadingTipEl.addEventListener('pointerdown', function (e) {
-      if (e && e.preventDefault) e.preventDefault();
-      if (LOAD_TIP.active) finishLoadingTip();
-    });
-    loadingTipEl.addEventListener('click', function () { if (LOAD_TIP.active) finishLoadingTip(); });
-  }
+  // v15.11: 로딩 팁 중간 스킵 불가 — 탭/클릭/키보드 건너뛰기 리스너 제거(3.0초 끝까지 본 뒤 자동 startGame)
 
   // ======================= RANK / START UI =======================
   // v15: items를 넘기면 그 목록(실시간 TOP 10 또는 내 기기 TOP 10)을 그린다 · 모든 렌더링은 textContent만 사용
@@ -4877,8 +4899,8 @@
   function updateUltHint() {
     if (!ultHint) return;
     ultHint.textContent = isUltLateStage()
-      ? '🔥 후반 1.5배! 몹 명중 +0.45% · 격파 +3% · 콤보 +3% · 버프 +4.5% · 보스 격파 +6%'
-      : '몹 명중 +0.3% · 격파 +2% · 콤보 +2% · 버프 +3%';
+      ? '🔥 후반 1.5배! 몹 명중 +0.675% · 격파 +4.5% · 콤보 +4.5% · 버프 +6% · 보스 격파 +6%'
+      : '몹 명중 +0.45% · 격파 +3% · 콤보 +3% · 버프 +4%';
   }
 
   function showStageToast(text) {
@@ -5440,14 +5462,14 @@
     updateMomState(false);
   }
 
-  // v10: 5콤보 도달마다 경쾌한 '회피! +N' 팝업 + 보너스 점수 + 필살기 +2% (v12: 5→2)
+  // v10: 5콤보 도달마다 경쾌한 '회피! +N' 팝업 + 보너스 점수 + 필살기 +3% (v15.11: 2 → 3)
   function rollComboMilestone(prev, x, y) {
     var crossed = Math.floor(G.combo / 5) > Math.floor(prev / 5);
     if (crossed && G.combo >= 5) {
       var bonus = Math.round(G.combo * 20 * G.stage.scoreMult);
       G.score += bonus;
       addPopup(x, y, '회피! +' + bonus, '#E5396B', 16);
-      addUlt(ultGainCombo()); // v15.1: 1~3단계 +2% · 4~6단계 +3%
+      addUlt(ultGainCombo()); // v15.11: 1~3단계 +3% · 4~6단계 +4.5%
       comboMilestoneFx(G.combo);
       playCombo(G.combo);
       return true;
@@ -5764,7 +5786,7 @@
     }
     var lv = Math.max(1, G.buffLv[t] || 1);
     if (t === 'hanwoo') {
-      // 🥩 우정한우육가공 (25%) · 게이지 회복 전용 — 즉시 엄마 휴식 게이지 +8% / +12% / +16% (100% 상한)
+      // 🥩 우정한우육가공 (20%) · 게이지 회복 전용 — 즉시 엄마 휴식 게이지 +8% / +12% / +16% (100% 상한)
       var hDur = buffDuration('hanwoo', lv);
       var hHeal = hanwooHeal(lv);
       G.buffs.hanwoo = Math.max(G.buffs.hanwoo, hDur);
@@ -5782,21 +5804,21 @@
       addPopup(it.x, it.y, '김칩스! 너무 맛있다.', '#B45309', 16);
       addPopup(it.x, it.y + 22, lvTag(lv) + ' · ' + kDur.toFixed(1) + '초 · 하트 ' + kDmg + '뎀 ' + kWays + (kWays === 1 ? '발' : '갈래'), '#B45309', 13);
     } else if (t === 'soothal') {
-      // 🧴 수달크림 (25%) · 이동 속도 업 전용 — Lv1 4.0초 ×1.45 · Lv2 5.0초 ×1.65 · Lv3 MAX 6.0초 ×1.85 (점수 부스트 없음!)
+      // 🧴 수달크림 (20%) · 이동 속도 업 전용 — Lv1 4.0초 ×1.45 · Lv2 5.0초 ×1.65 · Lv3 MAX 6.0초 ×1.85 (점수 부스트 없음!)
       var soDur = soothalDuration(lv);
       var soSpd = soothalSpeedMult(lv);
       G.buffs.soothal = Math.max(G.buffs.soothal, soDur);
       addPopup(it.x, it.y, '수달크림! 피부가 뽀송뽀송~', '#0F766E', 16);
       addPopup(it.x, it.y + 22, lvTag(lv) + ' · 이동 속도 ×' + soSpd.toFixed(2) + ' · ' + soDur.toFixed(1) + '초', '#0F766E', 13);
     } else if (t === 'sweatshirt') {
-      // 👕 육진대 맨투맨 (10% · 레어) · 무적+변신 전용 — 4.0 / 5.0 / 6.0초 완전 무적 + 평상복→맨투맨 변신 + 동료 황금 오라
+      // 👕 육진대 맨투맨 (15%) · 무적+변신 전용 — 4.0 / 5.0 / 6.0초 완전 무적 + 평상복→맨투맨 변신 + 동료 황금 오라
       var sDur = buffDuration('sweatshirt', lv);
       G.buffs.shield = Math.max(G.buffs.shield, sDur);
       addPopup(it.x, it.y, '육진대 맨투맨 변신!', '#1D63DC', 16);
       addPopup(it.x, it.y + 22, lvTag(lv) + ' · 완전 무적 ' + sDur.toFixed(1) + '초', '#1D63DC', 13);
       onDadTransform();
     } else if (t === 'meeting') {
-      // 👨‍👦‍👦 육진대 모임 (15% · 돗자리 사진) · 동료 아빠 합류 전용 — 최대 3명, 만땅이면 팝업 없이 조용히 +300점만!
+      // 👨‍👦‍👦 육진대 모임 (20% · 돗자리 사진) · 동료 아빠 합류 전용 — 최대 3명, 만땅이면 팝업 없이 조용히 +300점만!
       var mDur = buffDuration('meeting', lv);
       G.buffs.meeting = Math.max(G.buffs.meeting, mDur);
       if (canRecruitDad()) {
@@ -5814,7 +5836,7 @@
     }
     burstAt(it.x, it.y, BUFF[t] ? BUFF[t].halo : '#FFD866', 14);
     if (isPplBuff(t)) playPpl(t); else playItem(t);
-    addUlt(ultGainBuff()); // v15.1: 1~3단계 +3% · 4~6단계 +4.5%
+    addUlt(ultGainBuff()); // v15.11: 1~3단계 +4% · 4~6단계 +6%
     if (isPplBuff(t)) showPplCutin(t);
     updateStatusChips();
   }
@@ -6034,7 +6056,7 @@
       btnUlt.classList.toggle('is-ready', ready);
       btnUlt.setAttribute('aria-disabled', ready ? 'false' : 'true');
     }
-    if (ultBtnTxt) ultBtnTxt.textContent = ready ? '💥 필살기!' : ('💥 ' + Math.floor(p) + '%');
+    if (ultBtnTxt) ultBtnTxt.textContent = ready ? '🔥 필살기 발동!' : ('💥 ' + Math.floor(p) + '%');
   }
 
   function tryUlt() {
@@ -6139,16 +6161,6 @@
     }
     if (ultFrame) ultFrame.classList.remove('is-poster');
     if (ultPoster) ultPoster.hidden = true;
-  }
-
-  function skipUltCutin() {
-    if (!G.running || !G.ultActive || G.ultImpacted) return;
-    hideUltCutin();
-    stopUltMedia();
-    setBgmDuck(false); // v15.4: 컷인 스킵 → BGM 볼륨 자연 복귀
-    G.ultT = ULT_CUTIN;
-    G.ultImpacted = true;
-    applyUltImpact();
   }
 
   function updateUltSequence(dt) {
@@ -6672,7 +6684,7 @@
     o.hitFlash = 0.16;
     o.hitPop = 0.22;
     o.hitShake = 0.16;
-    // v15.8: 적 몹 명중 보상 — 점수 +10 · 필살기 +0.3% (스팸 과충전 방지: 3~4타마다 +1% 느낌!)
+    // v15.11: 적 몹 명중 보상 — 점수 +10 · 필살기 +0.45% (2~3타마다 +1% 느낌!)
     G.score += MOB_HIT_SCORE;
     addUlt(ultGainMobHit());
     burstAt(o.x, o.y, '#FFE08A', 3);
@@ -6694,7 +6706,7 @@
     return true;
   }
 
-  // v15.8: 적 몹 격파 — 보너스 점수(칭얼 200 · 컨디션 300 · 급야근 450 · 고열 600 × 단계 배율 × 콤보) + 콤보 +1 + 필살기 +2%(후반 ×1.5=+3%) + 파편·충격파·팝업
+  // v15.11: 적 몹 격파 — 보너스 점수(칭얼 200 · 컨디션 300 · 급야근 450 · 고열 600 × 단계 배율 × 콤보) + 콤보 +1 + 필살기 +3%(후반 ×1.5=+4.5%) + 파편·충격파·팝업
   function destroyObstacleByShot(it) {
     it.dead = true;
     G.kills++;
@@ -6710,7 +6722,7 @@
     burstAt(it.x, it.y, '#FFE08A', 8);
     spawnImpactRing(it.x, it.y, '#FFE08A');
     G.shake = Math.max(G.shake, 0.28);
-    addUlt(ultGainMobKill()); // v15.8: 격파 +2% (4~6단계 후반 ×1.5 = +3%)
+    addUlt(ultGainMobKill()); // v15.11: 격파 +3% (4~6단계 후반 ×1.5 = +4.5%)
     addPopup(it.x, Math.max(84 * G.sc, it.y - 12 * G.sc), '💥 ' + ((def && def.name) || '적 몹') + ' 격파! +' + pts, '#E5396B', 16);
     rollComboMilestone(prev, it.x, Math.max(84 * G.sc, it.y - 40 * G.sc));
     playBlock(it.type, G.combo);
@@ -8021,16 +8033,7 @@
       tryUlt();
     });
   }
-  if (ultCutin) {
-    ultCutin.addEventListener('pointerdown', function (e) {
-      if (e && e.preventDefault) e.preventDefault();
-      skipUltCutin();
-    });
-    ultCutin.addEventListener('click', function (e) {
-      if (e && e.preventDefault) e.preventDefault();
-      skipUltCutin();
-    });
-  }
+  // v15.11: 필살기 실사 컷인 중간 스킵 제거 — 탭/클릭/스페이스로 건너뛸 수 없고 ULT_CUTIN(2.25초)을 끝까지 재생한다
   if (ultMotion) {
     ultMotion.addEventListener('error', onUltMotionError);
   }
