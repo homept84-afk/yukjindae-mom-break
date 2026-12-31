@@ -48,6 +48,9 @@
    *           ② 배경 8종 랜덤 풀(bg_snow.jpg 눈밭·아기 눈사람 · bg_park.jpg 놀이공원·회전목마 추가 — 한 판 6스테이지에 중복 없이 6장 랜덤) + 일반 BGM 3곡 랜덤 로테이션(트랙1 C장조 모험 · 트랙2 F장조 피크닉 · 트랙3 G장조 질주) · startGame마다 랜덤 1곡
    *           ③ 보스 등장(spawnBoss) 순간 웅장한 단조 보스 전용 BGM(D2-Bb1-C2-A1 저음 펄스 + 빠른 단조 아르페지오 + 쿵-쾅 팀파니)으로 자동 전환 → 보스 퇴장 완료(clearBoss) 시 경쾌한 일반 BGM 복귀 · 🔊 ON/OFF · 필살기 ducking 연동
    *           ④ 보스 HP 0 → G.bossDying 1.80초 연쇄 폭발 퇴장 — 공격 정지 · 탄막 정화(하트/별 반짝) · 0.00/0.22/0.45/0.68/0.92/1.18/1.45/1.70초 8단 연쇄 폭발(보스 몸체 랜덤 지점 + 1.70초 초대형 피날레: 3겹 충격파 링 · 별/하트/불꽃 55개 분수 · 승리 팡파레 · 점수 팝업) · 격렬한 떨림·상승·부풀기·붉음/흰색 교대 플래시 · 마지막 0.35초 페이드아웃 → 1.80초 후 제거 + 일반 BGM 복귀
+   *    v15.6: ① 난이도 추가 완화(초보·일반 첫 플레이어 배려) — 피격 칭얼 -7 · 컨디션 -8 · 급야근 -9 · 고열 -10 · 보스 탄막 -6 · \"엄마~!\" 놓침 -8 · 자연 피로도 4~6단계 -0.12/-0.20/-0.28%/s · 보스 HP 900/1350/1700 · 후반(4~6단계) 디버프 속도 ×0.80 · 스폰 간격 ×0.82
+   *           ② 오프닝 스플래시에 파스텔 버전 배지 'v15.6' 추가(APP_VERSION 상수 하나로 관리 · '제작 : 승찬아빠 · 서울' 아래)
+   *           ③ 크롬(모바일·PC·인앱 웹뷰) 조작 완벽 호환 — #field-wrap·캔버스 touch-action: none + overscroll-behavior: contain, Pointer/Touch/Mouse 이벤트를 단일 moveToClientXY(clientX, clientY)로 통합(active pointer/touch ID 추적 · setPointerCapture try/catch · window 레벨 pointermove/pointerup·mousemove/mouseup), getBoundingClientRect() 매 이벤트 실시간 좌표 변환(주소창 접힘·리사이즈·DPR·iframe 대응), PC 방향키(←→↑↓·WASD)+Space 필살기, 플레이 중에만 touchmove preventDefault
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 디버프를 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -144,7 +147,7 @@
   }
   .screen::-webkit-scrollbar { display: none; }
   .screen.is-active { display: flex; }
-  #screen-game { overflow: hidden; }
+  #screen-game { overflow: hidden; overscroll-behavior: contain; }
 
   /* ---------- Sound toggle ---------- */
   .sound-btn {
@@ -777,6 +780,42 @@
     0% { opacity: 0; transform: translateY(8px); }
     100% { opacity: 1; transform: translateY(0); }
   }
+  /* v15.6: 오프닝 스플래시 버전 배지 — '제작 : 승찬아빠 · 서울' 아래 작은 파스텔 알약 (APP_VERSION 상수로 관리) */
+  .splash-version {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: -4px;
+    padding: 3px 11px 4px 9px;
+    border-radius: 999px;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 12.5px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+    color: #2456A6;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(226, 240, 255, 0.94) 100%);
+    border: 1.5px solid rgba(127, 190, 255, 0.55);
+    box-shadow: 0 3px 9px rgba(29, 99, 220, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+  }
+  .splash-version::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #FF9FBC;
+    box-shadow: 0 0 0 2px rgba(255, 159, 188, 0.28);
+  }
+  .splash-screen.is-in .splash-version {
+    -webkit-animation: splashVersionIn 0.45s ease 0.42s both;
+    animation: splashVersionIn 0.45s ease 0.42s both;
+  }
+  @keyframes splashVersionIn {
+    0% { opacity: 0; transform: translateY(6px) scale(0.92); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
   .splash-hint {
     position: absolute;
     bottom: max(26px, env(safe-area-inset-bottom));
@@ -1310,7 +1349,14 @@
     border: 2.5px solid #FFFFFF;
     box-shadow: 0 8px 22px rgba(29, 99, 220, 0.10);
     background: #E7F4FF;
+    /* v15.6: 모바일 크롬(안드로이드·iOS)에서 드래그가 스크롤·당겨서 새로고침으로 가로채이지 않게 완전 잠금 */
     touch-action: none;
+    -ms-touch-action: none;
+    overscroll-behavior: contain;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
   }
   #game-canvas {
     position: absolute;
@@ -1319,8 +1365,15 @@
     height: 100%;
     display: block;
     touch-action: none;
+    -ms-touch-action: none;
+    overscroll-behavior: contain;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
     cursor: grab;
   }
+  #game-canvas.is-dragging { cursor: grabbing; }
   .status-strip {
     position: absolute;
     top: 40px;
@@ -2313,6 +2366,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.6</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -2353,12 +2407,12 @@
           <li>🌱 워밍업 → 🚀 본격 출격 → 🚨 비상사태 → ⚡ 저녁 전쟁 → 🔥 주말 오후 피크타임 → 👑 파이널 올인 러시</li>
           <li>💕 자동 하트총알로 디버프 격파! 디버프를 격파하면 점수·콤보·필살기 +1% — PPL 버프 5종은 하늘에서 천천히 둥실둥실 내려와요! (디버프 내구력: 칭얼 2방 · 컨디션 6방 · 급야근 11방 · 고열 18방)</li>
           <li>💙 육진대 모임(돗자리 사진) PPL을 먹으면 개성 다른 동료 아빠가 최대 2명 합류(총 3명)! 동료 합류 시 레이저·미사일·산탄 랜덤 지원! 다른 4종 PPL엔 동료 합류 없음! 버프 레벨은 Lv3 MAX까지!</li>
-          <li>🔴 디버프·탄막 피하기! 닿으면 게이지가 훅! (칭얼 -9% · 컨디션 -10% · 급야근 -11% · 고열 -13% · 보스 탄막 -8%) · 동료 퇴장 · 버프 Lv다운</li>
+          <li>🔴 디버프·탄막 피하기! 닿으면 게이지가 훅! (칭얼 -7% · 컨디션 -8% · 급야근 -9% · 고열 -10% · 보스 탄막 -6%) · 동료 퇴장 · 버프 Lv다운</li>
           <li>💢 엄마 게이지가 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 "나만 육아해?!" / "오늘도 늦어?!" / "다 두고 나갈 거야!!"를 외쳐요! 회피로는 게이지가 차지 않고, 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어드니 우정한우육가공(게이지 +8/12/16%)으로 지켜 주세요!</li>
           <li>🌀 피격체가 직선만 오지 않아요! 방향을 찍 꺾거나(turn) · 벽에 튕기거나(bounce) · 아빠를 노려 돌진하거나(dash) · S자로 휘청(scurve) 내려와요!</li>
           <li>🟡 스페셜 PPL 5종 챙겨 먹기(합 100% · Lv3 MAX)! — 🥩 우정한우육가공(25% · 게이지 +8/12/16%) / 🍿 김칩스(25% · 4/5/6초 하트 강화: 10뎀 1발→14뎀 2갈래→18뎀 3갈래) / 🧴 수달크림(25% · 이동 속도 업! ×1.45/1.65/1.85 · 4/5/6초) / 👕 육진대 맨투맨(10% · 4/5/6초 완전 무적+변신) / 👨‍👦‍👦 육진대 모임(15% · 동료 아빠 합류, 만땅이면 조용히 +300점) — 5종 모두 1.3초 SPECIAL PPL 컷인!</li>
           <li>🏃 격파·회피(+1%)·콤보 보너스(+2%)·버프(+3%)로 필살기 충전 → 100%에서 실사 컷인 한 방! 4~6단계 후반엔 충전이 1.5배(격파·회피 +1.5% · 5콤보 +3% · 버프 +4.5% · 보스 격파 +6%)라 몰아칠수록 시원하게 터져요!</li>
-          <li>🏃‍♂️ <strong>"엄마~!" 달려가는 아이 돌발 이벤트</strong> — 한 판에 5번(12초·20초·40초·58초·79초) 상단에 경고 띠가 뜨고 두 팔을 벌린 파스텔 전신 아이가 힐링룸 문으로 다다다 천천히 달려와요! (보스가 떠 있으면 보스 퇴장 후 바로 출발!) 총알로는 못 막아요! 아빠가 직접 달려가 몸으로 안아 막으면 "휴~ 아빠가 막았어!" +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +3%! 문턱까지 도달하면 "엄마~!" 도착! 게이지 -12%!</li>
+          <li>🏃‍♂️ <strong>"엄마~!" 달려가는 아이 돌발 이벤트</strong> — 한 판에 5번(12초·20초·40초·58초·79초) 상단에 경고 띠가 뜨고 두 팔을 벌린 파스텔 전신 아이가 힐링룸 문으로 다다다 천천히 달려와요! (보스가 떠 있으면 보스 퇴장 후 바로 출발!) 총알로는 못 막아요! 아빠가 직접 달려가 몸으로 안아 막으면 "휴~ 아빠가 막았어!" +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +3%! 문턱까지 도달하면 "엄마~!" 도착! 게이지 -8%!</li>
           <li>👾 25·50·75초 랜덤 보스 3연전 (총 5종!) — 상시 자동 하트·별 총알로 정통 격파! 장난감 폭격 대장 · 거대 떼쓰기 대마왕 · 새벽 3시 불면 아기킹 · 월요일 아침 출근 대마왕 · 주말 집안일 괴수!</li>
         </ul>
       </div>
@@ -2378,7 +2432,7 @@
         </div>
         <div class="legend-row">
           <span class="legend-tag tag-event">🏃‍♂️ "엄마~!" 돌발 이벤트</span>
-          <span class="lg-pill lg-event"><img class="lg-ico" src="kid_run.png" alt="" />달려오는 아이 — 아빠가 직접 안아 막기! (놓치면 게이지 -12%)</span>
+          <span class="lg-pill lg-event"><img class="lg-ico" src="kid_run.png" alt="" />달려오는 아이 — 아빠가 직접 안아 막기! (놓치면 게이지 -8%)</span>
         </div>
         <div class="legend-row">
           <span class="legend-tag tag-ppl">★ 스페셜 PPL 5종</span>
@@ -2388,7 +2442,7 @@
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_mtm.png" alt="" />육진대 맨투맨</span>
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_group.png" alt="" />육진대 모임</span>
         </div>
-        <p class="legend-hint">🔴 디버프·탄막에 맞으면 엄마 게이지가 훅 깎여요(칭얼 -9% · 컨디션 -10% · 급야근 -11% · 고열 -13% · 보스 탄막 -8%) + 그 디버프가 잠깐(1.8~2.5초) 발동! 맞으면 동료 아빠 1명 퇴장 + 활성 버프 1개 Lv다운! 💢 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 외쳐요! 💕 자동 하트총알로 디버프를 격파하면(내구력: 칭얼 2방·컨디션 6방·급야근 11방·고열 18방) 점수·콤보·필살기 +1% — PPL 버프 5종은 하늘에서 천천히 둥실둥실 내려와요(약 3.8~5.0초 간격)! 아빠로 쏙 받아먹기! 안 맞고 힐링룸 문을 통과해도 회피 성공(점수·콤보·필살기 +1% — 게이지 회복은 없어요!) 🌀 피격체는 방향을 꺾고(turn)·벽에 튕기고(bounce)·아빠를 노려 돌진하고(dash)·S자로 휘청(scurve) 내려와요! 🌙 4~6단계 후반엔 디버프가 ×0.82 속도로 천천히, ×0.80 간격으로 더 많이 몰려와요! 🟡 반짝이는 후광(+) 스페셜 PPL 5종은 아빠로 챙겨 먹기(우정한우육가공 25% · 김칩스 25% · 수달크림 25% · 육진대 맨투맨 10% · 육진대 모임 15% = 합 100%, Lv3 MAX)! 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어요! PPL은 시간이 지나거나 피격되면 Lv이 한 단계씩 내려가요! 💙 육진대 모임 PPL만 동료 아빠 합류(최대 3명 · 만땅이면 조용히 +300점)! 👕 육진대 맨투맨 무적(4/5/6초) 땐 분대 전원 맨투맨 변신+황금 오라! 🍿 김칩스(4/5/6초) 땐 메인 아빠 하트가 10뎀 1발 → 14뎀 2갈래 → 18뎀 3갈래로 강화! 🧴 수달크림은 이동 속도 업!(4/5/6초 · ×1.45/1.65/1.85 — 컨디션 저하 중에도 확실히 빨라져요!) 🥩 우정한우육가공은 엄마 휴식 게이지 +8/12/16%! 💥 보스 탄막은 총알로 안 터져요 — 요리조리 피하기! 🏃‍♂️ "엄마~!" 달려가는 아이 돌발 이벤트(12초·20초·40초·58초·79초)는 총알로는 못 막아요! 아빠가 직접 달려가 몸으로 안아 막으면 +1,500점 · 필살기 +12% · 게이지 +3%, 힐링룸 문턱에 닿으면 "엄마~!" 도착! 게이지 -12%! 🏃 필살기 충전은 4~6단계 후반에 1.5배(격파·회피 +1.5% · 5콤보 +3% · 버프 +4.5% · 보스 격파 +6%)!</p>
+        <p class="legend-hint">🔴 디버프·탄막에 맞으면 엄마 게이지가 훅 깎여요(칭얼 -7% · 컨디션 -8% · 급야근 -9% · 고열 -10% · 보스 탄막 -6%) + 그 디버프가 잠깐(1.8~2.5초) 발동! 맞으면 동료 아빠 1명 퇴장 + 활성 버프 1개 Lv다운! 💢 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 외쳐요! 💕 자동 하트총알로 디버프를 격파하면(내구력: 칭얼 2방·컨디션 6방·급야근 11방·고열 18방) 점수·콤보·필살기 +1% — PPL 버프 5종은 하늘에서 천천히 둥실둥실 내려와요(약 3.8~5.0초 간격)! 아빠로 쏙 받아먹기! 안 맞고 힐링룸 문을 통과해도 회피 성공(점수·콤보·필살기 +1% — 게이지 회복은 없어요!) 🌀 피격체는 방향을 꺾고(turn)·벽에 튕기고(bounce)·아빠를 노려 돌진하고(dash)·S자로 휘청(scurve) 내려와요! 🌙 4~6단계 후반엔 디버프가 ×0.80 속도로 천천히, ×0.82 간격으로 더 많이 몰려와요! 🟡 반짝이는 후광(+) 스페셜 PPL 5종은 아빠로 챙겨 먹기(우정한우육가공 25% · 김칩스 25% · 수달크림 25% · 육진대 맨투맨 10% · 육진대 모임 15% = 합 100%, Lv3 MAX)! 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어요! PPL은 시간이 지나거나 피격되면 Lv이 한 단계씩 내려가요! 💙 육진대 모임 PPL만 동료 아빠 합류(최대 3명 · 만땅이면 조용히 +300점)! 👕 육진대 맨투맨 무적(4/5/6초) 땐 분대 전원 맨투맨 변신+황금 오라! 🍿 김칩스(4/5/6초) 땐 메인 아빠 하트가 10뎀 1발 → 14뎀 2갈래 → 18뎀 3갈래로 강화! 🧴 수달크림은 이동 속도 업!(4/5/6초 · ×1.45/1.65/1.85 — 컨디션 저하 중에도 확실히 빨라져요!) 🥩 우정한우육가공은 엄마 휴식 게이지 +8/12/16%! 💥 보스 탄막은 총알로 안 터져요 — 요리조리 피하기! 🏃‍♂️ "엄마~!" 달려가는 아이 돌발 이벤트(12초·20초·40초·58초·79초)는 총알로는 못 막아요! 아빠가 직접 달려가 몸으로 안아 막으면 +1,500점 · 필살기 +12% · 게이지 +3%, 힐링룸 문턱에 닿으면 "엄마~!" 도착! 게이지 -8%! 🏃 필살기 충전은 4~6단계 후반에 1.5배(격파·회피 +1.5% · 5콤보 +3% · 버프 +4.5% · 보스 격파 +6%)!</p>
       </div>
 
       <div class="board-card">
@@ -2601,6 +2655,8 @@
 
   // ======================= CONSTANTS =======================
   var DURATION = 90;
+  // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.6)와 추후 업데이트 표기를 이 상수 하나로 관리
+  var APP_VERSION = 'v15.6';
   // v15.5: 지역 7개 — 부울경 삭제 → 충청 · 전라 · 경상 추가 (기존 저장값 '부울경'은 normalizeRegion에서 '경상'으로 자동 매핑)
   var REGIONS = ['서울', '경기북부·인천', '경기남부', '강원', '충청', '전라', '경상'];
   var REGION_ALIAS = { '부울경': '경상' };
@@ -2632,13 +2688,15 @@
   var BUFF_SIZE_MULT = 0.95;
   var DAD_SIZE_MULT = 0.95;
   var OBSTACLE = {
-    overtime: { speed: 215, score: 140, gaugeMiss: 11, r: 19.5 * DEBUFF_SIZE_MULT, size: 1.0, color: '#7C3AED', hp: 72 },
-    fatigue:  { speed: 195, score: 150, gaugeMiss: 10, r: 19.5 * DEBUFF_SIZE_MULT, size: 1.0, color: '#8B5CF6', hp: 38 },
-    fever:    { speed: 235, score: 180, gaugeMiss: 13, r: 20.2 * DEBUFF_SIZE_MULT, size: 1.0, color: '#E5484D', hp: 120 },
-    whine:    { speed: 250, score: 130, gaugeMiss: 9, r: 18.6 * DEBUFF_SIZE_MULT, size: 1.0, color: '#DB2777', hp: 14 }
+    overtime: { speed: 215, score: 140, gaugeMiss: 9, r: 19.5 * DEBUFF_SIZE_MULT, size: 1.0, color: '#7C3AED', hp: 72 },
+    fatigue:  { speed: 195, score: 150, gaugeMiss: 8, r: 19.5 * DEBUFF_SIZE_MULT, size: 1.0, color: '#8B5CF6', hp: 38 },
+    fever:    { speed: 235, score: 180, gaugeMiss: 10, r: 20.2 * DEBUFF_SIZE_MULT, size: 1.0, color: '#E5484D', hp: 120 },
+    whine:    { speed: 250, score: 130, gaugeMiss: 7, r: 18.6 * DEBUFF_SIZE_MULT, size: 1.0, color: '#DB2777', hp: 14 }
   };
   // v13: 1~2단계 기본 HP · 3~4단계 +10% · 5~6단계 +20% 소폭 상승
   var OBSTACLE_HP_STAGE_MULT = [1, 1, 1.1, 1.1, 1.2, 1.2];
+  // v15.6: 보스 탄막 피격 데미지 — 한 곳 상수로 관리(-8% → -6%)
+  var BOSS_SHOT_DMG = 6;
   // 90초 6단계 난이도 곡선 (0/15/30/45/60/75초)
   var STAGES = [
     { id: 'warmup', label: '🌱 워밍업', toast: '🌱 1단계 워밍업 — 몸풀기 시작!',
@@ -2735,14 +2793,15 @@
   var WHINE_DRAIN = 2.0;
   // v13: 후반부 약한 자연 피로도(%/s) — 4단계 -0.35 · 5단계 -0.6 · 6단계 -0.85
   // v14.1: 난이도 완화 — 4단계 -0.2 · 5단계 -0.35 · 6단계 -0.5 (방치는 여전히 탈락!)
-  var NATURAL_FATIGUE = [0, 0, 0, 0.2, 0.35, 0.5];
+  // v15.6: 초보 배려 — 4단계 -0.12 · 5단계 -0.20 · 6단계 -0.28 %/s (약 40% 완화, 방치는 여전히 탈락!)
+  var NATURAL_FATIGUE = [0, 0, 0, 0.12, 0.20, 0.28];
   // ======================= v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 =======================
   //   v15.2: 한 판에 5번(12.0 / 20.0 / 40.0 / 58.0 / 79.0초) — 잦고 반갑게! 보스가 떠 있으면 대기 후 바로 출발!
   //   · 경고 띠(#kid-alert) 1.2초 → 위쪽에서 아래 힐링룸 문으로 다다다 달려옴!
   //   · v15.2: 낙하 속도 150 → 100 px/s (약 33% 천천히 — 여유롭게 보고 막는 재미!)
   //   · v15.4: 총알·레이저·미사일 피격 불가! 오직 아빠가 직접 달려가 몸으로 안아 막아야 성공!
   //   · 성공 (아빠가 직접 안아 막음): +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +3%
-  //   · 실패 (힐링룸 문턱 도착): 엄마 휴식 게이지 -12% + 엄마 화남 리액션
+  //   · 실패 (힐링룸 문턱 도착): 엄마 휴식 게이지 -8% (v15.6) + 엄마 화남 리액션
   var KID_EVENT = {
     times: [12.0, 20.0, 40.0, 58.0, 79.0],
     warn: 1.2,
@@ -2754,7 +2813,7 @@
     score: 1500,     // 성공 보너스 점수
     ultGain: 12,     // 성공 필살기 게이지 +12%
     gaugeHeal: 3,    // 성공 보너스 엄마 휴식 게이지 +3%
-    gaugePenalty: 12 // 실패 시 게이지 -12%
+    gaugePenalty: 8  // v15.6: 실패 시 게이지 -8% (초보 배려 완화)
   };
   var KID_RUN_FRAME = 0.21; // v15.4: 다다다 달리기 2프레임 좌우 반전 간격(초) — 0.20~0.22초마다 ctx.scale(-1, 1)
   var KID_BUBBLE_TEXT = '엄마~!';
@@ -2781,9 +2840,10 @@
   var BUFF_FALL_SPEED_MIN = 105; // v15.2: 버프 낙하 속도 최소(px/s × speedScale) — 기존 96보다 천천히
   var BUFF_FALL_SPEED_MAX = 125; // v15.2: 버프 낙하 속도 최대(px/s × speedScale)
   // v15.2: 후반(4~6단계 · 45~90초) 디버프 탄막 손맛 — 속도 ×0.82 · 스폰 간격 ×0.80(개수 약 +25%)
+  // v15.6: 소폭 추가 완화 — 속도 ×0.80 · 스폰 간격 ×0.82(개수 약 +22%)
   var LATE_DEBUFF_STAGE_FROM = 3;
-  var LATE_DEBUFF_SPEED_MULT = 0.82;
-  var LATE_DEBUFF_SPAWN_MULT = 0.80;
+  var LATE_DEBUFF_SPEED_MULT = 0.80;
+  var LATE_DEBUFF_SPAWN_MULT = 0.82;
   var DAD_MIN_Y = 0.35;         // v11: 아빠 드래그 최소 높이(화면 비율) — 상단 보스 영역 아래부터
   var DAD_MAX_Y = 0.90;         // v11: 아빠 드래그 최대 높이(화면 비율) — 하단 힐링룸 문 바로 앞
   var DAD_BASE_Y = 0.80;        // v11: 아빠 기본 위치(화면 비율, 아래쪽)
@@ -2896,7 +2956,7 @@
   var ULT_LATE_MULT = 1.5;      // v15.1: 후반 필살기 충전 1.5배 (사용자 지정: 2배 아님!)
   // v15.1: 단계별 필살기 충전량 — 1~3단계 +1/+2/+3 · 4~6단계 ×1.5 = +1.5/+3/+4.5 · 후반 보스 격파 +6
   function isUltLateStage() { return (G.stageIndex >= ULT_LATE_STAGE_FROM); }
-  // v15.2: 4~6단계(45~90초) 후반 디버프 — 속도 ×0.82(보고 슥슥 피하기) · 스폰 간격 ×0.80(개수 약 +25%)
+  // v15.6: 4~6단계(45~90초) 후반 디버프 — 속도 ×0.80(보고 슥슥 피하기) · 스폰 간격 ×0.82(개수 약 +22%)
   function isLateDebuffStage() { return (G.stageIndex >= LATE_DEBUFF_STAGE_FROM); }
   function ultGainBlock() { return isUltLateStage() ? (ULT_GAIN_BLOCK * ULT_LATE_MULT) : ULT_GAIN_BLOCK; }
   function ultGainCombo() { return isUltLateStage() ? (ULT_GAIN_COMBO * ULT_LATE_MULT) : ULT_GAIN_COMBO; }
@@ -2959,15 +3019,15 @@
   // v8: 슬롯 1(25초/+8,000) · 슬롯 2(50초/+12,000) · 슬롯 3(75초/+20,000) — v14: 보스 HP 약 1.5배 상향 → v14.1: 난이도 완화로 1150 / 1700 / 2100
   // 어떤 보스가 어느 슬롯에 배치되어도 난이도·보상은 이 슬롯 값으로 통일된다.
   var BOSS_SEQ = [
-    { warningAt: 24.5, enterAt: 25.0, maxHp: 1150, reward: 8000, rewardText: '8,000', gaugeHeal: 8, comboBonus: 5,
+    { warningAt: 24.5, enterAt: 25.0, maxHp: 900, reward: 8000, rewardText: '8,000', gaugeHeal: 8, comboBonus: 5,
       reflectDmg: 45, ramDmg: 18, ramTick: 0.16, fireMin: 1.35, fireMax: 1.7, volley: [2, 3],
       shotSpeed: 215, spread: 0.34, lifeMax: 15,
       warnPrefix: '🚨 WARNING! ', warnPre: '', warnSuffix: ' 등장!', momFlash: false },
-    { warningAt: 49.5, enterAt: 50.0, maxHp: 1700, reward: 12000, rewardText: '12,000', gaugeHeal: 10, comboBonus: 8,
+    { warningAt: 49.5, enterAt: 50.0, maxHp: 1350, reward: 12000, rewardText: '12,000', gaugeHeal: 10, comboBonus: 8,
       reflectDmg: 52, ramDmg: 22, ramTick: 0.15, fireMin: 1.65, fireMax: 2.05, volley: [2, 3],
       shotSpeed: 220, spread: 0.42, lifeMax: 15,
       warnPrefix: '🚨 WARNING! ', warnPre: '보스 2 · ', warnSuffix: '!', momFlash: true },
-    { warningAt: 74.5, enterAt: 75.0, maxHp: 2100, reward: 20000, rewardText: '20,000', gaugeHeal: 12, comboBonus: 10,
+    { warningAt: 74.5, enterAt: 75.0, maxHp: 1700, reward: 20000, rewardText: '20,000', gaugeHeal: 12, comboBonus: 10,
       reflectDmg: 58, ramDmg: 24, ramTick: 0.14, fireMin: 1.7, fireMax: 2.1, volley: [2, 3],
       shotSpeed: 225, spread: 0.5, lifeMax: 15,
       warnPrefix: '🌙 WARNING! ', warnPre: '최종 보스 · ', warnSuffix: '!', momFlash: true }
@@ -3140,6 +3200,7 @@
   var splashEl = $('splash-screen');
   var splashLogo = $('splash-logo');
   var splashCredit = $('splash-credit');
+  var splashVersion = $('splash-version'); // v15.6: 스플래시 버전 배지
   var splashVisible = false;
   var splashT = 0;
   var splashTimerId = 0;
@@ -3911,6 +3972,7 @@
   // ======================= v14: 게임 실행 스플래시 오프닝 (#splash-screen) =======================
   //  육진대 공식 로고 팝인 + '제작 : 승찬아빠 · 서울' — 약 1.7초 뒤 부드럽게 페이드아웃되어 시작 화면 노출, 탭/클릭하면 즉시 스킵!
   function showSplash() {
+    if (splashVersion) splashVersion.textContent = APP_VERSION; // v15.6: 버전 배지는 APP_VERSION 하나로 관리
     if (!splashEl) return;
     if (splashTimerId && typeof clearTimeout === 'function') { clearTimeout(splashTimerId); splashTimerId = 0; }
     splashEl.hidden = false;
@@ -4351,13 +4413,18 @@
   if (typeof ResizeObserver !== 'undefined') {
     var ro = new ResizeObserver(function () { onResize(); });
     ro.observe(wrap);
-  } else {
-    window.addEventListener('resize', onResize);
+  }
+  // v15.6: 크롬 주소창 접힘·펼침·회전·iframe 크기 변화에도 캔버스 논리 좌표를 다시 맞춘다
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+  if (typeof window !== 'undefined' && window.visualViewport && window.visualViewport.addEventListener) {
+    window.visualViewport.addEventListener('resize', onResize);
   }
 
   // ======================= GAME INIT / LOOP =======================
   function initGame() {
     cancelAnimationFrame(rafId);
+    resetInputState(); // v15.6: 이전 판의 포인터·터치·키 상태 초기화
     G.dad = null;
     fitCanvas();
     G.running = true;
@@ -4565,7 +4632,7 @@
   function stageSpeed() {
     var st = G.stage;
     var v = st.speed + Math.max(0, G.elapsed - st.from) * st.ramp;
-    // v15.2: 4~6단계 후반엔 디버프 낙하·이동 속도 ×0.82 — "너무 빨라 억울하게 맞는" 느낌 대신 보고 피하는 1945 탄막 손맛!
+    // v15.6: 4~6단계 후반엔 디버프 낙하·이동 속도 ×0.80 — "너무 빨라 억울하게 맞는" 느낌 대신 보고 피하는 1945 탄막 손맛!
     if (isLateDebuffStage()) v *= LATE_DEBUFF_SPEED_MULT;
     return v;
   }
@@ -4767,7 +4834,7 @@
       if (Math.random() < st.wave2) spawnObstacle();
       if (Math.random() < st.wave3) spawnObstacle();
       var waveGap = st.spawnMin + Math.random() * (st.spawnMax - st.spawnMin);
-      // v15.2: 4~6단계(45~90초) 후반은 스폰 간격 ×0.80 — 디버프 개수 약 +25%로 1945 정통 탄막처럼!
+      // v15.6: 4~6단계(45~90초) 후반은 스폰 간격 ×0.82 — 디버프 개수 약 +22%로 1945 정통 탄막처럼!
       if (isLateDebuffStage()) waveGap *= LATE_DEBUFF_SPAWN_MULT;
       // 보스전에는 보스 탄막이 주인공 — 일반 방해꾼은 조금 숨을 고르게
       if (G.boss && (G.boss.state === 'fight' || G.boss.state === 'enter')) waveGap *= 1.7;
@@ -4816,7 +4883,7 @@
       updateGaugeUI();
       updateMomState(false);
     }
-    // v13: 후반부 약한 자연 피로도 — v14.1: 4단계 -0.2 · 5단계 -0.35 · 6단계 -0.5 %/s (난이도 완화!)
+    // v13: 후반부 약한 자연 피로도 — v15.6: 4단계 -0.12 · 5단계 -0.20 · 6단계 -0.28 %/s (난이도 완화!)
     var natFat = NATURAL_FATIGUE[G.stageIndex] || 0;
     if (natFat > 0 && G.gauge > 0 && !G.ultActive) {
       G.gauge -= natFat * dt;
@@ -4841,6 +4908,7 @@
     updateMomFx(dt);
     updateMomCutin(dt); // v13: 엄마 상태 대형 중앙 컷인(70/40/20%) — 게임은 멈추지 않고 계속 흐른다
 
+    updateKeyboardInput(dt); // v15.6: PC 방향키(←→↑↓ · WASD)로도 아빠를 움직인다
     // ---- 아빠가 손가락을 부드럽게 따라감 (v15.3: 수달크림 = 이동 속도 업 전용 — ×1.45/×1.65/×1.85 · 4/5/6초) ----
     var d = G.dad;
     var rate = 13;
@@ -5160,7 +5228,7 @@
   //   · v15.2: 12.0 / 20.0 / 40.0 / 58.0 / 79.0초 — 상단 경고 띠 1.2초와 함께 위쪽에서 다다다 천천히(100px/s) 달려 내려온다
   //   · v15.4: 총알·레이저·미사일 피격 불가! 아이는 깔끔하게 통과하며, 아빠가 앞에서 몸으로 안아 막으면(via='hug') 성공!
   //   · 성공: +1,500점 · G.ult = Math.min(100, G.ult + 12) · 게이지 +3% · 하트 폭발!
-  //   · 실패(힐링룸 문턱 도착): 게이지 -12% · 엄마 화남 리액션!
+  //   · 실패(힐링룸 문턱 도착): 게이지 -8% (v15.6) · 엄마 화남 리액션!
   function showKidAlert() {
     if (kidAlertText && kidAlertText.textContent !== KID_ALERT_TEXT) kidAlertText.textContent = KID_ALERT_TEXT;
     if (!kidAlert) return;
@@ -5248,10 +5316,10 @@
     if (G.kid === k) G.kid = null;
     if (G.kidStats) G.kidStats.missed++;
     var sc = G.sc;
-    G.gauge = Math.max(0, G.gauge - KID_EVENT.gaugePenalty); // 엄마 게이지 -12%
+    G.gauge = Math.max(0, G.gauge - KID_EVENT.gaugePenalty); // v15.6: 엄마 게이지 -8%
     G.shake = Math.max(G.shake, 1.0);
     G.flashDoor = 0.5;
-    addPopup(k.x, Math.max(88 * sc, G.doorY - 80 * sc), '"엄마~!" 도착! 엄마 휴식 -12%', '#D7263D', 18);
+    addPopup(k.x, Math.max(88 * sc, G.doorY - 80 * sc), '"엄마~!" 도착! 엄마 휴식 -' + KID_EVENT.gaugePenalty + '%', '#D7263D', 18);
     burstAt(k.x, G.doorY - 10 * sc, '#FF8FB1', 14);
     spawnImpactRing(k.x, G.doorY - 8 * sc, '#FF8FB1');
     momHitReact('kid'); // 엄마 화남 리액션 (기존 피격 리액션 경로 그대로)
@@ -6851,7 +6919,7 @@
         age: 0, animT: 0, phase: Math.random() * Math.PI * 2,
         swayAmp: 0, swayFreq: 1,
         burstDelay: 0, burstMult: 1, burstFired: true,
-        score: Math.round(base.score * 1.2), gaugeMiss: 8, // v14.1: 보스 탄막 피격 -8% (난이도 완화)
+        score: Math.round(base.score * 1.2), gaugeMiss: BOSS_SHOT_DMG, // v15.6: 보스 탄막 피격 -6% (한 번 더 완화)
         color: base.color, pal: Math.floor(Math.random() * 5), dead: false
       };
       G.items.push(it);
@@ -7461,10 +7529,45 @@
     buffLvStrip.classList.toggle('is-open', any);
   }
 
-  // ======================= POINTER INPUT =======================
-  function fieldPoint(e) {
+  // ======================= POINTER · TOUCH · MOUSE · KEYBOARD INPUT (v15.6 크롬 완벽 호환) =======================
+  //  · 모든 입력(Pointer / Touch / Mouse)을 단일 moveToClientXY(clientX, clientY) → setDadTarget 하나로 통합
+  //  · #field-wrap 어디를 눌러도 첫 터치부터 즉시 아빠가 따라옴 (오버레이는 전부 pointer-events: none)
+  //  · 좌표는 매 이벤트마다 getBoundingClientRect()로 실시간 변환(주소창 접힘/펼침·리사이즈·DPR·iframe 대응)
+  //  · setPointerCapture는 try/catch — iframe·인앱 웹뷰에서 예외가 나도 window 리스너가 이어받음
+  //  · touchstart/touchmove({passive:false}) + mousedown/mousemove/mouseup 폴백 — Pointer 이벤트가 끊겨도 조작 유지
+  //  · PC: 마우스 클릭-드래그 + 호버 추적 · 방향키(←→↑↓)/WASD 이동 · Space 필살기
+  var INPUT = {
+    pointerId: null,     // 활성 Pointer Events 포인터 id
+    touchId: null,       // 활성 Touch identifier (identifier 미지원 환경은 0)
+    mouseDown: false,    // PC 마우스 드래그 중
+    source: '',          // 'pointer' | 'touch' | 'mouse' | 'key'
+    keys: {},            // 눌린 방향키 상태
+    lastTouchTime: -99999,
+    captureErrors: 0
+  };
+  var KEY_MOVE_SPEED = 560; // v15.6: PC 방향키·WASD 아빠 이동 속도(px/s · G.sc 반영)
+  var INPUT_KEY_DIRS = {
+    ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
+    KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down',
+    a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down'
+  };
+  function nowMs() {
+    if (typeof performance !== 'undefined' && performance && typeof performance.now === 'function') return performance.now();
+    return Date.now();
+  }
+  function fieldPointFromClient(clientX, clientY) {
     var r = canvas.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
+    var rw = r.width > 0 ? r.width : 1;
+    var rh = r.height > 0 ? r.height : 1;
+    var sx = (G.W > 0 ? G.W : rw) / rw;
+    var sy = (G.H > 0 ? G.H : rh) / rh;
+    return { x: (clientX - r.left) * sx, y: (clientY - r.top) * sy };
+  }
+  function fieldPoint(e) {
+    if (!e) return { x: G.W / 2, y: G.H * DAD_BASE_Y };
+    var cx = (typeof e.clientX === 'number') ? e.clientX : 0;
+    var cy = (typeof e.clientY === 'number') ? e.clientY : 0;
+    return fieldPointFromClient(cx, cy);
   }
   function dadMaxY() {
     if (!G.dad) return G.H * DAD_MAX_Y;
@@ -7478,25 +7581,213 @@
     d.tx = Math.min(G.W - mx, Math.max(mx, x));
     d.ty = Math.min(dadMaxY(), Math.max(G.H * DAD_MIN_Y, y));
   }
-  canvas.addEventListener('pointerdown', function (e) {
-    if (!G.running) return;
-    e.preventDefault();
-    try { if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId); } catch (err) {}
-    var p = fieldPoint(e);
+  // v15.6: 모든 포인터·터치·마우스 좌표가 도착하는 단일 입구
+  function moveToClientXY(clientX, clientY) {
+    if (!G.running || !G.dad) return false;
+    if (typeof clientX !== 'number' || typeof clientY !== 'number') return false;
+    if (isNaN(clientX) || isNaN(clientY)) return false;
+    var p = fieldPointFromClient(clientX, clientY);
     setDadTarget(p.x, p.y);
-  });
-  canvas.addEventListener('pointermove', function (e) {
+    return true;
+  }
+  function safeSetPointerCapture(el, id) {
+    if (!el || typeof el.setPointerCapture !== 'function' || id === undefined || id === null) return false;
+    try { el.setPointerCapture(id); return true; } catch (err) { INPUT.captureErrors++; return false; }
+  }
+  function safeReleasePointerCapture(el, id) {
+    if (!el || typeof el.releasePointerCapture !== 'function' || id === undefined || id === null) return;
+    try { el.releasePointerCapture(id); } catch (err) { INPUT.captureErrors++; }
+  }
+  function releaseInputCapture(id) {
+    safeReleasePointerCapture(wrap, id);
+    safeReleasePointerCapture(canvas, id);
+  }
+  function resetInputState() {
+    INPUT.pointerId = null;
+    INPUT.touchId = null;
+    INPUT.mouseDown = false;
+    INPUT.source = '';
+    INPUT.keys = {};
+    if (canvas && canvas.classList) canvas.classList.remove('is-dragging');
+  }
+  // ---- Pointer Events (모바일 크롬·데스크톱 크롬·iOS Safari·Pickle 웹뷰) ----
+  function onPointerDown(e) {
+    if (!e || !G.running) return;
+    if (e.pointerType === 'mouse' && typeof e.button === 'number' && e.button !== 0) return; // 좌클릭만
+    if (e.cancelable && e.preventDefault) e.preventDefault();
+    INPUT.pointerId = (e.pointerId !== undefined) ? e.pointerId : 0;
+    INPUT.source = 'pointer';
+    if (canvas && canvas.classList) canvas.classList.add('is-dragging');
+    // 캡처 실패(iframe·인앱 웹뷰 등)해도 window 리스너가 계속 추적한다
+    if (!safeSetPointerCapture(wrap, e.pointerId)) safeSetPointerCapture(canvas, e.pointerId);
+    moveToClientXY(e.clientX, e.clientY);
+  }
+  function onPointerMove(e) {
+    if (!e || !G.running) return;
+    var isMouse = (e.pointerType === 'mouse' || e.pointerType === undefined);
+    if (INPUT.pointerId !== null) {
+      if (e.pointerId !== undefined && e.pointerId !== INPUT.pointerId) return;
+      moveToClientXY(e.clientX, e.clientY);
+      if (!isMouse && e.cancelable && e.preventDefault) e.preventDefault();
+      return;
+    }
+    if (!isMouse) return; // 터치·펜은 누른 동안(pointerId 활성)만
+    if (nowMs() - INPUT.lastTouchTime < 800) return; // 터치 후 따라오는 에뮬레이션 마우스 무시
+    // PC 크롬: 클릭 없이도 필드 위에서 마우스를 움직이면 아빠가 부드럽게 따라온다
+    moveToClientXY(e.clientX, e.clientY);
+  }
+  function onPointerUp(e) {
+    if (!e) return;
+    if (INPUT.pointerId !== null && (e.pointerId === undefined || e.pointerId === INPUT.pointerId)) {
+      releaseInputCapture(e.pointerId);
+      INPUT.pointerId = null;
+      if (INPUT.touchId === null && canvas && canvas.classList) canvas.classList.remove('is-dragging');
+    }
+  }
+  function onPointerCancel(e) {
+    // v15.6: pointercancel로 조작이 끊기지 않게 — 포인터만 해제하고 터치 추적(touchId)은 살려 둔다
+    if (!e) return;
+    if (INPUT.pointerId !== null && (e.pointerId === undefined || e.pointerId === INPUT.pointerId)) {
+      releaseInputCapture(e.pointerId);
+      INPUT.pointerId = null;
+    }
+  }
+  // ---- Touch Events 폴백 (Pointer Events가 없거나 끊기는 크롬·웹뷰) ----
+  function findTouch(list, id) {
+    if (!list) return null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && (id === null || list[i].identifier === id || list[i].identifier === undefined)) return list[i];
+    }
+    return null;
+  }
+  function onTouchStart(e) {
+    if (!e || !G.running) return;
+    var t = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]);
+    if (!t) return;
+    INPUT.touchId = (t.identifier !== undefined) ? t.identifier : 0;
+    INPUT.lastTouchTime = nowMs();
+    INPUT.source = 'touch';
+    if (e.cancelable && e.preventDefault) e.preventDefault();
+    moveToClientXY(t.clientX, t.clientY);
+  }
+  function onTouchMove(e) {
+    if (!e || !G.running) return;
+    // v15.6: 플레이 중일 때만 preventDefault — 엔딩·랭킹·설명서 스크롤은 그대로 허용
+    if (e.cancelable && e.preventDefault) e.preventDefault();
+    var t = findTouch(e.changedTouches, INPUT.touchId) || findTouch(e.touches, INPUT.touchId) || (e.touches && e.touches[0]);
+    if (!t) return;
+    INPUT.lastTouchTime = nowMs();
+    moveToClientXY(t.clientX, t.clientY);
+  }
+  function onTouchEnd(e) {
+    if (!e) return;
+    INPUT.lastTouchTime = nowMs();
+    var t = findTouch(e.changedTouches, INPUT.touchId);
+    var rest = (e.touches && e.touches.length) ? e.touches[0] : null;
+    if (rest && (t || INPUT.touchId !== null)) {
+      // 다른 손가락이 남아 있으면 그 손가락을 이어서 추적
+      INPUT.touchId = (rest.identifier !== undefined) ? rest.identifier : 0;
+      moveToClientXY(rest.clientX, rest.clientY);
+    } else {
+      INPUT.touchId = null;
+    }
+  }
+  // ---- Mouse Events 폴백 (Pointer Events 미지원·끊김 대비 + 캔버스 밖 드래그) ----
+  function onMouseDown(e) {
+    if (!e || !G.running) return;
+    if (typeof e.button === 'number' && e.button !== 0) return;
+    if (nowMs() - INPUT.lastTouchTime < 800) return; // 터치 후 에뮬레이션 mouse 이벤트 무시
+    if (INPUT.pointerId !== null) return; // Pointer Events가 이미 추적 중
+    INPUT.mouseDown = true;
+    INPUT.source = 'mouse';
+    if (canvas && canvas.classList) canvas.classList.add('is-dragging');
+    if (e.cancelable && e.preventDefault) e.preventDefault();
+    moveToClientXY(e.clientX, e.clientY);
+  }
+  function onMouseMove(e) {
+    if (!e || !G.running || !INPUT.mouseDown) return;
+    if (nowMs() - INPUT.lastTouchTime < 800) return;
+    if (e.cancelable && e.preventDefault) e.preventDefault();
+    moveToClientXY(e.clientX, e.clientY);
+  }
+  function onMouseUp(e) {
+    if (!INPUT.mouseDown) return;
+    INPUT.mouseDown = false;
+    if (INPUT.pointerId === null && INPUT.touchId === null && canvas && canvas.classList) canvas.classList.remove('is-dragging');
+  }
+  // ---- Keyboard (PC 크롬): 방향키·WASD 이동 + Space 필살기 ----
+  function keyDirFromEvent(e) {
+    if (!e) return '';
+    if (e.code && INPUT_KEY_DIRS[e.code]) return INPUT_KEY_DIRS[e.code];
+    if (e.key && INPUT_KEY_DIRS[e.key]) return INPUT_KEY_DIRS[e.key];
+    return '';
+  }
+  function isSpaceKey(e) {
+    return !!(e && (e.code === 'Space' || e.key === ' ' || e.key === 'Spacebar'));
+  }
+  function onKeyDown(e) {
+    if (!e) return;
+    if (isSpaceKey(e)) {
+      if (!G.running) return; // 결과 화면·시작 화면에서는 스페이스로 페이지 조작 그대로
+      if (e.cancelable && e.preventDefault) e.preventDefault();
+      if (!e.repeat) tryUlt(); // v15.6: Space = 필살기 발동
+      return;
+    }
+    var dir = keyDirFromEvent(e);
+    if (!dir || !G.running) return;
+    if (e.cancelable && e.preventDefault) e.preventDefault();
+    INPUT.keys[dir] = true;
+    INPUT.source = 'key';
+  }
+  function onKeyUp(e) {
+    var dir = keyDirFromEvent(e);
+    if (dir) INPUT.keys[dir] = false;
+  }
+  function updateKeyboardInput(dt) {
+    if (!G.running || !G.dad) return;
+    var kx = (INPUT.keys.right ? 1 : 0) - (INPUT.keys.left ? 1 : 0);
+    var ky = (INPUT.keys.down ? 1 : 0) - (INPUT.keys.up ? 1 : 0);
+    if (!kx && !ky) return;
+    var len = Math.sqrt(kx * kx + ky * ky) || 1;
+    var step = KEY_MOVE_SPEED * G.sc * dt;
+    var d = G.dad;
+    var mx = dadSquadExtent();
+    d.tx = Math.min(G.W - mx, Math.max(mx, d.tx + (kx / len) * step));
+    d.ty = Math.min(dadMaxY(), Math.max(G.H * DAD_MIN_Y, d.ty + (ky / len) * step));
+  }
+  // ---- 리스너 등록: #field-wrap + window(캔버스 밖으로 나가도 끊기지 않게) ----
+  if (wrap) {
+    wrap.addEventListener('pointerdown', onPointerDown);
+    wrap.addEventListener('pointermove', onPointerMove);
+    wrap.addEventListener('pointerup', onPointerUp);
+    wrap.addEventListener('pointercancel', onPointerCancel);
+    wrap.addEventListener('lostpointercapture', onPointerUp);
+    wrap.addEventListener('touchstart', onTouchStart, { passive: false });
+    wrap.addEventListener('touchmove', onTouchMove, { passive: false });
+    wrap.addEventListener('touchend', onTouchEnd);
+    wrap.addEventListener('touchcancel', onTouchEnd);
+    wrap.addEventListener('mousedown', onMouseDown);
+  }
+  window.addEventListener('pointermove', function (e) {
+    if (INPUT.pointerId === null || !e || e.pointerId !== INPUT.pointerId) return;
     if (!G.running) return;
-    var p = fieldPoint(e);
-    setDadTarget(p.x, p.y);
-    if (e.pointerType !== 'mouse' && e.cancelable) e.preventDefault();
+    moveToClientXY(e.clientX, e.clientY);
   });
-  canvas.addEventListener('pointerup', function (e) {
-    try { if (canvas.releasePointerCapture) canvas.releasePointerCapture(e.pointerId); } catch (err) {}
-  });
-  canvas.addEventListener('pointercancel', function (e) {
-    try { if (canvas.releasePointerCapture) canvas.releasePointerCapture(e.pointerId); } catch (err) {}
-  });
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerCancel);
+  window.addEventListener('mousemove', onMouseMove);
+  window.addEventListener('mouseup', onMouseUp);
+  window.addEventListener('touchmove', function (e) {
+    if (!G.running || INPUT.touchId === null) return;
+    if (e.cancelable && e.preventDefault) e.preventDefault();
+    var t = findTouch(e.touches, INPUT.touchId);
+    if (t) { INPUT.lastTouchTime = nowMs(); moveToClientXY(t.clientX, t.clientY); }
+  }, { passive: false });
+  window.addEventListener('touchend', onTouchEnd);
+  window.addEventListener('touchcancel', onTouchEnd);
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', resetInputState);
 
   // v4: 필살기 발동 버튼 + 컷인 탭 스킵
   if (btnUlt) {
@@ -9845,6 +10136,7 @@
   function endGame(reason) {
     if (!G.running) return;
     G.running = false;
+    resetInputState(); // v15.6: 판이 끝나면 눌린 키·드래그 상태 해제(엔딩 화면 스크롤 정상 동작)
     cancelAnimationFrame(rafId);
     stopBgm(); // v15.4: 엔딩 → BGM 부드럽게 정지
     G.bossBlasts = [];
