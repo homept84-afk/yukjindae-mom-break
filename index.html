@@ -111,6 +111,19 @@
    *           ③ 시작 화면 간소화 — '시작하기' 아래 긴 글 설명(.how-card)·범례(.legend-card) 삭제 → 설명서(game_guide.jpg) 한 장(.start-guide-card · width 100% · border-radius 16px · display block)으로 교체
    *           ④ 설명서(game_guide.jpg)에서 PPL 드랍률 % 배지 삭제 (게임 내부 비율 25/25/25/15/10은 유지 · 효과 수치 +12/+17/+24% · +5/+7/+9%는 유지)
    *           ⑤ 엔딩 화면 '💾 이미지 저장' 버튼(#btn-download) 삭제 — '다시 도전하기'·'처음 화면으로'만 정렬(처음 화면으로 전체 폭) · 안내 문구 "결과 카드를 캡처해서 단톡방에 공유해 보세요!" · 결과 카드 캔버스 렌더링(drawShareCard)은 그대로
+   *    v15.16: ① 📦 황금 택배 상자 레어 보너스 몹 1종 추가 — 화면 상단~중단(y 18~42%)을 부드러운 좌우 파도로 떠다니는 순수 보너스 상자   *              (한 판 18 / 42 / 68초 총 3회 · 등장 후 6.5초 안에 못 깨면 위로 빠르게 도망 · 보스전과 겹쳐도 방해 없음 · 일반 몹 활성 상한과 별개)
+   *           ② 체력 HP 55 (단계 HP 배율 없이 고정 · 기본 하트 7뎀 기준 8방) · 총알 X(0발 · 아빠와 부딪혀도 피해 0) · 황금 상자만 유일하게 부드러운 황금빛 오라 + 반짝이는 작은 별 3개
+   *           ③ 격파 보상: 점수 +2,500 (우정한우 피버 ×2 = +5,000 · 단계·콤보 배율 중복 없음) · 필살기 게이지 +4% (후반 ×1.5 = +6%)
+   *              황금 색종이 폭죽 파티클 + 통통 튀는 '+2,500' / 'FEVER +5,000!' 팝업 + 상쾌한 코인/보너스 효과음(Web Audio)
+   *           ④ 전용 아이콘 icon_gold_box.png (파스텔 SD 스티커 · 256×256 투명 배경) · 설명서(game_guide.jpg) '쏴서 격파! 적 몹 4종' 아래 레어 보너스 한 줄 동기화 · 스플래시 버전 배지 v15.16
+   *           ⑤ 난이도 +1노치 상향(버프를 많이 주었으니 쫄깃한 아케이드 손맛) — 적 총알 피해 -6/-7/-8/-9% → -8/-9/-10/-11% · 보스 탄막 -5% → -7%
+   *              · 보스 HP 900/1350/1700 → 1,080/1,620/2,040 (+20%) · 후반(4~6단계) 자연 피로도 0.12/0.20/0.28 → 0.20/0.30/0.42 %/s
+   *              (적 몹 HP 10/24/44/68 · 황금 택배 상자 HP 55 · 단일 레드 총알 · 드랍 비율은 그대로!)
+   *           ⑥ 돌발 "엄마~!" 아이 이벤트 스피드 업 — KID_EVENT.speed 100 → 135 px/s (+35% 더 쫄깃하게!)
+   *           ⑦ 육진대 모임 최대 4명(나 1명 + 동료 3명) — DAD_MAX_COUNT 3 → 4 · 4인 대열(앞줄 3 + 뒷줄 가운데 1 · 겹침 0 · 화면 안) · 컷인· 팝업·로딩 팁·설명서 '최대 4명' 동기화
+   *           ⑧ 보스 격파 퇴장 연출 1.80초 → 3.10초 — 12단 연쇄 폭발(파티클 밀도 ↑) + 최후의 발악 총알 난사(실제 피격 판정 레드 소형 탄 -5% · 3웨이브 · 방사/부채 반으로 명확한 틈새 · 피날레에 전부 정화)
+   *              + 5종 퇴장 테마 랜덤(3연전 인접 중복 X): electric 전기 번개 아크·파지직 / ice 얼음 결정·서리 / fire 화염·불티 / bottle 젖병·우유방울 / dishes 비눗방울·접시설거지 + 라벨 팝업
+   *           ⑨ 보스 PHASE 2 (HP 50% 이하) — '⚠️ PHASE 2! 보스 폭주!' 배너·알림음·붉은 오라 맥동 강화 · 공격 쿨다운 ×0.72(28%↓) · 탄막 +2발(최대 5갈래) · 탄각 ×1.25 · 좌우 이동 +25% (5종 보스 공통)
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -1994,6 +2007,9 @@
   .boss-bar.is-rage .boss-hp-fill { background: linear-gradient(90deg, #B3122E, #FF5C7A 55%, #FFB020); }
   .boss-bar.is-low .boss-hp-fill { animation: bossHpBlink 0.4s ease-in-out infinite; }
   @keyframes bossHpBlink { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.5); } }
+  /* v15.16: 보스 PHASE 2 (HP 50% 이하 폭주) — 붉은 바 맥동 강조 */
+  .boss-bar.is-phase2 { box-shadow: 0 0 0 2px rgba(255, 92, 122, 0.75), 0 0 22px rgba(255, 40, 80, 0.8); animation: bossPhase2Pulse 0.72s ease-in-out infinite; }
+  @keyframes bossPhase2Pulse { 0%, 100% { box-shadow: 0 0 0 2px rgba(255, 92, 122, 0.55), 0 0 14px rgba(255, 40, 80, 0.55); } 50% { box-shadow: 0 0 0 3px rgba(255, 150, 170, 0.9), 0 0 26px rgba(255, 40, 80, 0.95); } }
   .field-wrap.has-boss .stage-toast { top: 72px; }
 
   .boss-banner {
@@ -2600,7 +2616,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.15</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.16</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -2615,7 +2631,7 @@
           <li class="lt-ppl-row"><img class="lt-ico" src="icon_kimchips.png" alt="" /><span class="lt-name">김칩스</span><span class="lt-desc">하트강화</span></li>
           <li class="lt-ppl-row"><img class="lt-ico" src="icon_soothal.png" alt="" /><span class="lt-name">수달크림</span><span class="lt-desc">필살기 UP +12~24%</span></li>
           <li class="lt-ppl-row"><img class="lt-ico" src="icon_mtm.png" alt="" /><span class="lt-name">맨투맨</span><span class="lt-desc">무적·변신</span></li>
-          <li class="lt-ppl-row"><img class="lt-ico" src="icon_group.png" alt="" /><span class="lt-name">육진대 모임</span><span class="lt-desc">아빠합류+회복</span></li>
+          <li class="lt-ppl-row"><img class="lt-ico" src="icon_group.png" alt="" /><span class="lt-name">육진대 모임</span><span class="lt-desc">아빠합류+회복(최대 4명)</span></li>
         </ul>
       </div>
       <div class="loading-tip-card loading-tip-ult">
@@ -2866,7 +2882,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.15';
+  var APP_VERSION = 'v15.16';
   // v15.8: 시작하기 → 3.0초 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 3초가 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   var LOADING_TIP_TIME = 3.0;
   // v15.5: 지역 7개 — 부울경 삭제 → 충청 · 전라 · 경상 추가 (기존 저장값 '부울경'은 normalizeRegion에서 '경상'으로 자동 매핑)
@@ -2906,16 +2922,27 @@
     whine:    { type: 'whine',    name: '칭얼 몹',   icon: 'icon_whine.png',    hp: 10, r: 18.6 * MOB_SIZE_MULT, bonus: 200, shot: 'pellet',  shots: 1, spread: 0,    fireMin: 2.0, fireMax: 2.6, color: '#DB2777' },
     fatigue:  { type: 'fatigue',  name: '컨디션 몹', icon: 'icon_tired.png',    hp: 24, r: 19.5 * MOB_SIZE_MULT, bonus: 300, shot: 'ring',    shots: 2, spread: 0.20, fireMin: 2.4, fireMax: 3.0, color: '#8B5CF6' },
     overtime: { type: 'overtime', name: '급야근 몹', icon: 'icon_overtime.png', hp: 44, r: 19.5 * MOB_SIZE_MULT, bonus: 450, shot: 'missile', shots: 1, spread: 0,    fireMin: 2.6, fireMax: 3.2, color: '#7C3AED' },
-    fever:    { type: 'fever',    name: '고열 몹',   icon: 'icon_fever.png',    hp: 68, r: 20.2 * MOB_SIZE_MULT, bonus: 600, shot: 'bomb',    shots: 3, spread: 0.30, fireMin: 3.0, fireMax: 3.8, color: '#E5484D' }
+    fever:    { type: 'fever',    name: '고열 몹',   icon: 'icon_fever.png',    hp: 68, r: 20.2 * MOB_SIZE_MULT, bonus: 600, shot: 'bomb',    shots: 3, spread: 0.30, fireMin: 3.0, fireMax: 3.8, color: '#E5484D' },
+    // v15.16: 📦 황금 택배 상자 — 레어 보너스 몹 (HP 55 고정 · 총알 0발 · 격파 +2,500점 / 피버 +5,000점 · 필살기 +4%)
+    goldbox:  { type: 'goldbox',  name: '황금 택배 상자', icon: 'icon_gold_box.png', hp: 55, r: 24.5 * MOB_SIZE_MULT, bonus: 2500, shot: null,   shots: 0, spread: 0,    fireMin: 0,   fireMax: 0,   color: '#FFC83D', flatHp: true }
   };
+  // v15.16: 📦 황금 택배 상자 운용 상수 — 18 / 42 / 68초 총 3회 · 6.5초 체류 후 위로 도망 · y 18~42% 좌우 파도
+  var GOLD_BOX_TIMES = [18.0, 42.0, 68.0];   // 한 판 등장 시각(초) — 약 2~3회 · 보스 직후/피버 때 만나면 대박 쾌감!
+  var GOLD_BOX_LIFE = 6.5;                   // 등장 후 체류 시간(초) — 못 깨면 위로 빠르게 퇴각!
+  var GOLD_BOX_ENTER_SPEED = 230;            // 위 → y 18~42% 구간으로 내려오는 속도(px/s × sc)
+  var GOLD_BOX_RETREAT_SPEED = 340;          // 퇴각 속도(px/s × sc) — 일반 몹(150)보다 빠르게 도망
+  var GOLD_BOX_ZONE_TOP = 0.18, GOLD_BOX_ZONE_BOTTOM = 0.42; // 배회 구간(화면 비율)
+  var GOLD_BOX_SCORE = 2500;                 // 격파 점수 — withFever(2500) → 피버 ×2 = +5,000 (단계·콤보 배율 없음)
+  var GOLD_BOX_ULT = 4;                      // 격파 시 필살기 게이지 +4% (후반 4~6단계 ×1.5 = +6%)
   // v15.9: 적 총알 데이터 — 모양은 모두 같은 클래식 탄알 1종, 여기서는 피격 데미지·탄속·판정 크기만 몹별로 유지한다
   //   v15.14: 우정한우가 피버(점수 2배)로 바뀌어 회복원이 줄어든 만큼 소폭 완화 — 맞으면 게이지 -6/-7/-8/-9% · 보스 탄막 -5%
+  //   v15.16: 난이도 +1노치 상향 — 맞으면 게이지 -8/-9/-10/-11% · 보스 탄막 -7% (v15.13과 v15.14 사이보다 살짝 매운 선!)
   //   v15.10: 크기(반지름)는 약 28% 축소 — 보이는 원(r × 0.82)과 판정(r × 0.82)이 정확히 같은 BULLET_DRAW_MULT를 쓴다
   var BULLET = {
-    pellet:  { type: 'pellet',  name: '적 총알', dmg: 6,  speed: 195, r: 18.6 * BULLET_SIZE_MULT, score: 60,  color: '#FF2D3F' },
-    ring:    { type: 'ring',    name: '적 총알', dmg: 7,  speed: 160, r: 19.5 * BULLET_SIZE_MULT, score: 80,  color: '#FF2D3F' },
-    missile: { type: 'missile', name: '적 총알', dmg: 8,  speed: 180, r: 19.5 * BULLET_SIZE_MULT, score: 90,  color: '#FF2D3F' },
-    bomb:    { type: 'bomb',    name: '적 총알', dmg: 9, speed: 145, r: 20.2 * BULLET_SIZE_MULT, score: 110, color: '#FF2D3F' }
+    pellet:  { type: 'pellet',  name: '적 총알', dmg: 8,  speed: 195, r: 18.6 * BULLET_SIZE_MULT, score: 60,  color: '#FF2D3F' },
+    ring:    { type: 'ring',    name: '적 총알', dmg: 9,  speed: 160, r: 19.5 * BULLET_SIZE_MULT, score: 80,  color: '#FF2D3F' },
+    missile: { type: 'missile', name: '적 총알', dmg: 10, speed: 180, r: 19.5 * BULLET_SIZE_MULT, score: 90,  color: '#FF2D3F' },
+    bomb:    { type: 'bomb',    name: '적 총알', dmg: 11, speed: 145, r: 20.2 * BULLET_SIZE_MULT, score: 110, color: '#FF2D3F' }
   };
   // v15.8: 적 몹 운용 — 동시 활성 1~3기(보스전 2기) · 화면 상단~중단 배회 · 8~12초 체류 후 위로 퇴각
   var MOB_SPAWN_MIN = 1.6, MOB_SPAWN_MAX = 2.4;    // 적 몹 등장 간격(초) — 스테이지가 오를수록 짧아진다
@@ -2932,8 +2959,8 @@
   var MOB_FIRE_WARN = 0.35;                         // 발사 0.35초 전 예고 링 반짝
   // v13: 1~2단계 기본 HP · 3~4단계 +10% · 5~6단계 +20% 소폭 상승
   var OBSTACLE_HP_STAGE_MULT = [1, 1, 1.1, 1.1, 1.2, 1.2];
-  // v15.6: 보스 탄막 피격 데미지 — 한 곳 상수로 관리(-8% → -6%) · v15.14: -6% → -5% (소폭 완화)
-  var BOSS_SHOT_DMG = 5;
+  // v15.6: 보스 탄막 피격 데미지 — 한 곳 상수로 관리(-8% → -6%) · v15.14: -5% · v15.16: -7% (난이도 +1노치)
+  var BOSS_SHOT_DMG = 7;
   // 90초 6단계 난이도 곡선 (0/15/30/45/60/75초)
   var STAGES = [
     { id: 'warmup', label: '🌱 워밍업', toast: '🌱 1단계 워밍업 — 몸풀기 시작!',
@@ -3024,11 +3051,13 @@
   // v13: 후반부 약한 자연 피로도(%/s) — 4단계 -0.35 · 5단계 -0.6 · 6단계 -0.85
   // v14.1: 난이도 완화 — 4단계 -0.2 · 5단계 -0.35 · 6단계 -0.5 (방치는 여전히 탈락!)
   // v15.6: 초보 배려 — 4단계 -0.12 · 5단계 -0.20 · 6단계 -0.28 %/s (약 40% 완화, 방치는 여전히 탈락!)
-  var NATURAL_FATIGUE = [0, 0, 0, 0.12, 0.20, 0.28];
+  // v15.16: 난이도 +1노치 — 4단계 -0.20 · 5단계 -0.30 · 6단계 -0.42 %/s
+  var NATURAL_FATIGUE = [0, 0, 0, 0.20, 0.30, 0.42];
   // ======================= v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 =======================
   //   v15.2: 한 판에 5번(12.0 / 20.0 / 40.0 / 58.0 / 79.0초) — 잦고 반갑게! 보스가 떠 있으면 대기 후 바로 출발!
   //   · 경고 띠(#kid-alert) 1.2초 → 위쪽에서 아래 힐링룸 문으로 다다다 달려옴!
   //   · v15.2: 낙하 속도 150 → 100 px/s (약 33% 천천히 — 여유롭게 보고 막는 재미!)
+  //   · v15.16: 낙하 속도 100 → 135 px/s (약 +35% 스피드 업 — 더 쫄깃하게!) · 육진대 모임 최대 4명(나 + 동료 3명)
   //   · v15.4: 총알·레이저·미사일 피격 불가! 오직 아빠가 직접 달려가 몸으로 안아 막아야 성공!
   //   · 성공 (아빠가 직접 안아 막음): +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +3%
   //   · 실패 (힐링룸 문턱 도착): 엄마 휴식 게이지 -8% (v15.6) + 엄마 화남 리액션
@@ -3037,7 +3066,7 @@
     warn: 1.2,
     hp: 75,          // 내구력(하위 호환) — v15.4 gameplay에선 총알이 닿지 않아 깎이지 않음
     r: 26,           // 기본 판정 반지름(px) — 일반 디버프(~16)보다 살짝 큰 크기 (v15.2: 아이 크기는 그대로 유지)
-    speed: 100,      // v15.2: 아래로 달리는 속도(px/s) 150 → 100 — 360×520 화면에서 약 5.5초에 문턱 도착
+    speed: 135,      // v15.16: 아래로 달리는 속도(px/s) 100 → 135 (+35% 스피드 업) — 360×520 화면에서 약 4.1초에 문턱 도착
     swayAmp: 24,     // 좌우 다다다 달리기 흔들림 진폭(px)
     swayFreq: 3.1,   // 좌우 달리기 흔들림 주기(rad/s)
     score: 1500,     // 성공 보너스 점수
@@ -3078,16 +3107,18 @@
   var DAD_MAX_Y = 0.90;         // v11: 아빠 드래그 최대 높이(화면 비율) — 하단 힐링룸 문 바로 앞
   var DAD_BASE_Y = 0.80;        // v11: 아빠 기본 위치(화면 비율, 아래쪽)
   var DOOR_BOTTOM_H = 24;       // v11: 맨 아래 슬림 힐링룸 방어선 띠 두께(px × sc)
-  // v12: 〈육진대 1945 × 라스트 워〉 아빠 분대 — '육진대 모임' PPL을 먹으면 동료 아빠가 최대 2명(총 3명) 합류!
-  var DAD_MAX_COUNT = 3;        // 메인 1명 + 동료 최대 2명
+  // v12: 〈육진대 1945 × 라스트 워〉 아빠 분대 — '육진대 모임' PPL을 먹으면 동료 아빠가 최대 3명(총 4명) 합류!
+  var DAD_MAX_COUNT = 4;        // v15.16: 메인 1명 + 동료 최대 3명 (meeting 3단계니까 최대 4명 · dad_mate_1~4 중 중복 없는 3명)
   var DAD_DRAW_SCALE = 0.78 * DAD_SIZE_MULT; // v15.2: 아빠 ×0.95(-5%) — 0.78 → 0.741 (아이콘·히트박스 함께 축소)
   var DAD_SUB_SCALE = 0.78 * DAD_SIZE_MULT;  // v15.2: 동료 아빠도 메인과 같은 비율로 ×0.95(-5%)
-  var DAD_FULL_BONUS = 300;     // 이미 3명일 때 버프 획득 보너스 점수
-  // 3인 일렬 대열 (dx: 메인 아빠 w 배율, dy: 메인 아빠 h 배율 — dx 0, dy 0 = 메인)
+  var DAD_FULL_BONUS = 300;     // 이미 4명(나 + 동료 3명) 만땅일 때 버프 획득 보너스 점수
+  // v15.16: 4인 분대 대열 — 앞줄 3명(왼쪽·가운데·오른쪽) + 뒷줄 가운데 1명 (서로 겹치지 않고 화면 안에 깔끔히)
+  //   dx: 메인 아빠 w 배율, dy: 메인 아빠 h 배율 (dx 0, dy 0 = 메인)
   var DAD_FORMATION = [
-    { dx: 0,     dy: 0 },
-    { dx: -0.95, dy: -0.08 },
-    { dx: 0.95,  dy: -0.08 }
+    { dx: 0,     dy: 0 },          // 메인 아빠 (앞줄 가운데)
+    { dx: -0.95, dy: -0.08 },      // 동료 1 (앞줄 왼쪽)
+    { dx: 0.95,  dy: -0.08 },      // 동료 2 (앞줄 오른쪽)
+    { dx: 0,     dy: -0.94 }       // 동료 3 (뒷줄 가운데 — 앞줄과 겹침 0)
   ];
   // v12: 동료 아빠 4종(서로 다른 얼굴) + 랜덤 특수 무기 3종
   var MATE_KEYS = ['dad_mate_1', 'dad_mate_2', 'dad_mate_3', 'dad_mate_4'];
@@ -3104,7 +3135,7 @@
   // v14: PPL 버프 5종 고유 효과 상수 (합 100% · 각자 한 가지 특색만!)
   var HANWOO_FEVER_LV = [4.5, 6.0, 8.0];     // v15.14 우정한우육가공: 피버 타임(점수 2배) 지속 — Lv1 4.5초 · Lv2 6.0초 · Lv3 MAX 8.0초
   var FEVER_MULT = 2;                        // v15.14 피버 점수 배율 — 모든 점수 획득(몹 명중·격파·보스·콤보·이벤트·필살기)에 곱해진다
-  var MEETING_HEAL_LV = [5, 7, 9];           // v15.14 육진대 모임: 동료 아빠 합류(최대 3명) + 엄마 휴식 게이지 소폭 회복 — Lv1 +5% · Lv2 +7% · Lv3 MAX +9%
+  var MEETING_HEAL_LV = [5, 7, 9];           // v15.14 육진대 모임: 동료 아빠 합류(최대 4명 · v15.16) + 엄마 휴식 게이지 소폭 회복 — Lv1 +5% · Lv2 +7% · Lv3 MAX +9%
   var KIMCHIPS_HEART_LV = [10, 14, 18];      // 김칩스: 하트 10/14/18뎀 (하트 공격 강화 전용 · 4/5/6초)
   var KIMCHIPS_WAYS_LV = [1, 2, 3];          // 김칩스: 1발 / 2갈래 / 3갈래
   var SOOTHAL_ULT_LV = [12, 17, 24];         // v15.15 수달크림: 필살기 게이지 즉시 UP — Lv1 +12% · Lv2 +17% · Lv3 MAX +24% (전 18/25/35 → 남발 방지 하향)
@@ -3190,6 +3221,8 @@
   // v15.11: 적 몹 명중·격파 보상 — 명중당 +0.45% · 격파 +3% (후반 ×1.5 = +0.675% / +4.5%)
   function ultGainMobHit() { return isUltLateStage() ? (MOB_HIT_ULT * ULT_LATE_MULT) : MOB_HIT_ULT; }
   function ultGainMobKill() { return isUltLateStage() ? (MOB_KILL_ULT * ULT_LATE_MULT) : MOB_KILL_ULT; }
+  // v15.16: 황금 택배 상자 격파 필살기 게이지 — +4% (후반 4~6단계 ×1.5 = +6%)
+  function goldBoxUltGain() { return isUltLateStage() ? (GOLD_BOX_ULT * ULT_LATE_MULT) : GOLD_BOX_ULT; }
   function ultGainCombo() { return isUltLateStage() ? (ULT_GAIN_COMBO * ULT_LATE_MULT) : ULT_GAIN_COMBO; }
   function ultGainBuff() { return isUltLateStage() ? (ULT_GAIN_BUFF * ULT_LATE_MULT) : ULT_GAIN_BUFF; }
   function ultGainBoss() { return isUltLateStage() ? ULT_GAIN_BOSS : 0; }
@@ -3247,17 +3280,18 @@
     }
   };
   // v8: 슬롯 1(25초/+8,000) · 슬롯 2(50초/+12,000) · 슬롯 3(75초/+20,000) — v14: 보스 HP 약 1.5배 상향 → v14.1: 난이도 완화로 1150 / 1700 / 2100
+  // v15.16: 난이도 +1노치 상향 — 보스 HP 900/1350/1700 → 1,080/1,620/2,040 (+20%)
   // 어떤 보스가 어느 슬롯에 배치되어도 난이도·보상은 이 슬롯 값으로 통일된다.
   var BOSS_SEQ = [
-    { warningAt: 24.5, enterAt: 25.0, maxHp: 900, reward: 8000, rewardText: '8,000', gaugeHeal: 8, comboBonus: 5,
+    { warningAt: 24.5, enterAt: 25.0, maxHp: 1080, reward: 8000, rewardText: '8,000', gaugeHeal: 8, comboBonus: 5,
       reflectDmg: 45, ramDmg: 18, ramTick: 0.16, fireMin: 1.35, fireMax: 1.7, volley: [2, 3],
       shotSpeed: 215, spread: 0.34, lifeMax: 15,
       warnPrefix: '🚨 WARNING! ', warnPre: '', warnSuffix: ' 등장!', momFlash: false },
-    { warningAt: 49.5, enterAt: 50.0, maxHp: 1350, reward: 12000, rewardText: '12,000', gaugeHeal: 10, comboBonus: 8,
+    { warningAt: 49.5, enterAt: 50.0, maxHp: 1620, reward: 12000, rewardText: '12,000', gaugeHeal: 10, comboBonus: 8,
       reflectDmg: 52, ramDmg: 22, ramTick: 0.15, fireMin: 1.65, fireMax: 2.05, volley: [2, 3],
       shotSpeed: 220, spread: 0.42, lifeMax: 15,
       warnPrefix: '🚨 WARNING! ', warnPre: '보스 2 · ', warnSuffix: '!', momFlash: true },
-    { warningAt: 74.5, enterAt: 75.0, maxHp: 1700, reward: 20000, rewardText: '20,000', gaugeHeal: 12, comboBonus: 10,
+    { warningAt: 74.5, enterAt: 75.0, maxHp: 2040, reward: 20000, rewardText: '20,000', gaugeHeal: 12, comboBonus: 10,
       reflectDmg: 58, ramDmg: 24, ramTick: 0.14, fireMin: 1.7, fireMax: 2.1, volley: [2, 3],
       shotSpeed: 225, spread: 0.5, lifeMax: 15,
       warnPrefix: '🌙 WARNING! ', warnPre: '최종 보스 · ', warnSuffix: '!', momFlash: true }
@@ -4051,7 +4085,7 @@
     }
   })();
 
-  // v15.8: 아이콘 지도 — PPL 버프 5종(둥근 실사 사진 스티커) + 하트 + 적 몹 4종(디버프 스티커가 적 몹으로 변신!)
+  // v15.8: 아이콘 지도 — PPL 버프 5종(둥근 실사 사진 스티커) + 하트 + 적 몹 4종(디버프 스티커가 적 몹으로 변신!) + v15.16 황금 택배 상자
   //   적 총알 1종(레드 원형 + 흰 점)은 스티커 없이 순수 Canvas 드로잉(drawEnemyBullet)으로 직접 그린다.
   var ICON_SRC = {
     hanwoo: PPL_DEFS.hanwoo.icon,
@@ -4063,12 +4097,13 @@
     whine: 'icon_whine.png',
     fatigue: 'icon_tired.png',
     overtime: 'icon_overtime.png',
-    fever: 'icon_fever.png'
+    fever: 'icon_fever.png',
+    goldbox: 'icon_gold_box.png'
   };
   var imgIcon = {};
   var imgIconOk = {};
   (function loadIconImgs() {
-    var keys = ['hanwoo', 'kimchips', 'soothal', 'sweatshirt', 'meeting', 'heart', 'whine', 'fatigue', 'overtime', 'fever'];
+    var keys = ['hanwoo', 'kimchips', 'soothal', 'sweatshirt', 'meeting', 'heart', 'whine', 'fatigue', 'overtime', 'fever', 'goldbox'];
     for (var i = 0; i < keys.length; i++) {
       (function (k) {
         var im = new Image();
@@ -4182,17 +4217,23 @@
     bannerTimer: 0,
     dadPop: 0,
     pplT: 0,
-    // v15.4: 보스 격파 4단 연쇄 폭발 큐 · 하얀/황금 히트 플래시
+    // v15.5: 보스 격파 연쇄 폭발 큐·히트 플래시 (v15.16: 3.10초 퇴장 · 5종 테마 · 번개 아크)
     bossBlasts: [],
     bossFlash: 0,
-    // v15.5: 보스 격파 1.80초 연쇄 폭발 퇴장 타이머(0 = 퇴장 중 아님 · 1.80 → 0 카운트다운)
+    // v15.5: 보스 격파 퇴장 타이머(0 = 퇴장 중 아님 · v15.16: 3.10 → 0 카운트다운)
     bossDying: 0,
+    bossArcs: [],
+    bossDeathTheme: '',
+    lastBossDeathTheme: '',
     // v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 상태
     kid: null,
     kidSpawned: KID_EVENT.times.map(function () { return false; }),
     kidWarnT: 0,
     kidHitSndCd: 0,
     kidStats: { spawned: 0, stoppedShot: 0, stoppedHug: 0, missed: 0 },
+    // v15.16: 📦 황금 택배 상자 — 등장 시각(18/42/68초)별 1회 스폰 기록 · 격파 수
+    goldSpawned: GOLD_BOX_TIMES.map(function () { return false; }),
+    goldKills: 0,
     bgScroll: 0,
     bgPlan: ['jungle', 'desert', 'city', 'ocean', 'home', 'kitchen', 'snow', 'park'],
     bgCur: '',
@@ -4760,6 +4801,9 @@
     G.bossBlasts = [];
     G.bossFlash = 0;
     G.bossDying = 0; // v15.5: 보스 퇴장 타이머 초기화
+    G.bossArcs = []; // v15.16: 번개 아크 초기화
+    G.bossDeathTheme = '';
+    G.lastBossDeathTheme = '';
     stopBgm();
     // v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 초기화
     G.kid = null;
@@ -4767,6 +4811,8 @@
     G.kidWarnT = 0;
     G.kidHitSndCd = 0;
     G.kidStats = { spawned: 0, stoppedShot: 0, stoppedHug: 0, missed: 0 };
+    G.goldSpawned = GOLD_BOX_TIMES.map(function () { return false; }); // v15.16: 황금 택배 상자 스폰 기록 초기화
+    G.goldKills = 0;
     hideKidAlert();
     G.dad.x = G.W / 2;
     G.dad.y = G.H * DAD_BASE_Y;
@@ -4958,6 +5004,56 @@
     return spawnMob(tp || undefined);
   }
 
+  // ======================= v15.16: 📦 황금 택배 상자 — 레어 보너스 몹 =======================
+  //  · 화면 위(y=-r)에서 y 18~42% 구간으로 내려와 부드러운 좌우 파도로 떠다니는 순수 보너스 상자
+  //  · 총알 0발(아빠를 향해 쏘지 않음) · 아빠와 부딪혀도 피해 0 (isMob 공통 규칙)
+  //  · HP 55 고정(단계 HP 배율 없음) · 등장 후 6.5초가 지나면 위로 빠르게 도망(retreat)
+  //  · 일반 몹 동시 활성 상한과 별개 — 보스전·일반 몹 웨이브와 겹쳐도 방해 없음
+  function spawnGoldBox() {
+    var def = MOB.goldbox;
+    var sc = G.sc;
+    var r = def.r * sc;
+    var bandTop = G.H * GOLD_BOX_ZONE_TOP, bandBot = G.H * GOLD_BOX_ZONE_BOTTOM;
+    var targetY = bandTop + r + Math.random() * Math.max(1, (bandBot - bandTop - r * 2));
+    var sway = (34 + Math.random() * 22) * sc; // 일반 몹보다 넓은 좌우 파도
+    var minX = r + 12 * sc + sway, maxX = G.W - r - 12 * sc - sway;
+    if (maxX < minX) { sway = 0; minX = r + 8 * sc; maxX = Math.max(minX, G.W - r - 8 * sc); }
+    var x = minX + Math.random() * (maxX - minX);
+    for (var tries = 0; tries < 8; tries++) {
+      var ok = true;
+      for (var j = 0; j < G.items.length; j++) {
+        var o = G.items[j];
+        if (o.isMob && !o.dead && Math.abs(o.baseX - x) < (o.r + r) + 14 * sc && Math.abs((o.targetY || o.y) - targetY) < 52 * sc) { ok = false; break; }
+      }
+      if (ok) break;
+      x = minX + Math.random() * (maxX - minX);
+      targetY = bandTop + r + Math.random() * Math.max(1, (bandBot - bandTop - r * 2));
+    }
+    var it = {
+      type: 'goldbox', kind: 'mob',
+      isBuff: false, isEnemy: true, isMob: true, isShot: false, isGold: true,
+      pattern: 'hover',
+      x: x, baseX: x, y: -r - 6 * sc, targetY: targetY,
+      r: r, size: 1.0,
+      speed: 0, age: 0, animT: 0,
+      phase: Math.random() * Math.PI * 2,
+      swayAmp: sway, swayFreq: 0.8 + Math.random() * 0.5,
+      hoverAmp: (6 + Math.random() * 5) * sc,
+      vx: 0, vy: 0,
+      state: 'enter',
+      lifeT: GOLD_BOX_LIFE,
+      shot: null, shots: 0, spread: 0, fireMin: 0, fireMax: 0,
+      fireT: 9999, fireCount: 0, fireKick: 0, fireWarn: false,
+      hp: def.hp, maxHp: def.hp, hitFlash: 0, hitPop: 0, lastHitPop: -9, // v15.16: HP 55 고정 (단계 배율 없음)
+      score: def.bonus, gaugeMiss: 0,
+      color: def.color, name: def.name,
+      dead: false
+    };
+    G.items.push(it);
+    playGoldBoxAppear();
+    return it;
+  }
+
   // 적 몹이 쏘는 적 총알 (보스 탄막도 같은 함수 사용) — v15.9: 모든 적 총알이 같은 클래식 탄알 1종
   function makeEnemyShot(type, x, y, ang, dmgOverride) {
     var bd = BULLET[type] || BULLET.pellet;
@@ -5120,7 +5216,7 @@
       var activeMobs = 0;
       for (var mi = 0; mi < G.items.length; mi++) {
         var mo = G.items[mi];
-        if (mo.isMob && !mo.dead && mo.state !== 'retreat') activeMobs++;
+        if (mo.isMob && !mo.isGold && !mo.dead && mo.state !== 'retreat') activeMobs++; // v15.16: 황금 택배 상자는 일반 몹 활성 상한에서 제외
       }
       var bossOn = !!(G.boss && (G.boss.state === 'fight' || G.boss.state === 'enter'));
       var cap = bossOn ? MOB_BOSS_MAX_ACTIVE : MOB_MAX_ACTIVE;
@@ -5129,6 +5225,22 @@
       if (isLateBulletStage()) mobGap *= LATE_BULLET_SPAWN_MULT;
       if (bossOn) mobGap *= 1.6;
       G.spawnTimer = Math.max(0.7, mobGap);
+    }
+
+    // ---- v15.16: 📦 황금 택배 상자 레어 보너스 몹 — 18 / 42 / 68초에 한 번씩 (한 판 최대 3회) ----
+    //   이미 화면에 떠 있으면 그 회차는 비워 두고, 사라진 뒤 즉시 등장 (일반 몹 상한·보스전과 무관)
+    for (var gq = 0; gq < GOLD_BOX_TIMES.length; gq++) {
+      if (!G.goldSpawned[gq] && G.elapsed >= GOLD_BOX_TIMES[gq]) {
+        var goldAlive = false;
+        for (var gi = 0; gi < G.items.length; gi++) {
+          var go = G.items[gi];
+          if (go.isGold && !go.dead) { goldAlive = true; break; }
+        }
+        if (goldAlive) break;
+        G.goldSpawned[gq] = true;
+        spawnGoldBox();
+        break;
+      }
     }
 
     // ---- PPL 버프 아이템 (v15.2: 하늘에서 천천히 둥실둥실 — 약 3.8~5.0초 간격 · 90초 동안 약 16~20개) ----
@@ -5263,21 +5375,23 @@
         it.animT += dt;
         if (it.fireKick > 0) it.fireKick = Math.max(0, it.fireKick - dt);
         if (it.state === 'enter') {
-          it.y += MOB_ENTER_SPEED * G.sc * dt;
+          it.y += (it.isGold ? GOLD_BOX_ENTER_SPEED : MOB_ENTER_SPEED) * G.sc * dt;
           it.x = it.baseX + Math.sin(it.age * 2.2 + it.phase) * 6 * G.sc;
           if (it.y >= it.targetY) { it.y = it.targetY; it.state = 'hover'; }
         } else if (it.state === 'hover') {
           it.x = it.baseX + Math.sin(it.age * it.swayFreq + it.phase) * it.swayAmp; // 좌우 물결
           it.y = it.targetY + Math.sin(it.age * 1.9 + it.phase) * it.hoverAmp;      // 호버링
-          it.fireT -= dt;
-          if (it.fireT <= 0) {
-            fireMobVolley(it);
-            it.fireT = mobFireInterval(it);
+          if (it.shots > 0) { // v15.16: 황금 택배 상자(shots 0)는 총을 쏘지 않는다
+            it.fireT -= dt;
+            if (it.fireT <= 0) {
+              fireMobVolley(it);
+              it.fireT = mobFireInterval(it);
+            }
+            it.fireWarn = it.fireT <= MOB_FIRE_WARN;
           }
-          it.fireWarn = it.fireT <= MOB_FIRE_WARN;
           if (it.age >= it.lifeT) it.state = 'retreat';
-        } else { // retreat — 위로 퇴각
-          it.y -= MOB_RETREAT_SPEED * G.sc * dt;
+        } else { // retreat — 위로 퇴각 (v15.16: 황금 상자는 더 빠르게 도망)
+          it.y -= (it.isGold ? GOLD_BOX_RETREAT_SPEED : MOB_RETREAT_SPEED) * G.sc * dt;
           it.x = it.baseX + Math.sin(it.age * it.swayFreq + it.phase) * it.swayAmp * 0.4;
           if (it.y < -it.r * 2) { it.dead = true; continue; }
         }
@@ -5666,7 +5780,7 @@
   // v15.14 육진대 모임: 엄마 휴식 게이지 소폭 회복 — Lv1 +5% · Lv2 +7% · Lv3 MAX +9%
   function meetingHeal(lv) { return MEETING_HEAL_LV[clampLv(lv) - 1]; }
   function soothalDuration(lv) { return SOOTHAL_DUR_LV[clampLv(lv) - 1]; }      // 4.0 / 5.0 / 6.0초 (레벨 유지 타이머)
-  // v14: 동료 아빠 합류는 오직 '육진대 모임(meeting)' PPL 전용! (최대 3명 = 메인 1 + 동료 2)
+  // v14: 동료 아빠 합류는 오직 '육진대 모임(meeting)' PPL 전용! (v15.16: 최대 4명 = 메인 1 + 동료 3)
   function canRecruitDad() { return !!(G.mates && G.mates.length < DAD_MAX_COUNT - 1); }
   function recruitDad(it) {
     if (!G.mates) G.mates = [];
@@ -5809,7 +5923,7 @@
       addPopup(it.x, it.y + 22, lvTag(lv) + ' · 완전 무적 ' + sDur.toFixed(1) + '초', '#1D63DC', 13);
       onDadTransform();
     } else if (t === 'meeting') {
-      // 👨‍👦‍👦 육진대 모임 (15% · 돗자리 사진) · 동료 아빠 합류(최대 3명) + 엄마 휴식 게이지 소폭 회복(+5/7/9%) — v15.14 추가! 만땅이면 +300점(피버 ×2)
+      // 👨‍👦‍👦 육진대 모임 (15% · 돗자리 사진) · 동료 아빠 합류(최대 4명 · v15.16) + 엄마 휴식 게이지 소폭 회복(+5/7/9%) — v15.14 추가! 만땅이면 +300점(피버 ×2)
       var mDur = buffDuration('meeting', lv);
       var mHeal = meetingHeal(lv);
       G.buffs.meeting = Math.max(G.buffs.meeting, mDur);
@@ -5848,7 +5962,7 @@
     kimchips:   { cls: PPL_DEFS.kimchips.cls,   img: PPL_DEFS.kimchips.cutinImg,   dad: false, line: PPL_DEFS.kimchips.line,   sub: '하트 공격 강화 전용' },
     soothal:    { cls: PPL_DEFS.soothal.cls,    img: PPL_DEFS.soothal.cutinImg,    dad: false, line: PPL_DEFS.soothal.line,    sub: '필살기 게이지 UP 전용' },
     sweatshirt: { cls: PPL_DEFS.sweatshirt.cls, img: PPL_DEFS.sweatshirt.cutinImg, dad: true,  line: PPL_DEFS.sweatshirt.line, sub: '무적+변신 전용' },
-    meeting:    { cls: PPL_DEFS.meeting.cls,    img: PPL_DEFS.meeting.cutinImg,    dad: false, line: PPL_DEFS.meeting.line,    sub: '아빠 합류 + 회복(소) 전용' }
+    meeting:    { cls: PPL_DEFS.meeting.cls,    img: PPL_DEFS.meeting.cutinImg,    dad: false, line: PPL_DEFS.meeting.line,    sub: '아빠 합류(최대 4명) + 회복(소) 전용' }
   };
   var PPL_BAND_CLASSES = ['ppl-hanwoo', 'ppl-kimchips', 'ppl-soothal', 'ppl-mtm', 'ppl-meeting'];
   function hidePplCutin() {
@@ -5866,7 +5980,7 @@
     if (type === 'kimchips') return '하트 강화 ' + kimchipsHeartDmg(lv) + '뎀 ' + kimchipsWays(lv) + (kimchipsWays(lv) === 1 ? '발' : '갈래') + ' · ' + buffDuration('kimchips', lv).toFixed(1) + '초 · ' + lvTag(lv);
     if (type === 'soothal') return '필살기 게이지 +' + soothalUltGain(lv) + '%! · ' + lvTag(lv);
     if (type === 'sweatshirt') return '무적+변신 전용 · ' + buffDuration('sweatshirt', lv).toFixed(1) + '초 완전 무적 · ' + lvTag(lv);
-    if (type === 'meeting') return '아빠 합류 + 엄마 휴식 +' + meetingHeal(lv) + '% · ' + buffDuration('meeting', lv).toFixed(1) + '초 · ' + lvTag(lv);
+    if (type === 'meeting') return '아빠 합류(최대 4명) + 엄마 휴식 +' + meetingHeal(lv) + '% · ' + buffDuration('meeting', lv).toFixed(1) + '초 · ' + lvTag(lv);
     return '';
   }
   function showPplCutin(type) {
@@ -5954,7 +6068,7 @@
     }
   }
 
-  function addPopup(x, y, text, color, size) {
+  function addPopup(x, y, text, color, size, bounce) {
     var half = Math.min(G.W * 0.46, text.length * size * G.sc * 0.58);
     var q = {
       x: Math.max(half + 4, Math.min(G.W - half - 4, x)),
@@ -5963,10 +6077,43 @@
       color: color,
       size: size,
       life: 0,
-      max: 0.95
+      max: bounce ? 1.25 : 0.95, // v15.16: 통통 튀는 황금 상자 팝업은 조금 더 오래
+      bounce: !!bounce
     };
     G.popups.push(q);
     return q;
+  }
+
+  // v15.16: 📦 황금 택배 상자 — 황금 색종이 폭죽 파티클 + 반짝 별 (shape 'confetti'는 drawFx가 회전 사각 조각으로 그린다)
+  function goldConfetti(x, y, count) {
+    var sc = G.sc;
+    var cols = ['#FFD166', '#FFE08A', '#FFC83D', '#FFF3B0', '#FFB020', '#FFFFFF'];
+    for (var i = 0; i < count; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = (70 + Math.random() * 230) * sc;
+      G.particles.push({
+        x: x, y: y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 90 * sc,
+        life: 0, max: 0.7 + Math.random() * 0.5,
+        color: cols[i % cols.length],
+        shape: (i % 4 === 3) ? 'star' : 'confetti',
+        size: (4.5 + Math.random() * 4.5) * sc,
+        rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 15
+      });
+    }
+  }
+  // v15.16: 상쾌한 코인/보너스 효과음 (Web Audio) — 동전 징글(B5→E6) + 반짝 고음
+  function playGoldBoxBreak() {
+    beep(988, 0.07, 'square', 0.07, 0, 0);
+    beep(1319, 0.20, 'square', 0.075, 0.07, 0);
+    beep(1568, 0.09, 'triangle', 0.055, 0.16, 0);
+    beep(2093, 0.15, 'triangle', 0.045, 0.23, 0);
+  }
+  // v15.16: 황금 상자 등장 반짝 알림음 (짧고 은은하게)
+  function playGoldBoxAppear() {
+    beep(1319, 0.08, 'sine', 0.04, 0, 0);
+    beep(1568, 0.08, 'sine', 0.04, 0.07, 0);
+    beep(2093, 0.12, 'sine', 0.04, 0.14, 0);
   }
 
   function updateFx(dt) {
@@ -6003,6 +6150,13 @@
       var rg = G.rings[i];
       rg.life += dt;
       if (rg.life >= rg.max) G.rings.splice(i, 1);
+    }
+    // v15.16: 번개 지그재그 아크 수명
+    if (G.bossArcs && G.bossArcs.length) {
+      for (i = G.bossArcs.length - 1; i >= 0; i--) {
+        G.bossArcs[i].t += dt;
+        if (G.bossArcs[i].t >= G.bossArcs[i].max) G.bossArcs.splice(i, 1);
+      }
     }
     updateReflects(dt);
   }
@@ -6359,6 +6513,16 @@
       it.dead = true;
       wiped++;
       G.blocked++;
+      // v15.16: 황금 택배 상자는 일괄 격파에서도 전용 보상(+2,500 · 피버 ×2)만 — 일괄격파 배율·단계 배율 중복 없음
+      if (it.isGold) {
+        G.goldKills = (G.goldKills || 0) + 1;
+        addedScore += withFever(GOLD_BOX_SCORE);
+        goldConfetti(it.x, it.y, 20);
+        spawnImpactRing(it.x, it.y, '#FFD166');
+        playGoldBoxBreak();
+        comboAdd += 2;
+        continue;
+      }
       var pts = it.isShot ? withFever(500) : Math.round((it.score * ULT_WIPE_MULT + ULT_WIPE_BONUS) * G.stage.scoreMult * feverMult()); // v15.14: 피버 ×2 포함
       addedScore += pts;
       burstAt(it.x, it.y, '#FFD166', 12);
@@ -6434,9 +6598,41 @@
     if (kind === 'chores') return { rgb: '72,184,146', ink: '#23735A', burst: '#B7EED6' };
     return { rgb: '255,159,67', ink: '#B87900', burst: '#FFD166' };
   }
-  // v7: HP 35% 이하 분노 페이즈
+  // v7: HP 35% 이하 분노 페이즈 → v15.16: HP 50% 이하 PHASE 2 폭주로 앞당김/통합 (모든 보스 5종 공통)
   function bossRage(b) {
-    return !!(b && b.maxHp > 0 && b.hp <= b.maxHp * 0.35);
+    return !!(b && b.maxHp > 0 && b.hp <= b.maxHp * BOSS_PHASE2_HP);
+  }
+  function bossPhase2On(b) { return !!(b && b.maxHp > 0 && b.hp <= b.maxHp * BOSS_PHASE2_HP && b.state !== 'retreat' && b.state !== 'dying'); }
+  // ======================= v15.16: 보스 PHASE 2 폭주 (HP 50% 이하) =======================
+  //  · 전환 순간: 배너 '⚠️ PHASE 2! 보스 폭주!' + 붉은 폭주 팝업 + 짧은 경보음 · 붉은 오라 맥동 강화
+  //  · 난이도 업: 공격 쿨다운 ×0.72(-28%) · 탄막 +2발(최대 5갈래) · 탄각 ×1.25 · 좌우 이동 속도 ×1.25(+25%) — 5종 보스 공통!
+  var BOSS_PHASE2_HP = 0.5;
+  var BOSS_PHASE2_SPEED_MULT = 1.25;
+  var BOSS_PHASE2_FIRE_MULT = 0.72;
+  var BOSS_PHASE2_VOLLEY_ADD = 2;
+  var BOSS_PHASE2_SPREAD_MULT = 1.25;
+  var BOSS_PHASE2_TEXT = '⚠️ PHASE 2! 보스 폭주!';
+  function playBossPhase2() {
+    // 짧은 2음 사이렌 경보 (삐뽀 삐뽀)
+    beep(880, 0.13, 'square', 0.085, 0, 0);
+    beep(660, 0.13, 'square', 0.085, 0.15, 0);
+    beep(880, 0.13, 'square', 0.085, 0.30, 0);
+    beep(660, 0.20, 'square', 0.09, 0.45, 520);
+    beep(1760, 0.10, 'triangle', 0.05, 0.60, 0);
+  }
+  function triggerBossPhase2(b) {
+    if (!b || b.phase2) return false;
+    b.phase2 = true;
+    b.phase2T = 0;
+    b.fireTimer = Math.min(b.fireTimer || 0.6, 0.35); // 폭주 전환 직후 한 발 먼저 노린다
+    showBossBanner(BOSS_PHASE2_TEXT, 'warn', 1.7);
+    addPopup(b.x, Math.min(G.H * 0.70, b.y + b.h * 0.58), BOSS_PHASE2_TEXT, '#D7263D', 21, true);
+    G.shake = Math.max(G.shake, 0.9);
+    G.bossFlash = Math.max(G.bossFlash || 0, 0.10);
+    playBossPhase2();
+    try { if (navigator.vibrate) navigator.vibrate([20, 30, 60]); } catch (e) {}
+    updateBossBarUI();
+    return true;
   }
   function sayBossLine(b, text, dur) {
     if (!b || !text) return;
@@ -6489,7 +6685,11 @@
       // v7: 캐릭터 연출 상태
       fireKick: 0, critFlash: 0, knockT: 0, knockDir: 1,
       say: '', sayT: 0, sayDur: 1.3, sayCd: 0, hitIdx: 0,
-      autoSndCd: 0
+      autoSndCd: 0,
+      // v15.16: PHASE 2 폭주 · 3.10초 퇴장 테마 · 마지막 발악 총알 웨이브
+      phase2: false, phase2T: 0,
+      deathTheme: null, themeFxT: 0, zapCd: 0,
+      barrageDone: BOSS_BARRAGE_WAVES.map(function () { return false; })
     };
     setBgmMode('boss'); // v15.5: 보스 등장 순간 → 웅장한 단조 보스 전용 BGM으로 자동 전환!
     if (wrap) wrap.classList.add('has-boss');
@@ -6519,6 +6719,7 @@
       bossBar.classList.toggle('is-monday', b.kind === 'monday');
       bossBar.classList.toggle('is-chores', b.kind === 'chores');
       bossBar.classList.toggle('is-rage', b.state === 'fight' && bossRage(b));
+      bossBar.classList.toggle('is-phase2', b.state === 'fight' && !!b.phase2);
       bossBar.classList.toggle('is-low', pct <= 30);
     }
   }
@@ -6536,10 +6737,26 @@
     if (b.sayT > 0) b.sayT = Math.max(0, b.sayT - dt);
     if (b.sayCd > 0) b.sayCd = Math.max(0, b.sayCd - dt);
     if (b.autoSndCd > 0) b.autoSndCd = Math.max(0, b.autoSndCd - dt);
-    // v15.5: 보스 HP 0 → 1.80초 동안 연쇄 폭발하며 떨고 떠오르다 퇴장 (G.bossDying 카운트다운)
+    if (b.zapCd > 0) b.zapCd = Math.max(0, b.zapCd - dt);
+    // v15.16: 보스 HP 0 → 3.10초 동안 연쇄 폭발 + 테마 연출 + 마지막 발악 총알 3웨이브 (G.bossDying 카운트다운)
     if (b.state === 'dying') {
       b.dyingT += dt;
       G.bossDying = Math.max(0, BOSS_DYING_DUR - b.dyingT);
+      // 테마별 퇴장 연출 (0.1초 간격) — 전기 아크 / 얼음 결정 / 불꽃 / 젖병 / 설거지
+      if (b.dyingT < BOSS_DYING_DUR - BOSS_DYING_FADE) {
+        b.themeFxT -= dt;
+        if (b.themeFxT <= 0) {
+          b.themeFxT = 0.09 + Math.random() * 0.07;
+          themeDyingTick(b);
+        }
+      }
+      // 마지막 발악 — 실제 피격 판정 레드 소형 탄(발악 탄 -5%) 3웨이브 (방사/부채 반 · 명확한 틈새!)
+      for (var wi = 0; wi < BOSS_BARRAGE_WAVES.length; wi++) {
+        if (!b.barrageDone[wi] && b.dyingT >= BOSS_BARRAGE_WAVES[wi].at) {
+          b.barrageDone[wi] = true;
+          fireBossBarrageWave(b, wi);
+        }
+      }
       if (b.dyingT >= BOSS_DYING_DUR) clearBoss();
     }
   }
@@ -6571,27 +6788,30 @@
     var def = b.def;
     if (b.life >= def.lifeMax) { startBossRetreat(); return; }
     // 좌우 이동 (+ 최종 보스는 물결 이동, v7 아기킹은 좌우+원형 둥실 비행)
+    // v15.16: PHASE 2(HP 50% 이하)에선 좌우 이동 속도 +25%
+    var p2On = bossPhase2On(b);
+    var mvSpd = def.moveSpeed * (p2On ? BOSS_PHASE2_SPEED_MULT : 1);
     var amp = G.W * def.moveAmp;
-    var nx = G.W / 2 + Math.sin(b.life * def.moveSpeed + b.wobble) * amp;
+    var nx = G.W / 2 + Math.sin(b.life * mvSpd + b.wobble) * amp;
     var halfW = b.w * 0.44;
     nx = Math.min(G.W - halfW, Math.max(halfW, nx));
     b.x = nx;
     var waveY = def.wave ? Math.sin(b.life * 2.7 + b.wobble) * 9 * sc : 0;
     if (def.orbit) {
-      var orbY = Math.cos(b.life * def.moveSpeed * 1.35 + b.wobble) * 26 * sc;
-      var orbX = Math.sin(b.life * def.moveSpeed * 1.35 + b.wobble) * 12 * sc;
+      var orbY = Math.cos(b.life * mvSpd * 1.35 + b.wobble) * 26 * sc;
+      var orbX = Math.sin(b.life * mvSpd * 1.35 + b.wobble) * 12 * sc;
       b.x = Math.min(G.W - halfW, Math.max(halfW, nx + orbX));
       b.y = b.baseY + orbY - 10 * sc;
     } else {
       b.y = b.baseY + waveY;
     }
-    // 탄막 발사 (분노 페이즈엔 약간 빨라짐)
+    // 탄막 발사 (PHASE 2 폭주엔 쿨다운 ×0.72 = -28%)
     b.fireTimer -= dt;
     var rageOn = bossRage(b);
     if (b.fireTimer <= 0) {
       fireBossVolley(b);
       var fgap = def.fireMin + Math.random() * (def.fireMax - def.fireMin);
-      if (rageOn) fgap *= 0.78;
+      if (rageOn) fgap *= BOSS_PHASE2_FIRE_MULT; // v15.16: 0.78 → 0.72 (-28%)
       b.fireTimer = fgap;
     }
     // 아빠를 보스 본체에 가까이 대면 연타 데미지
@@ -6633,7 +6853,7 @@
   var SPREAD_DMG = 6;          // ⭐ 산탄 1발 디버프 데미지
   var SPREAD_BOSS_DMG = 10;    // ⭐ 산탄 1발 보스 데미지
 
-  // v12: 아빠 분대 대열 좌표 (메인 아빠 중심 + 동료 최대 2명)
+  // v12: 아빠 분대 대열 좌표 (메인 아빠 중심 + v15.16: 동료 최대 3명 = 총 4명)
   function dadSquadPositions() {
     var out = [];
     var d = G.dad;
@@ -6655,7 +6875,7 @@
     var n = Math.min(DAD_MAX_COUNT - 1, G.mates ? G.mates.length : 0);
     for (var i = 0; i < n; i++) {
       var s = DAD_FORMATION[i + 1] || DAD_FORMATION[1];
-      var e = Math.abs(s.dx) * d.w + d.w * DAD_SUB_SCALE * 0.38;
+      var e = Math.abs(s.dx) * d.w + d.w * DAD_SUB_SCALE * 0.52; // v15.16: 동료 반폭(0.5)+여유 — 4명 대열도 화면 밖 잘림 0
       if (e > ext) ext = e;
     }
     return ext;
@@ -6681,6 +6901,12 @@
     o.hitFlash = 0.16;
     o.hitPop = 0.22;
     o.hitShake = 0.16;
+    // v15.16: 📦 황금 택배 상자 — 명중 보너스(+10점·+0.2%) 없이 격파 보상(+2,500점·+4%)에 깔끔하게 집중
+    if (o.isGold) {
+      burstAt(o.x, o.y, '#FFE08A', 4);
+      if (o.hp <= 0.001) destroyGoldBox(o);
+      return true;
+    }
     // v15.11: 적 몹 명중 보상 — 점수 +10 (v15.14: 피버 ×2) · 필살기 +0.2% (v15.14 하향 · 2~3타마다 +1% 느낌)
     var hitPts = withFever(MOB_HIT_SCORE);
     G.score += hitPts;
@@ -6704,8 +6930,39 @@
     return true;
   }
 
+  // v15.16: 📦 황금 택배 상자 격파 — +2,500점 (피버 ×2 = +5,000 · 단계·콤보 배율 없음) + 필살기 +4% (후반 ×1.5 = +6%)
+  //   황금 색종이 폭죽 파티클 + 통통 튀는 '+2,500' / 'FEVER +5,000!' 팝업 + 상쾌한 코인/보너스 효과음
+  function destroyGoldBox(it) {
+    it.dead = true;
+    G.kills++;
+    G.goldKills = (G.goldKills || 0) + 1;
+    var prev = G.combo;
+    G.combo += 1;
+    if (G.combo > G.maxCombo) G.maxCombo = G.combo;
+    G.comboTimer = 2.4;
+    var fever = feverActive();
+    var pts = withFever(GOLD_BOX_SCORE); // v15.16: +2,500 · 피버 ×2 = +5,000 (단계·콤보 배율 곱하지 않음)
+    G.score += pts;
+    addUlt(goldBoxUltGain());            // v15.16: +4% · 후반(4~6단계) ×1.5 = +6%
+    goldConfetti(it.x, it.y, 34);
+    spawnImpactRing(it.x, it.y, '#FFD166');
+    spawnImpactRing(it.x, it.y, '#FFF3B0');
+    starBurstGold(it.x, it.y, 12);
+    G.shake = Math.max(G.shake, 0.42);
+    var py0 = Math.max(84 * G.sc, it.y - 12 * G.sc);
+    addPopup(it.x, py0, fever ? ('FEVER +' + fmtNum(pts) + '!') : ('+' + fmtNum(pts)), fever ? '#E5383B' : '#B87900', 22, true);
+    addPopup(it.x, Math.max(84 * G.sc, py0 - 34 * G.sc), '📦✨ 황금 택배 상자 격파!', '#C4830A', 15);
+    rollComboMilestone(prev, it.x, Math.max(84 * G.sc, it.y - 46 * G.sc));
+    playGoldBoxBreak();
+    updateHudScore();
+    updateComboUI(true);
+    updateGaugeUI();
+    updateMomState(false);
+  }
+
   // v15.11: 적 몹 격파 — 보너스 점수(칭얼 200 · 컨디션 300 · 급야근 450 · 고열 600 × 단계 배율 × 콤보) + 콤보 +1 + 필살기 +3%(후반 ×1.5=+4.5%) + 파편·충격파·팝업
   function destroyObstacleByShot(it) {
+    if (it.isGold) { destroyGoldBox(it); return; } // v15.16: 황금 택배 상자는 전용 보상
     it.dead = true;
     G.kills++;
     var def = MOB[it.type];
@@ -7146,8 +7403,8 @@
     var sc = G.sc;
     var rageOn = bossRage(b);
     var n = def.volley[0] + Math.floor(Math.random() * (def.volley[1] - def.volley[0] + 1));
-    if (rageOn) n = Math.min(4, n + 1); // v7: 분노 페이즈 — 탄막 1발 추가 (최대 4갈래)
-    var spread = def.spread * (rageOn ? 1.18 : 1);
+    if (rageOn) n = Math.min(5, n + BOSS_PHASE2_VOLLEY_ADD); // v15.16: PHASE 2 폭주 — 탄막 +2발 추가 (최대 5갈래)
+    var spread = def.spread * (rageOn ? BOSS_PHASE2_SPREAD_MULT : 1); // v15.16: 탄각 ×1.25
     var ox = b.x;
     var oy = b.y + b.h * 0.16; // v11: 보스 아래쪽(입)에서 아빠 쪽으로 내려가는 탄막
     for (var i = 0; i < n; i++) {
@@ -7166,7 +7423,7 @@
         age: 0, animT: 0, phase: Math.random() * Math.PI * 2,
         swayAmp: 0, swayFreq: 1,
         hp: 0, maxHp: 0, hitFlash: 0, hitPop: 0, homing: false,
-        score: Math.round(bd.score * 1.2), gaugeMiss: BOSS_SHOT_DMG, // v15.6: 보스 탄막 피격 -6% (한 번 더 완화)
+        score: Math.round(bd.score * 1.2), gaugeMiss: BOSS_SHOT_DMG, // v15.16: 보스 탄막 피격 -7% (난이도 +1노치)
         color: bd.color, name: bd.name, dead: false
       };
       G.items.push(it);
@@ -7280,6 +7537,8 @@
       sayBossHit(b);
     }
     updateBossBarUI();
+    // v15.16: HP 50% 이하로 내려가면 PHASE 2 폭주 전환 (보스 5종 공통 · 1회)
+    if (b.hp > 0 && !b.phase2 && (b.state === 'fight' || b.state === 'enter') && bossRage(b)) triggerBossPhase2(b);
     if (b.hp <= 0) defeatBoss();
   }
 
@@ -7324,15 +7583,218 @@
     }
   }
 
-  // ======================= v15.5: 보스 격파 1.80초 연쇄 폭발 퇴장 =======================
-  //  - 보스 HP가 0이 되는 순간: 공격 정지 + 화면 내 보스 탄막 일제 정화(하트/별 반짝!) + playBossExplode() 저음 럼블 시작
-  //  - 0.00 / 0.22 / 0.45 / 0.68 / 0.92 / 1.18 / 1.45 / 1.70초 총 8단 연쇄 폭발 (보스 몸체 위 랜덤 지점)
-  //  - 1.70초 초대형 피날레: 3겹 충격파 링 + 별/하트/불꽃 55개 분수 + 승리 팡파레 + 점수 팝업!
-  //  - 그동안 보스는 제자리에서 격렬하게 떨며 살짝 떠오르고 부풀며 붉음/흰색 교대 플래시 → 마지막 0.35초 페이드아웃
-  //  - 1.80초 후 보스 객체 제거 + 일반 BGM 복귀
-  var BOSS_DYING_DUR = 1.80;
-  var BOSS_DYING_FADE = 0.35;
-  var BOSS_EXPLODE_TIMES = [0.00, 0.22, 0.45, 0.68, 0.92, 1.18, 1.45, 1.70];
+  // ======================= v15.16: 보스 격파 3.10초 연쇄 폭발 퇴장 (5종 테마 + 마지막 발악 총알) =======================
+  //  - 보스 HP 0: 공격 정지 · 기존 탄막 일제 정화(하트/별) · 5종 퇴장 테마 랜덤(3연전 인접 중복 X) · 3.10초 카운트다운
+  //  - 0.00 ~ 2.60초 11단 연쇄 폭발(보스 몸체 랜덤 지점 · 테마별 파티클 밀도 ↑) → 2.92초 초대형 피날레(3겹 링 + 분수 + 승리 팡파레 + 점수 팝업)
+  //  - 2.92초 피날레 순간 남아 있던 발악 총알까지 전부 반짝 정화 → 3.10초 보스 제거 + 일반 BGM 복귀
+  //  - 마지막 발악: 0.45 / 1.05 / 1.62초 3웨이브 — 실제 피격 판정 레드 소형 탄(발악 탄 -5%) 11 + 10 + 12발 · 방사/부채꼴 + 명확한 틈새!
+  var BOSS_DYING_DUR = 3.10;
+  var BOSS_DYING_FADE = 0.40;
+  var BOSS_EXPLODE_TIMES = [0.00, 0.24, 0.48, 0.72, 0.98, 1.24, 1.50, 1.78, 2.06, 2.34, 2.60, 2.92];
+  var BOSS_BARRAGE_DMG = 5;      // 소형 발악 탄 피해 -5% (보스 일반 탄막 -7%보다 약하게 — 마지막 발악의 긴장감!)
+  var BOSS_BARRAGE_SPEED_MULT = 1.30;
+  var BOSS_BARRAGE_WAVES = [
+    { at: 0.45, n: 11, from: -1.15, to: 1.15, gapCenter: false },                   // 웨이브 1: 넓은 방사형 부채 11발 (균등 간격 → 사이사이 틈새)
+    { at: 1.05, n: 10, from: -1.25, to: 1.25, gapCenter: true, gapHalf: 0.40 },     // 웨이브 2: 좌우 2갈래 5+5발 (가운데 ±0.40rad 큰 틈새!)
+    { at: 1.62, n: 12, from: -1.30, to: 1.30, gapCenter: false }                    // 웨이브 3: 마지막 넓은 부채꼴 12발
+  ];
+  // 5종 퇴장 테마 (매 보스마다 랜덤 · 3연전 인접 중복 X)
+  var BOSS_DEATH_THEMES = ['electric', 'ice', 'fire', 'bottle', 'dishes'];
+  var BOSS_DEATH_LABELS = {
+    electric: '⚡ 찌릿찌릿!', ice: '❄️ 쨍그랑!', fire: '🔥 펑펑!', bottle: '🍼 젖병 폭탄!', dishes: '🫧 설거지 대폭발!'
+  };
+  var BOSS_DEATH_LABEL_COLORS = { electric: '#0E7490', ice: '#0369A1', fire: '#C2410C', bottle: '#2563EB', dishes: '#9333EA' };
+  var BOSS_THEME_COLS = {
+    electric: ['#7EE7FF', '#FFFFFF', '#FFE08A', '#5AD8FF', '#FFF3B0'],
+    ice:      ['#A8F0E4', '#D6F6FF', '#FFFFFF', '#7FD8F0', '#C8EFFF'],
+    fire:     ['#FF9F43', '#E5484D', '#FFD166', '#FF6B3D', '#FFE08A'],
+    bottle:   ['#FFFFFF', '#BFE4FF', '#FFC2D6', '#D6F0FF', '#FFE9F2'],
+    dishes:   ['#FFB3C7', '#FFE08A', '#A8E6CF', '#9CC5FF', '#FFFFFF', '#C8A8FF']
+  };
+  function pickBossDeathTheme() {
+    var pool = [];
+    for (var i = 0; i < BOSS_DEATH_THEMES.length; i++) {
+      if (BOSS_DEATH_THEMES[i] !== G.lastBossDeathTheme) pool.push(BOSS_DEATH_THEMES[i]);
+    }
+    if (!pool.length) pool = BOSS_DEATH_THEMES.slice();
+    var th = pool[Math.floor(Math.random() * pool.length)];
+    G.lastBossDeathTheme = th;
+    return th;
+  }
+  // 테마별 파티클 1개 생성 (electric 불꽃별·링 / ice 육각 결정·얼음 파편 / fire 화염구·불티 / bottle 젖병·우유방울 / dishes 비눗방울·접시)
+  function makeThemeParticle(theme, x, y, a, sp, size, sc, i) {
+    var cols = BOSS_THEME_COLS[theme] || BOSS_THEME_COLS.electric;
+    var p = {
+      x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60 * sc,
+      life: 0, max: 0.55 + Math.random() * 0.5,
+      color: cols[i % cols.length], size: size,
+      rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 14
+    };
+    var r = Math.random();
+    if (theme === 'electric') {
+      p.shape = r < 0.45 ? 'star' : (r < 0.8 ? 'ring' : 'dot');
+      p.noGravity = r < 0.3;
+    } else if (theme === 'ice') {
+      p.shape = r < 0.45 ? 'hex' : (r < 0.78 ? 'shard' : 'star');
+      p.noGravity = r < 0.4;
+    } else if (theme === 'fire') {
+      p.shape = r < 0.55 ? 'flame' : (r < 0.85 ? 'dot' : 'star');
+    } else if (theme === 'bottle') {
+      if (r < 0.34) { p.shape = 'emoji'; p.ch = '🍼'; p.size = size * 1.75; }
+      else { p.shape = 'dot'; p.color = (i % 3 === 0) ? '#FFFFFF' : (i % 3 === 1 ? '#D6F0FF' : '#FFE9F2'); }
+    } else { // dishes
+      if (r < 0.2) { p.shape = 'emoji'; p.ch = (i % 2 === 0) ? '🍽️' : '🫧'; p.size = size * 1.7; }
+      else if (r < 0.68) { p.shape = 'ring'; p.noGravity = true; p.vr = 0; }
+      else { p.shape = 'star'; p.noGravity = true; }
+    }
+    return p;
+  }
+  // v15.16: 전기 테마 — Canvas 번개 지그재그 아크 (시안/화이트/옐로)
+  function spawnBossArcsAt(cx, cy, count, rad) {
+    var sc = G.sc || 1;
+    var cols = ['#7EE7FF', '#FFFFFF', '#FFE08A', '#5AD8FF'];
+    if (!G.bossArcs) G.bossArcs = [];
+    for (var k = 0; k < count; k++) {
+      var a0 = Math.random() * Math.PI * 2;
+      var rr = rad * (0.15 + Math.random() * 0.75);
+      var sx = cx + Math.cos(a0) * rr, sy = cy + Math.sin(a0) * rr * 0.8;
+      var dir = Math.random() * Math.PI * 2;
+      var len = rad * (0.75 + Math.random() * 1.15);
+      var segs = 5 + Math.floor(Math.random() * 3);
+      var pts = [{ x: sx, y: sy }];
+      var px = sx, py = sy;
+      for (var i = 1; i <= segs; i++) {
+        dir += (Math.random() - 0.5) * 1.0;
+        var step = len / segs;
+        px += Math.cos(dir) * step; py += Math.sin(dir) * step;
+        pts.push({ x: px, y: py });
+      }
+      G.bossArcs.push({ pts: pts, t: 0, max: 0.10 + Math.random() * 0.12, color: cols[k % cols.length], width: (1.7 + Math.random() * 1.9) * sc });
+      // 아크 끝 스파크 (파지직)
+      G.particles.push({
+        x: px, y: py, vx: (Math.random() - 0.5) * 90 * sc, vy: (Math.random() - 0.5) * 90 * sc,
+        life: 0, max: 0.2 + Math.random() * 0.15, color: '#FFF6C9', shape: 'star',
+        size: (2.6 + Math.random() * 2.4) * sc, noGravity: true
+      });
+    }
+    if (G.bossArcs.length > 24) G.bossArcs.splice(0, G.bossArcs.length - 24);
+  }
+  function spawnBossArcs(b, count) {
+    spawnBossArcsAt(b.x, b.y + b.h * 0.06, count || 2, Math.max(b.w, b.h) * 0.55);
+  }
+  // 테마별 짧은 효과음 (Web Audio) — 전기 지직 / 얼음 쨍그랑 / 불꽃 이글이글 / 젖병 뽁 / 설거지 짤랑
+  function playThemeZap(theme) {
+    if (!soundOn) return;
+    if (theme === 'electric') {
+      noiseBurst(0, 0.07, 0.10, 5200, 2600, 'highpass');
+      beep(2300 + Math.random() * 900, 0.035, 'square', 0.03, 0, 900);
+    } else if (theme === 'ice') {
+      beep(1760 + Math.random() * 400, 0.07, 'sine', 0.05, 0, 0);
+      beep(2637, 0.09, 'triangle', 0.035, 0.035, 0);
+    } else if (theme === 'fire') {
+      noiseBurst(0, 0.12, 0.08, 1400, 240, 'lowpass');
+      beep(110 + Math.random() * 40, 0.1, 'sawtooth', 0.05, 0, 50);
+    } else if (theme === 'bottle') {
+      beep(620 + Math.random() * 180, 0.05, 'sine', 0.05, 0, 980);
+    } else {
+      beep(1180 + Math.random() * 300, 0.05, 'triangle', 0.04, 0, 0);
+      noiseBurst(0, 0.05, 0.05, 4200, 1800, 'highpass');
+    }
+  }
+  // 테마별 버스트 — 폭발 지점에서 테마 파티클을 터뜨린다
+  function bossThemeBurst(theme, x, y, scale, big) {
+    var sc = G.sc || 1;
+    var s = scale || 1;
+    var n = Math.round((big ? 30 : 12) * s);
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = (70 + Math.random() * (big ? 250 : 170)) * s * sc;
+      var size = (4.5 + Math.random() * 5) * sc * Math.min(1.4, s);
+      G.particles.push(makeThemeParticle(theme, x, y, a, sp, size, sc, i));
+    }
+    if (theme === 'electric') spawnBossArcsAt(x, y, 2, Math.max(36, 58 * s * sc));
+  }
+  // 3.10초 퇴장 동안 0.1초 간격으로 도는 테마 연출
+  function themeDyingTick(b) {
+    var sc = G.sc || 1;
+    var theme = b.deathTheme || 'electric';
+    var cx = b.x + (Math.random() - 0.5) * b.w * 0.7;
+    var cy = b.y + b.h * 0.08 + (Math.random() - 0.5) * b.h * 0.6;
+    if (theme === 'electric') {
+      spawnBossArcs(b, 2 + (Math.random() < 0.4 ? 1 : 0));
+      if (b.zapCd <= 0) { b.zapCd = 0.26 + Math.random() * 0.2; playThemeZap('electric'); }
+    } else if (theme === 'ice') {
+      bossThemeBurst('ice', cx, cy, 0.55, false);
+      if (b.zapCd <= 0) { b.zapCd = 0.42; playThemeZap('ice'); }
+    } else if (theme === 'fire') {
+      bossThemeBurst('fire', cx, cy, 0.6, false);
+      if (b.zapCd <= 0) { b.zapCd = 0.34; playThemeZap('fire'); }
+    } else if (theme === 'bottle') {
+      for (var i = 0; i < 3; i++) {
+        var a = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.8;
+        var sp = (120 + Math.random() * 140) * sc;
+        var bp0 = makeThemeParticle('bottle', cx, cy, a, sp, (4.5 + Math.random() * 3.5) * sc, sc, i);
+        if (i === 0) { bp0.shape = 'emoji'; bp0.ch = '🍼'; bp0.size = (7 + Math.random() * 3) * sc; } // 매 틱 젖병 최소 1개는 꼭!
+        G.particles.push(bp0);
+      }
+      if (b.zapCd <= 0) { b.zapCd = 0.36; playThemeZap('bottle'); }
+    } else {
+      bossThemeBurst('dishes', cx, cy, 0.6, false);
+      if (b.zapCd <= 0) { b.zapCd = 0.38; playThemeZap('dishes'); }
+    }
+  }
+  // 마지막 발악 — 실제 피격 판정 레드 소형 탄(발악 탄 -5%) 3웨이브
+  function playBossLastStand() {
+    beep(760, 0.08, 'square', 0.06, 0, 420);
+    beep(380, 0.12, 'sawtooth', 0.06, 0.02, 200);
+  }
+  function fireBossBarrageWave(b, wi) {
+    var wv = BOSS_BARRAGE_WAVES[wi];
+    if (!b || !wv) return;
+    var sc = G.sc;
+    var ox = b.x, oy = b.y + b.h * 0.10;
+    var angs = [];
+    if (wv.gapCenter) {
+      var half = Math.floor(wv.n / 2);
+      for (var side = -1; side <= 1; side += 2) {
+        for (var i = 0; i < half; i++) {
+          var frac = half === 1 ? 0 : i / (half - 1);
+          angs.push(side * (wv.gapHalf + frac * (Math.abs(wv.from) - wv.gapHalf)));
+        }
+      }
+    } else {
+      for (var j = 0; j < wv.n; j++) {
+        var f = wv.n === 1 ? 0.5 : j / (wv.n - 1);
+        angs.push(wv.from + (wv.to - wv.from) * f);
+      }
+    }
+    for (var k = 0; k < angs.length; k++) {
+      var a = angs[k];
+      var shot = makeEnemyShot('pellet', ox + Math.sin(a) * b.w * 0.18, oy + Math.cos(a) * b.h * 0.06, a, BOSS_BARRAGE_DMG);
+      shot.lastStand = true; // v15.16: 마지막 발악 소형 탄 (-5% · 실제 피격 판정!)
+      shot.speed *= BOSS_BARRAGE_SPEED_MULT;
+      shot.vx *= BOSS_BARRAGE_SPEED_MULT;
+      shot.vy *= BOSS_BARRAGE_SPEED_MULT;
+    }
+    burstAt(ox, oy, '#FF2D3F', 10);
+    spawnImpactRing(ox, oy, '#FF8FB1');
+    playBossLastStand();
+  }
+  // 피날레 대폭발 — 남아 있던 발악 총알까지 반짝 정화해 깔끔하게 끝낸다
+  function clearBossBarrageShots() {
+    var cleared = 0;
+    for (var i = 0; i < G.items.length; i++) {
+      var it = G.items[i];
+      if (!it.dead && it.isShot) {
+        it.dead = true;
+        cleared++;
+        burstAt(it.x, it.y, '#FFD166', 4);
+        burstAt(it.x, it.y, '#FFFFFF', 3);
+      }
+    }
+    if (cleared > 0) G.items = G.items.filter(function (o) { return !o.dead; });
+    return cleared;
+  }
 
   function defeatBoss() {
     var b = G.boss;
@@ -7340,36 +7802,33 @@
     var def = b.def;
     b.state = 'dying'; // v15.5: 보스 공격 정지 (updateBoss가 dying 상태에선 바로 return)
     b.dyingT = 0;
-    G.bossDying = BOSS_DYING_DUR; // v15.5: 약 1.80초 연쇄 폭발 퇴장 시작!
+    G.bossDying = BOSS_DYING_DUR; // v15.16: 3.10초 연쇄 폭발 퇴장 시작!
     G.bossDefeated++;
     G.score += withFever(def.reward); // v15.14: 피버 중이면 ×2
     G.gauge = Math.min(100, G.gauge + def.gaugeHeal);
     G.combo += def.comboBonus;
     if (G.combo > G.maxCombo) G.maxCombo = G.combo;
-    G.comboTimer = Math.max(G.comboTimer, 3.2);
+    G.comboTimer = Math.max(G.comboTimer, 3.8);
     G.shake = Math.max(G.shake, 1.7);
+    // v15.16: 5종 퇴장 테마 랜덤 선택 (3연전 인접 중복 X) · 라벨 팝업 한 번
+    b.deathTheme = pickBossDeathTheme();
+    G.bossDeathTheme = b.deathTheme;
+    b.themeFxT = 0.03;
+    b.zapCd = 0.03;
+    b.barrageDone = BOSS_BARRAGE_WAVES.map(function () { return false; });
     // v15.5: 화면 안 보스 탄막 일제 정화 — 하트/별 반짝!
-    var clearedShots = 0;
-    for (var i = 0; i < G.items.length; i++) {
-      var it = G.items[i];
-      if (!it.dead && it.isShot) {
-        it.dead = true;
-        clearedShots++;
-        burstAt(it.x, it.y, '#FF8FB1', 4); // 하트 반짝
-        burstAt(it.x, it.y, '#FFD166', 4); // 별 반짝
-      }
-    }
-    if (clearedShots > 0) G.items = G.items.filter(function (o) { return !o.dead; });
+    clearBossBarrageShots();
     // v7: 격파 대사 말풍선
-    if (def.say && def.say.defeat) sayBossLine(b, def.say.defeat, 1.7);
+    if (def.say && def.say.defeat) sayBossLine(b, def.say.defeat, 2.6);
     showBossBanner(def.defeatText, 'win', 1.5);
+    addPopup(b.x, G.H * 0.50, BOSS_DEATH_LABELS[b.deathTheme], BOSS_DEATH_LABEL_COLORS[b.deathTheme], 23, true); // v15.16: 보스 배너(0.34H) 아래·상승해도 배너를 피하는 0.50H에 귀엽게 한 번
     // v15.1: 후반(4~6단계) 보스 격파 보너스 — 필살기 게이지 +6% (초반 1~3단계는 기존 그대로 0)
     var bossUltBonus = ultGainBoss();
     if (bossUltBonus > 0) addUlt(bossUltBonus);
     addPopup(G.W / 2, Math.min(G.H * 0.70, b.y + b.h * 0.66), '엄마 휴식 +' + def.gaugeHeal + '% · 콤보 +' + def.comboBonus + '!' + (bossUltBonus > 0 ? (' · 필살기 +' + bossUltBonus + '%') : ''), '#1D63DC', 16);
-    bossChainBlasts(b); // v15.5: 8단 연쇄 폭발 큐 (0.00 ~ 1.70초)
-    playBossExplode(); // v15.5: 묵직한 저음 럼블 + 7연발 노이즈 폭발 + 1.70초 피날레 대폭발·승리 팡파레
-    try { if (navigator.vibrate) navigator.vibrate([30, 40, 80]); } catch (e) {}
+    bossChainBlasts(b); // v15.16: 12단 연쇄 폭발 큐 (0.00 ~ 2.92초)
+    playBossExplode(b.deathTheme); // v15.16: 3.10초 럼블 + 11연발 폭발 + 테마 효과음 + 2.92초 피날레 대폭발·승리 팡파레
+    try { if (navigator.vibrate) navigator.vibrate([30, 40, 80, 60, 120]); } catch (e) {}
     updateHudScore();
     updateComboUI(true);
     updateGaugeUI();
@@ -7377,62 +7836,56 @@
     updateBossBarUI();
   }
 
-  // ======================= v15.5: 보스 격파 8단 연쇄 폭발 =======================
-  //  0.00 중심 → 0.22 → 0.45 → 0.68 → 0.92 → 1.18 → 1.45 (보스 몸체 위 랜덤 지점) → 1.70 초대형 피날레!
-  function bossDefeatFountain(cx, cy) {
+  // ======================= v15.16: 보스 격파 12단 연쇄 폭발 =======================
+  //  0.00 → 0.24 → ... → 2.60 (보스 몸체 위 랜덤 지점) → 2.92 초대형 피날레!
+  function bossDefeatFountain(cx, cy, theme) {
     var sc = G.sc || 1;
-    var cols = ['#FFD166', '#FFF3B0', '#FF8FB1', '#FF9F43', '#FFE08A', '#7FBEFF', '#C8A8FF', '#FFB3C7'];
-    var shapes = ['star', 'heart', 'flame'];
+    var th = theme || G.bossDeathTheme || 'electric';
+    var cols = BOSS_THEME_COLS[th] || BOSS_THEME_COLS.electric;
     var maxR = Math.max(G.W, G.H);
-    for (var i = 0; i < 55; i++) { // v15.5: 별·하트·불꽃 55개 분수
-      var a = (Math.PI * 2 * i) / 55 + Math.random() * 0.28;
-      var sp = (90 + Math.random() * 230) * sc;
-      G.particles.push({
-        x: cx + (Math.random() - 0.5) * 18 * sc,
-        y: cy + (Math.random() - 0.5) * 18 * sc,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp - 95 * sc,
-        life: 0,
-        max: 0.6 + Math.random() * 0.45,
-        color: cols[i % cols.length],
-        shape: shapes[i % 3],
-        size: (5 + Math.random() * 6) * sc
-      });
+    for (var i = 0; i < 72; i++) { // v15.16: 별·하트·불꽃 + 테마 파티클 72개 분수
+      var a = (Math.PI * 2 * i) / 72 + Math.random() * 0.28;
+      var sp = (95 + Math.random() * 250) * sc;
+      if (i % 3 === 0) {
+        G.particles.push(makeThemeParticle(th, cx + (Math.random() - 0.5) * 18 * sc, cy + (Math.random() - 0.5) * 18 * sc, a, sp, (5.5 + Math.random() * 6) * sc, sc, i));
+      } else {
+        var shapes = ['star', 'heart', 'flame'];
+        G.particles.push({
+          x: cx + (Math.random() - 0.5) * 18 * sc,
+          y: cy + (Math.random() - 0.5) * 18 * sc,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - 95 * sc,
+          life: 0,
+          max: 0.6 + Math.random() * 0.45,
+          color: cols[i % cols.length],
+          shape: shapes[i % 3],
+          size: (5 + Math.random() * 6) * sc
+        });
+      }
     }
     G.rings.push({ x: cx, y: cy, color: '#FFF3B0', life: 0, max: 0.62, r0: 18 * sc, r1: maxR * 0.66, big: true });
-    G.rings.push({ x: cx, y: cy, color: '#FFD166', life: -0.05, max: 0.66, r0: 16 * sc, r1: maxR * 0.52, big: true });
-    G.rings.push({ x: cx, y: cy, color: '#FF8FB1', life: -0.1, max: 0.70, r0: 14 * sc, r1: maxR * 0.38, big: true });
+    G.rings.push({ x: cx, y: cy, color: cols[0], life: -0.05, max: 0.66, r0: 16 * sc, r1: maxR * 0.52, big: true });
+    G.rings.push({ x: cx, y: cy, color: cols[1], life: -0.1, max: 0.70, r0: 14 * sc, r1: maxR * 0.38, big: true });
   }
   function fireBossBlast(x, y, radiusScale, opts) {
     var sc = G.sc || 1;
     var s = radiusScale || 1;
     var o = opts || {};
     var finale = !!o.finale;
+    var theme = o.theme || G.bossDeathTheme || 'electric';
+    var tcol = BOSS_THEME_COLS[theme] || BOSS_THEME_COLS.electric;
     var maxR = Math.max(G.W, G.H);
-    var n = Math.round((finale ? 24 : 12) * s);
-    var shapes = ['star', 'heart', 'flame'];
-    for (var i = 0; i < n; i++) {
-      var a = Math.random() * Math.PI * 2;
-      var sp = (70 + Math.random() * 180) * s * sc;
-      G.particles.push({
-        x: x, y: y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp - 50 * sc,
-        life: 0,
-        max: 0.45 + Math.random() * 0.35,
-        color: (i % 2 === 0) ? '#FFD166' : ((i % 3 === 0) ? '#FF8FB1' : '#FFF3B0'),
-        shape: shapes[i % 3],
-        size: (5.5 + Math.random() * 5) * sc * Math.min(1.4, s)
-      });
-    }
+    bossThemeBurst(theme, x, y, s, finale); // v15.16: 테마 전용 파티클·아크
     G.rings.push({ x: x, y: y, color: '#FFFFFF', life: 0, max: 0.42, r0: 12 * sc * s, r1: maxR * 0.34 * s, big: true });
-    G.rings.push({ x: x, y: y, color: '#FFD166', life: -0.04, max: 0.46, r0: 10 * sc * s, r1: maxR * 0.24 * s, big: true });
+    G.rings.push({ x: x, y: y, color: tcol[0], life: -0.04, max: 0.46, r0: 10 * sc * s, r1: maxR * 0.24 * s, big: true });
     G.bossFlash = Math.max(G.bossFlash || 0, finale ? 0.18 : 0.10); // 하얀/황금 히트 플래시
     G.shake = Math.max(G.shake || 0, (finale ? 2.6 : 1.7) * Math.min(1.4, s));
     if (finale) {
-      // v15.5: 1.70초 초대형 피날레 — 3겹 충격파 링 · 별/하트/불꽃 55개 분수 · 점수 팝업!
-      bossDefeatFountain(x, y);
+      // v15.16: 2.92초 초대형 피날레 — 3겹 충격파 링 · 72개 분수 · 테마 대폭발 · 점수 팝업 · 남은 발악 총알 정화!
+      bossDefeatFountain(x, y, theme);
       bossExplosion({ x: x, y: y, h: 1, w: 1 }, { kind: 'finale' });
+      bossThemeBurst(theme, x, y, 1.8, true);
+      clearBossBarrageShots();
       G.shake = Math.max(G.shake || 0, 3.0);
       var rw = (typeof o.reward === 'number') ? o.reward : 20000;
       addPopup(G.W / 2, Math.min(G.H * 0.60, y + 34 * sc), '+' + rw.toLocaleString() + '점', '#B87900', 24);
@@ -7444,25 +7897,26 @@
     var w = b.w || 70 * sc, h = b.h || 70 * sc;
     var cl = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
     var reward = (b.def && typeof b.def.reward === 'number') ? b.def.reward : 20000;
+    var theme = b.deathTheme || 'electric';
     G.bossBlasts = [];
     for (var i = 0; i < BOSS_EXPLODE_TIMES.length; i++) {
       var d = BOSS_EXPLODE_TIMES[i];
       var finale = (i === BOSS_EXPLODE_TIMES.length - 1);
       var x, y, s;
       if (i === 0) { x = cx; y = cy; s = 1.00; }
-      else if (finale) { x = cx; y = cy; s = 1.70; }
+      else if (finale) { x = cx; y = cy; s = 1.75; }
       else {
-        x = cl(cx + (Math.random() - 0.5) * w * 0.72, 24 * sc, G.W - 24 * sc);
-        y = cl(cy + (Math.random() - 0.5) * h * 0.62, 60 * sc, G.H - 40 * sc);
-        s = 0.68 + Math.random() * 0.30;
+        x = cl(cx + (Math.random() - 0.5) * w * 0.78, 24 * sc, G.W - 24 * sc);
+        y = cl(cy + (Math.random() - 0.5) * h * 0.66, 60 * sc, G.H - 40 * sc);
+        s = 0.68 + Math.random() * 0.34;
       }
-      var blast = { t: d, x: x, y: y, s: s, finale: finale, reward: reward };
+      var blast = { t: d, x: x, y: y, s: s, finale: finale, reward: reward, theme: theme };
       if (d <= 0) fireBossBlast(x, y, s, blast);
       else G.bossBlasts.push(blast);
     }
   }
 
-  // v15.5: 8단 연쇄 폭발 사운드 — 0초 저음 럼블 "쿠구구궁~" + 0.00~1.45초 7연발 노이즈 폭발 + 1.70초 피날레 대폭발·승리 팡파레(도-미-솔-도)
+  // v15.16: 3.10초 연쇄 폭발 사운드 — 0초 저음 럼블(3초) + 0.00~2.60초 11연발 노이즈 폭발 + 테마 효과음 + 2.92초 피날레 대폭발·승리 팡파레
   var noiseBuf = null, noiseBufAc = null;
   function getNoiseBuffer(ac) {
     if (noiseBuf && noiseBufAc === ac) return noiseBuf;
@@ -7478,7 +7932,7 @@
       return buf;
     } catch (e) { return null; }
   }
-  function noiseBurst(at, dur, vol, f0, f1) {
+  function noiseBurst(at, dur, vol, f0, f1, ftype) {
     var ac = getAC();
     if (!ac || typeof ac.createBufferSource !== 'function') return;
     try {
@@ -7490,7 +7944,7 @@
       var t0 = (ac.currentTime || 0) + at;
       if (typeof ac.createBiquadFilter === 'function') {
         var flt = ac.createBiquadFilter();
-        flt.type = 'lowpass';
+        flt.type = ftype || 'lowpass'; // v15.16: 'highpass' = 파지직 전기 지직 노이즈
         flt.frequency.setValueAtTime(f0 || 1600, t0);
         if (flt.frequency.exponentialRampToValueAtTime) flt.frequency.exponentialRampToValueAtTime(Math.max(60, f1 || 180), t0 + dur);
         src.connect(flt);
@@ -7506,28 +7960,60 @@
       if (src.stop) src.stop(t0 + dur + 0.06);
     } catch (e) {}
   }
-  function playBossExplode() {
+  function playBossExplode(theme) {
     if (!soundOn) return;
-    // 1) 묵직한 저음 럼블 "쿠구구궁~" (1.80초 내내 깔리는 저음)
-    beep(120, 1.75, 'sawtooth', 0.20, 0, 34);
-    beep(62, 1.70, 'square', 0.12, 0.04, 28);
+    var th = theme || G.bossDeathTheme || 'electric';
+    // 1) 묵직한 저음 럼블 "쿠구구궁~" (3.10초 내내 깔리는 저음)
+    beep(120, 3.0, 'sawtooth', 0.20, 0, 34);
+    beep(62, 2.95, 'square', 0.12, 0.04, 28);
     beep(180, 0.5, 'triangle', 0.12, 0, 60);
-    beep(92, 1.50, 'sawtooth', 0.10, 0.22, 40);
-    // 2) 0.00 ~ 1.45초 7연발 노이즈 폭발 "콰앙! 쾅! ..."
-    var times = [0.00, 0.22, 0.45, 0.68, 0.92, 1.18, 1.45];
-    for (var i = 0; i < times.length; i++) {
-      noiseBurst(times[i], (i % 2 === 0) ? 0.24 : 0.18, (i % 2 === 0) ? 0.24 : 0.19, 2400 + i * 70, 260);
-      beep(150 - i * 8, 0.28, 'sawtooth', 0.12, times[i], 44);
+    beep(92, 2.6, 'sawtooth', 0.10, 0.22, 40);
+    // 2) 0.00 ~ 2.60초 11연발 노이즈 폭발 "콰앙! 쾅! ..."
+    for (var i = 0; i < BOSS_EXPLODE_TIMES.length - 1; i++) {
+      var tt = BOSS_EXPLODE_TIMES[i];
+      noiseBurst(tt, (i % 2 === 0) ? 0.24 : 0.18, (i % 2 === 0) ? 0.24 : 0.19, 2400 + i * 70, 260, 'lowpass');
+      beep(150 - i * 5, 0.28, 'sawtooth', 0.12, tt, 44);
     }
-    // 3) 1.70초 초대형 피날레 폭발 "콰아아아앙!"
-    noiseBurst(1.70, 0.62, 0.32, 3200, 110);
-    beep(140, 0.55, 'sawtooth', 0.18, 1.70, 28);
-    beep(70, 0.6, 'square', 0.14, 1.70, 30);
-    // 4) 1.70초 승리 팡파레 도-미-솔-도!
+    // 3) 테마별 효과음 — 전기 파지직 / 얼음 쨍그랑 / 불꽃 이글 / 젖병 뽁뽁 / 설거지 짤랑
+    if (th === 'electric') {
+      for (var z = 0; z < 12; z++) {
+        var zt = 0.12 + z * 0.23 + Math.random() * 0.06;
+        noiseBurst(zt, 0.06, 0.10, 5600, 2400, 'highpass');
+        beep(2400 + Math.random() * 900, 0.03, 'square', 0.03, zt, 900);
+      }
+    } else if (th === 'ice') {
+      for (var c = 0; c < 10; c++) {
+        var ct = 0.1 + c * 0.27;
+        beep(1760 + (c % 5) * 220, 0.09, 'sine', 0.05, ct, 0);
+        beep(2637, 0.1, 'triangle', 0.035, ct + 0.04, 0);
+      }
+    } else if (th === 'fire') {
+      for (var fq = 0; fq < 9; fq++) {
+        var ft = 0.12 + fq * 0.3;
+        noiseBurst(ft, 0.2, 0.12, 1200 + fq * 60, 200, 'lowpass');
+        beep(96 + (fq % 3) * 18, 0.2, 'sawtooth', 0.06, ft, 46);
+      }
+    } else if (th === 'bottle') {
+      for (var bp = 0; bp < 12; bp++) {
+        var bt = 0.1 + bp * 0.23;
+        beep(620 + (bp % 5) * 90, 0.05, 'sine', 0.06, bt, 1020);
+      }
+    } else {
+      for (var dq = 0; dq < 12; dq++) {
+        var dt = 0.1 + dq * 0.23;
+        beep(1180 + (dq % 5) * 260, 0.06, 'triangle', 0.045, dt, 0);
+        noiseBurst(dt, 0.05, 0.05, 4200, 1800, 'highpass');
+      }
+    }
+    // 4) 2.92초 초대형 피날레 폭발 "콰아아아앙!"
+    noiseBurst(2.92, 0.62, 0.32, 3200, 110, 'lowpass');
+    beep(140, 0.55, 'sawtooth', 0.18, 2.92, 28);
+    beep(70, 0.6, 'square', 0.14, 2.92, 30);
+    // 5) 2.92초 승리 팡파레 도-미-솔-도!
     var fan = [523.25, 659.25, 783.99, 1046.5];
     for (var f = 0; f < fan.length; f++) {
-      beep(fan[f], f === 3 ? 0.34 : 0.13, 'triangle', 0.14, 1.70 + f * 0.095);
-      beep(fan[f] * 2, 0.09, 'sine', 0.05, 1.70 + f * 0.095 + 0.01);
+      beep(fan[f], f === 3 ? 0.34 : 0.13, 'triangle', 0.14, 2.92 + f * 0.095);
+      beep(fan[f] * 2, 0.09, 'sine', 0.05, 2.92 + f * 0.095 + 0.01);
     }
   }
 
@@ -7543,7 +8029,7 @@
 
   function clearBoss() {
     G.boss = null;
-    G.bossDying = 0; // v15.5: 보스 1.80초 퇴장 타이머 종료
+    G.bossDying = 0; // v15.16: 보스 3.10초 퇴장 타이머 종료
     if (bossBar) bossBar.hidden = true;
     if (wrap) wrap.classList.remove('has-boss');
     setBgmMode('normal'); // v15.5: 보스 퇴장 완료 → 경쾌한 일반 BGM으로 자연 복귀!
@@ -8392,6 +8878,41 @@
     return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
   }
 
+  // v15.16: 📦 황금 택배 상자 전용 비주얼 — 기존 적 몹(테두리 없음)과 달리 유일하게 부드러운 황금빛 오라 + 반짝이는 작은 별 3개
+  //   0.1초 만에 "저거 무조건 깨야 돼!!" 인지되도록 상시 반짝임 (은은한 글로우 + 둥실 도는 별)
+  function drawGoldBoxAura(ctx, it, sc, bob) {
+    var cx = it.x, cy = it.y + bob;
+    var t = it.age;
+    var pulse = 0.5 + 0.5 * Math.sin(t * 5.2 + it.phase);
+    var R = it.r * (2.0 + 0.18 * pulse);
+    var fade = it.state === 'retreat' ? Math.max(0.25, Math.min(1, (it.y + it.r * 2) / (it.r * 4))) : 1;
+    ctx.save();
+    ctx.globalAlpha = fade;
+    // 1) 부드러운 황금빛 오라 (radial gradient)
+    var g = ctx.createRadialGradient(cx, cy, it.r * 0.35, cx, cy, R);
+    g.addColorStop(0, 'rgba(255, 224, 130, 0.62)');
+    g.addColorStop(0.52, 'rgba(255, 209, 102, 0.30)');
+    g.addColorStop(1, 'rgba(255, 209, 102, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+    // 2) 은은한 황금 링 펄스 (점선·이중링 아님 — 단일 부드러운 글로우 링)
+    ctx.strokeStyle = 'rgba(255, 196, 46, ' + (0.34 + 0.26 * pulse).toFixed(3) + ')';
+    ctx.lineWidth = 2.2 * sc;
+    ctx.beginPath(); ctx.arc(cx, cy, it.r * (1.46 + 0.12 * pulse), 0, Math.PI * 2); ctx.stroke();
+    // 3) 반짝이는 작은 별 3개 — 각자 다른 위상으로 반짝이며 천천히 공전
+    for (var i = 0; i < 3; i++) {
+      var ang = t * (0.7 + i * 0.16) + it.phase + i * (Math.PI * 2 / 3);
+      var orbit = it.r * (1.62 + 0.20 * (i % 2));
+      var sx = cx + Math.cos(ang) * orbit;
+      var sy = cy + Math.sin(ang) * orbit * 0.78;
+      var tw = 0.5 + 0.5 * Math.sin(t * 6.8 + i * 2.1 + it.phase);
+      var ss = it.r * (0.34 + 0.26 * tw);
+      ctx.globalAlpha = fade * (0.55 + 0.45 * tw);
+      drawStar(ctx, sx, sy, ss, i === 1 ? '#FFF6C9' : '#FFD166');
+    }
+    ctx.restore();
+  }
+
   function drawItem(ctx, it, sc) {
     var bob = Math.sin(it.age * 5 + it.phase) * 2.5 * sc;
     ctx.save();
@@ -8465,6 +8986,7 @@
       var popM = Math.min(1, (it.hitPop || 0) / 0.22);
       var shakeX = popM > 0 ? Math.sin(it.hitPop * 90) * 3.2 * sc * popM : 0;
       var fadeM = it.state === 'retreat' ? Math.max(0.25, Math.min(1, (it.y + it.r * 2) / (it.r * 4))) : 1;
+      if (it.isGold) drawGoldBoxAura(ctx, it, sc, bob); // v15.16: 황금 택배 상자 전용 황금빛 오라 + 반짝 별
       if (mIco && imgIconOk[it.type]) {
         ctx.save();
         ctx.globalAlpha = fadeM;
@@ -8496,7 +9018,7 @@
         ctx.save();
         ctx.fillStyle = 'rgba(27,44,85,0.18)';
         rr(ctx, bx, by, bw, bh, bh / 2); ctx.fill();
-        ctx.fillStyle = '#FF3B5C';
+        ctx.fillStyle = it.isGold ? '#FFB020' : '#FF3B5C'; // v15.16: 황금 상자는 황금 게이지
         rr(ctx, bx, by, Math.max(bh, bw * Math.max(0, it.hp / it.maxHp)), bh, bh / 2); ctx.fill();
         ctx.restore();
       }
@@ -9202,7 +9724,7 @@
       ctx.restore();
     }
 
-    // v12: 아빠 분대 대열 — 동료 뒤 → 메인 아빠 맨 앞 (3인 일렬)
+    // v12: 아빠 분대 대열 — 동료 뒤 → 메인 아빠 맨 앞 (v15.16: 최대 4명 — 앞줄 3 + 뒷줄 가운데 1)
     //   · 메인: 평소 dad_casual, 맨투맨 무적 중 dad_mtm 변신
     //   · 동료: 서로 다른 dad_mate_1~4, 맨투맨 무적 중 황금 오라 + 빛나는 파워업 링!
     var isMtm = G.buffs.shield > 0;
@@ -9275,14 +9797,16 @@
       // v12: 동료 아빠 머리 옆 무기 아이콘 뱃지 (⚡ / 🚀 / ⭐)
       if (!isMain && mate) drawMateWeaponBadge(ctx, m, mw, mh, mBob, t, sc);
     }
-    // v12: '아빠 ×2' / '아빠 ×3' 배지 (2명 이상일 때 메인 아빠 머리 위에 깔끔하고 작게)
+    // v12: '아빠 ×2' / '아빠 ×3' / '아빠 ×4' 배지 (2명 이상일 때 메인 아빠 머리 위에 깔끔하고 작게)
+    //   v15.16: 4명이면 뒷줄 가운데 동료 머리 위로 배지를 올려 겹침 0
     if ((G.dadCount || 1) >= 2) {
       var badgeText = '아빠 ×' + Math.min(DAD_MAX_COUNT, G.dadCount);
+      var squadTop = ((G.dadCount || 1) >= 4 ? (0.94 + DAD_SUB_SCALE * 0.5) : 0.5) * d.h;
       ctx.save();
       ctx.font = '700 ' + (10.2 * sc) + 'px Jua, Pretendard, sans-serif';
       var btw = ctx.measureText(badgeText).width;
       var bW = btw + 16 * sc, bH = 17 * sc;
-      var bX = d.x - bW / 2, bY = d.y - d.h * 0.5 - bH - 6 * sc + Math.sin(t * 6) * 1.5 * sc;
+      var bX = d.x - bW / 2, bY = d.y - squadTop - bH - 6 * sc + Math.sin(t * 6) * 1.5 * sc;
       bX = Math.max(4, Math.min(G.W - bW - 4, bX));
       bY = Math.max(40 * sc, bY);
       ctx.shadowColor = 'rgba(20,40,80,0.28)';
@@ -9408,7 +9932,7 @@
     var def = b.def;
     var t = performance.now() / 1000;
     var col = bossColors(b.kind);
-    var rageOn = bossRage(b) && b.state !== 'retreat' && b.state !== 'dying';
+    var rageOn = bossPhase2On(b); // v15.16: HP 50% 이하 PHASE 2 폭주 (다이·후퇴 중에는 끔)
     ctx.save();
     var shakeX = 0, shakeY = 0;
     if (b.hurtShake > 0) {
@@ -9495,24 +10019,36 @@
       }
       ctx.restore();
     }
-    // v7: HP 35% 이하 분노 페이즈 — 붉은/보라 분노 오라
+    // v15.16: HP 50% 이하 PHASE 2 폭주 — 붉은 오라 맥동 강화 (v7 분노 오라 계승)
     if (rageOn) {
-      var rp = 0.5 + 0.5 * Math.sin(t * 9);
-      var rg2 = ctx.createRadialGradient(cx, cy, b.w * 0.18, cx, cy, b.w * 0.8);
-      rg2.addColorStop(0, 'rgba(220,38,80,' + (0.10 + 0.12 * rp).toFixed(3) + ')');
-      rg2.addColorStop(0.7, 'rgba(168,32,160,' + (0.20 + 0.14 * rp).toFixed(3) + ')');
+      var rp = 0.5 + 0.5 * Math.sin(t * 10.5);
+      var rg2 = ctx.createRadialGradient(cx, cy, b.w * 0.16, cx, cy, b.w * 0.86);
+      rg2.addColorStop(0, 'rgba(255,45,80,' + (0.16 + 0.18 * rp).toFixed(3) + ')');
+      rg2.addColorStop(0.7, 'rgba(190,28,150,' + (0.26 + 0.18 * rp).toFixed(3) + ')');
       rg2.addColorStop(1, 'rgba(124,58,237,0)');
       ctx.fillStyle = rg2;
       ctx.beginPath();
-      ctx.arc(cx, cy, b.w * 0.8, 0, Math.PI * 2);
+      ctx.arc(cx, cy, b.w * 0.86, 0, Math.PI * 2);
       ctx.fill();
       ctx.save();
-      ctx.strokeStyle = 'rgba(255,92,122,' + (0.55 + 0.35 * rp).toFixed(3) + ')';
-      ctx.lineWidth = 2.6 * sc;
+      ctx.strokeStyle = 'rgba(255,72,110,' + (0.60 + 0.38 * rp).toFixed(3) + ')';
+      ctx.lineWidth = 3.0 * sc;
       ctx.setLineDash([7 * sc, 6 * sc]);
-      ctx.lineDashOffset = -t * 50;
+      ctx.lineDashOffset = -t * 70;
+      ctx.shadowColor = 'rgba(255,60,100,0.9)';
+      ctx.shadowBlur = 10 * sc;
       ctx.beginPath();
-      ctx.arc(cx, cy, b.w * 0.62, 0, Math.PI * 2);
+      ctx.arc(cx, cy, b.w * (0.62 + 0.035 * rp), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      // v15.16: 한 번 더 뻗어나가는 붉은 폭주 펄스 링
+      var pp = (t * 1.15) % 1;
+      ctx.save();
+      ctx.globalAlpha = (1 - pp) * 0.55;
+      ctx.strokeStyle = '#FF5C7A';
+      ctx.lineWidth = 2.4 * sc;
+      ctx.beginPath();
+      ctx.arc(cx, cy, b.w * (0.52 + 0.42 * pp), 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
@@ -9693,6 +10229,9 @@
     var k = q.life / q.max;
     var alpha = k > 0.72 ? (1 - k) / 0.28 : Math.min(1, k / 0.16);
     var scale = k < 0.16 ? 0.75 + (k / 0.16) * 0.35 : 1;
+    if (q.bounce) { // v15.16: 통통 튀는 팝업 — 감쇠하는 탄성 스케일
+      scale *= 1 + 0.48 * Math.exp(-4.5 * q.life) * Math.abs(Math.sin(q.life * 12 + 0.5));
+    }
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     ctx.translate(q.x, q.y);
@@ -10052,6 +10591,27 @@
 
   function drawFx(ctx, sc) {
     var i;
+    // v15.16: 전기 테마 — Canvas 번개 지그재그 아크 (시안/화이트/옐로 · 타닥타닥)
+    if (G.bossArcs && G.bossArcs.length) {
+      for (i = 0; i < G.bossArcs.length; i++) {
+        var arc = G.bossArcs[i];
+        if (arc.t >= arc.max) continue;
+        var ak = 1 - arc.t / arc.max;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, ak * (0.72 + 0.28 * Math.random())));
+        ctx.strokeStyle = arc.color;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.shadowColor = arc.color;
+        ctx.shadowBlur = 9 * sc;
+        ctx.lineWidth = arc.width * (0.55 + 0.45 * ak);
+        ctx.beginPath();
+        ctx.moveTo(arc.pts[0].x, arc.pts[0].y);
+        for (var pi = 1; pi < arc.pts.length; pi++) ctx.lineTo(arc.pts[pi].x, arc.pts[pi].y);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
     // v4: 임팩트 링 / 충격파
     for (i = 0; i < G.rings.length; i++) {
       var rg = G.rings[i];
@@ -10104,6 +10664,62 @@
       if (p.shape === 'heart') drawHeart(ctx, p.x, p.y, p.size, p.color);
       else if (p.shape === 'star') drawStar(ctx, p.x, p.y, p.size, p.color);
       else if (p.shape === 'flame') drawFlame(ctx, p.x, p.y, p.size, p.color);
+      else if (p.shape === 'confetti') { // v15.16: 황금 색종이 조각 — 회전하는 작은 사각
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot || 0) + p.life * (p.vr || 6));
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size * 0.72, -p.size * 0.72 * 0.5, p.size * 1.44, p.size * 0.72);
+        ctx.restore();
+      }
+      else if (p.shape === 'hex') { // v15.16: 얼음 테마 — 육각 결정(회전)
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot || 0) + p.life * (p.vr || 6));
+        ctx.beginPath();
+        for (var hi = 0; hi < 6; hi++) {
+          var ha = hi * Math.PI / 3;
+          var hx = Math.cos(ha) * p.size * 1.05, hy = Math.sin(ha) * p.size * 1.05;
+          if (hi === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+        }
+        ctx.closePath();
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.2 * sc;
+        ctx.stroke();
+        ctx.restore();
+      }
+      else if (p.shape === 'shard') { // v15.16: 얼음 테마 — 얼음 파편(회전 삼각)
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot || 0) + p.life * (p.vr || 6));
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size * 1.15);
+        ctx.lineTo(p.size * 0.72, p.size * 0.85);
+        ctx.lineTo(-p.size * 0.72, p.size * 0.62);
+        ctx.closePath();
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.restore();
+      }
+      else if (p.shape === 'ring') { // v15.16: 비눗방울·전기 링 — 속 빈 동그라미
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = Math.max(1.3, p.size * 0.34) * sc;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(1, p.size * (0.8 + 0.25 * Math.sin(p.life * 12))), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      else if (p.shape === 'emoji') { // v15.16: 젖병 🍼 · 접시 🍽️ · 비눗방울 🫧 (회전하며 팡팡)
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(Math.sin(p.life * 9 + (p.rot || 0)) * 0.5);
+        ctx.font = Math.round(p.size * 1.9) + 'px "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", Jua, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.ch || '🍼', 0, 0);
+        ctx.restore();
+      }
       else {
         ctx.fillStyle = p.color;
         ctx.beginPath();
