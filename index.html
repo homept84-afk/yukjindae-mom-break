@@ -373,6 +373,7 @@
   .legend-tag.tag-ppl { background: linear-gradient(135deg, #FFB020, #FF7A59); }
   .legend-tag.tag-buff { background: linear-gradient(135deg, #FFB020, #2B7FFF); }
   .legend-tag.tag-debuff { background: linear-gradient(135deg, #7C3AED, #D7263D); }
+  .legend-tag.tag-event { background: linear-gradient(135deg, #FF8FB1, #FFB86B); } /* v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 */
   .lg-pill {
     display: inline-flex;
     align-items: center;
@@ -386,6 +387,7 @@
   }
   .lg-pill.lg-buff { background: #FFF8E6; border: 1.5px solid #FFC44D; color: #6B4200; }
   .lg-pill.lg-debuff { background: #FDF2F8; border: 1.5px dashed #D7263D; color: #7F1D1D; }
+  .lg-pill.lg-event { background: #FFF3F7; border: 1.5px solid #FF9FB8; color: #8A2B4A; }
   .lg-ico {
     width: 21px;
     height: 21px;
@@ -1674,6 +1676,46 @@
     100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
   }
 
+  /* ---------- v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 — 상단 배너 바로 아래 짧은 경고 띠 (1.2초 · 탭 통과) ---------- */
+  .kid-alert {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100% - 10px);
+    box-sizing: border-box;
+    padding: 5px 13px 5px 11px;
+    border-radius: 999px;
+    background: linear-gradient(96deg, #FFD9A8 0%, #FFC2D6 52%, #FFE3A3 100%);
+    border: 2px solid #FFFFFF;
+    color: #8A2B4A;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(11.5px, 3.7vw, 14px);
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 4px 14px rgba(255, 143, 177, 0.5), 0 0 0 3px rgba(255, 209, 102, 0.42);
+    z-index: 6;
+    pointer-events: none;
+  }
+  .kid-alert[hidden] { display: none; }
+  .kid-alert.show {
+    animation: kidAlertIn 1.2s cubic-bezier(0.2, 1.4, 0.35, 1) both, kidAlertGlow 0.3s ease-in-out 0.2s 3 alternate;
+  }
+  @keyframes kidAlertIn {
+    0% { opacity: 0; transform: translate(-50%, -16px) scale(0.8); }
+    10% { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
+    18% { transform: translate(-50%, 0) scale(1); }
+    84% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -6px) scale(0.96); }
+  }
+  @keyframes kidAlertGlow {
+    from { box-shadow: 0 4px 14px rgba(255, 143, 177, 0.5), 0 0 0 3px rgba(255, 209, 102, 0.42); }
+    to { box-shadow: 0 6px 18px rgba(255, 143, 177, 0.72), 0 0 0 6px rgba(255, 143, 177, 0.5); }
+  }
+
   /* ---------- v5: PPL 특수버프 미니 컷인 (v13.2: 1.5초 스윕 · 게임 일시정지 없음) ---------- */
   .ppl-cutin {
     position: absolute;
@@ -2240,7 +2282,8 @@
           <li>💢 엄마 게이지가 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 "나만 육아해?!" / "오늘도 늦어?!" / "다 두고 나갈 거야!!"를 외쳐요! 회피로는 게이지가 차지 않고, 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어드니 우정한우육가공(게이지 +8/12/16%)으로 지켜 주세요!</li>
           <li>🌀 피격체가 직선만 오지 않아요! 방향을 찍 꺾거나(turn) · 벽에 튕기거나(bounce) · 아빠를 노려 돌진하거나(dash) · S자로 휘청(scurve) 내려와요!</li>
           <li>🟡 스페셜 PPL 5종 챙겨 먹기(합 100% · Lv3 MAX)! — 🥩 우정한우육가공(25% · 게이지 +8/12/16%) / 🍿 김칩스(25% · 4/5/6초 하트 강화: 10뎀 1발→14뎀 2갈래→18뎀 3갈래) / 🧴 수달크림(25% · +1,000/2,000/3,500점 + 3.5초 획득 점수 ×1.5/2.0/2.5) / 👕 육진대 맨투맨(10% · 4/5/6초 완전 무적+변신) / 👨‍👦‍👦 육진대 모임(15% · 동료 아빠 합류, 만땅이면 조용히 +300점) — 5종 모두 1.5초 SPECIAL PPL 컷인!</li>
-          <li>🏃 격파·회피(+1%)·콤보 보너스(+2%)·버프(+3%)로 필살기 충전 → 100%에서 실사 컷인 한 방! (한 판에 1~2번, 결정적 순간에!)</li>
+          <li>🏃 격파·회피(+1%)·콤보 보너스(+2%)·버프(+3%)로 필살기 충전 → 100%에서 실사 컷인 한 방! 4~6단계 후반엔 충전이 1.5배(격파·회피 +1.5% · 5콤보 +3% · 버프 +4.5% · 보스 격파 +6%)라 몰아칠수록 시원하게 터져요!</li>
+          <li>🏃‍♂️ <strong>"엄마~!" 달려가는 아이 돌발 이벤트</strong> — 한 판에 3번(20초·45초·70초) 상단에 경고 띠가 뜨고 파스텔 울보 아이가 힐링룸 문으로 다다다 달려와요! 하트 총알로 멈추거나 아빠가 앞에서 안아 막으면 "휴~ 아빠가 막았어!" +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +3%! 문턱까지 도달하면 "엄마~!" 도착! 게이지 -12%!</li>
           <li>👾 25·50·75초 랜덤 보스 3연전 (총 5종!) — 상시 자동 하트·별 총알로 정통 격파! 장난감 폭격 대장 · 거대 떼쓰기 대마왕 · 새벽 3시 불면 아기킹 · 월요일 아침 출근 대마왕 · 주말 집안일 괴수!</li>
         </ul>
       </div>
@@ -2259,6 +2302,10 @@
           <span class="lg-pill lg-debuff">💥 보스 탄막</span>
         </div>
         <div class="legend-row">
+          <span class="legend-tag tag-event">🏃‍♂️ "엄마~!" 돌발 이벤트</span>
+          <span class="lg-pill lg-event"><img class="lg-ico" src="icon_whine.png" alt="" />달려오는 아이 — 하트 총알·몸으로 막기! (놓치면 게이지 -12%)</span>
+        </div>
+        <div class="legend-row">
           <span class="legend-tag tag-ppl">★ 스페셜 PPL 5종</span>
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_hanwoo.png" alt="" />우정한우육가공</span>
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_kimchips.png" alt="" />김칩스</span>
@@ -2266,7 +2313,7 @@
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_mtm.png" alt="" />육진대 맨투맨</span>
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_group.png" alt="" />육진대 모임</span>
         </div>
-        <p class="legend-hint">🔴 디버프·탄막에 맞으면 엄마 게이지가 훅 깎여요(칭얼 -9% · 컨디션 -10% · 급야근 -11% · 고열 -13% · 보스 탄막 -8%) + 그 디버프가 잠깐(1.8~2.5초) 발동! 맞으면 동료 아빠 1명 퇴장 + 활성 버프 1개 Lv다운! 💢 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 외쳐요! 💕 자동 하트총알로 디버프를 격파하면(내구력: 칭얼 2방·컨디션 6방·급야근 11방·고열 18방) 점수·콤보·필살기 +1% — 그중 약 25%는 황금빛 오라·반짝 별 2개·선물 배지가 붙은 '보물 디버프'라 격파하면 100% PPL 드롭! (일반 디버프는 드롭 없음 → 보물 디버프를 노려 쏘세요!) 안 맞고 힐링룸 문을 통과해도 회피 성공(점수·콤보·필살기 +1% — 게이지 회복은 없어요!) 🌀 피격체는 방향을 꺾고(turn)·벽에 튕기고(bounce)·아빠를 노려 돌진하고(dash)·S자로 휘청(scurve) 내려와요! 🟡 반짝이는 후광(+) 스페셜 PPL 5종은 아빠로 챙겨 먹기(우정한우육가공 25% · 김칩스 25% · 수달크림 25% · 육진대 맨투맨 10% · 육진대 모임 15% = 합 100%, Lv3 MAX)! 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어요! PPL은 시간이 지나거나 피격되면 Lv이 한 단계씩 내려가요! 💙 육진대 모임 PPL만 동료 아빠 합류(최대 3명 · 만땅이면 조용히 +300점)! 👕 육진대 맨투맨 무적(4/5/6초) 땐 분대 전원 맨투맨 변신+황금 오라! 🍿 김칩스(4/5/6초) 땐 메인 아빠 하트가 10뎀 1발 → 14뎀 2갈래 → 18뎀 3갈래로 강화! 🧴 수달크림은 즉시 +1,000/2,000/3,500점 + 3.5초 획득 점수 ×1.5/2.0/2.5! 🥩 우정한우육가공은 엄마 휴식 게이지 +8/12/16%! 💥 보스 탄막은 총알로 안 터져요 — 요리조리 피하기!</p>
+        <p class="legend-hint">🔴 디버프·탄막에 맞으면 엄마 게이지가 훅 깎여요(칭얼 -9% · 컨디션 -10% · 급야근 -11% · 고열 -13% · 보스 탄막 -8%) + 그 디버프가 잠깐(1.8~2.5초) 발동! 맞으면 동료 아빠 1명 퇴장 + 활성 버프 1개 Lv다운! 💢 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 외쳐요! 💕 자동 하트총알로 디버프를 격파하면(내구력: 칭얼 2방·컨디션 6방·급야근 11방·고열 18방) 점수·콤보·필살기 +1% — 그중 약 25%는 황금빛 오라·반짝 별 2개·선물 배지가 붙은 '보물 디버프'라 격파하면 100% PPL 드롭! (일반 디버프는 드롭 없음 → 보물 디버프를 노려 쏘세요!) 안 맞고 힐링룸 문을 통과해도 회피 성공(점수·콤보·필살기 +1% — 게이지 회복은 없어요!) 🌀 피격체는 방향을 꺾고(turn)·벽에 튕기고(bounce)·아빠를 노려 돌진하고(dash)·S자로 휘청(scurve) 내려와요! 🟡 반짝이는 후광(+) 스페셜 PPL 5종은 아빠로 챙겨 먹기(우정한우육가공 25% · 김칩스 25% · 수달크림 25% · 육진대 맨투맨 10% · 육진대 모임 15% = 합 100%, Lv3 MAX)! 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어요! PPL은 시간이 지나거나 피격되면 Lv이 한 단계씩 내려가요! 💙 육진대 모임 PPL만 동료 아빠 합류(최대 3명 · 만땅이면 조용히 +300점)! 👕 육진대 맨투맨 무적(4/5/6초) 땐 분대 전원 맨투맨 변신+황금 오라! 🍿 김칩스(4/5/6초) 땐 메인 아빠 하트가 10뎀 1발 → 14뎀 2갈래 → 18뎀 3갈래로 강화! 🧴 수달크림은 즉시 +1,000/2,000/3,500점 + 3.5초 획득 점수 ×1.5/2.0/2.5! 🥩 우정한우육가공은 엄마 휴식 게이지 +8/12/16%! 💥 보스 탄막은 총알로 안 터져요 — 요리조리 피하기! 🏃‍♂️ "엄마~!" 달려가는 아이 돌발 이벤트(20초·45초·70초)는 하트 총알로 멈추거나 아빠가 앞에서 안아 막으면 +1,500점 · 필살기 +12% · 게이지 +3%, 힐링룸 문턱에 닿으면 "엄마~!" 도착! 게이지 -12%! 🏃 필살기 충전은 4~6단계 후반에 1.5배(격파·회피 +1.5% · 5콤보 +3% · 버프 +4.5% · 보스 격파 +6%)!</p>
       </div>
 
       <div class="board-card">
@@ -2327,7 +2374,7 @@
             <span class="ult-pct" id="ult-pct">0%</span>
           </div>
           <div class="ult-track"><div class="ult-fill" id="ult-fill"></div></div>
-          <div class="ult-hint">격파·회피 +1% · 콤보 +2% · 버프 +3%</div>
+          <div class="ult-hint" id="ult-hint">격파·회피 +1% · 콤보 +2% · 버프 +3%</div>
         </div>
         <button type="button" id="btn-ult" class="ult-btn" aria-label="필살기 발동" aria-disabled="true">
           <span class="ult-btn-txt" id="ult-btn-txt">💥 필살기!</span>
@@ -2345,6 +2392,8 @@
 
       <div class="field-wrap" id="field-wrap">
         <canvas id="game-canvas"></canvas>
+        <!-- v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 경고 띠 (1.2초 · 포인터 통과) -->
+        <div class="kid-alert" id="kid-alert" hidden aria-hidden="true"><span id="kid-alert-text">🚨 "엄마~!" 아이가 달려온다! 막아라!</span></div>
         <!-- v14: 엄마 경고 컷인 — 화면 중앙에 위→아래로 떨어지는 사각 팝업 경고 카드 (1.15초, 게임 일시정지 X, pointer-events: none) -->
         <div class="mom-cutin" id="mom-cutin" hidden aria-hidden="true">
           <div class="mom-cutin-vig" id="mom-cutin-vig" aria-hidden="true"></div>
@@ -2590,6 +2639,26 @@
   // v13: 후반부 약한 자연 피로도(%/s) — 4단계 -0.35 · 5단계 -0.6 · 6단계 -0.85
   // v14.1: 난이도 완화 — 4단계 -0.2 · 5단계 -0.35 · 6단계 -0.5 (방치는 여전히 탈락!)
   var NATURAL_FATIGUE = [0, 0, 0, 0.2, 0.35, 0.5];
+  // ======================= v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 =======================
+  //   한 판에 3번(20.0 / 45.2 / 70.0초) — 보스 스폰(25/50/75초) 직전 깔끔한 창에서 출발해 보스 경고 전에 결과가 난다!
+  //   · 경고 띠(#kid-alert) 1.2초 → 위쪽에서 아래 힐링룸 문으로 다다다 달려옴!
+  //   · 성공 (하트 총알로 멈추거나 아빠가 앞에서 안아 막음): +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +3%
+  //   · 실패 (힐링룸 문턱 도착): 엄마 휴식 게이지 -12% + 엄마 화남 리액션
+  var KID_EVENT = {
+    times: [20.0, 45.2, 70.0],
+    warn: 1.2,
+    hp: 75,          // 내구력 — 하트 7댐 × 11방 (김칩스 강화 중엔 더 빠르게 멈춤!)
+    r: 26,           // 기본 판정 반지름(px) — 일반 디버프(~19)보다 살짝 큰 크기
+    speed: 150,      // 아래로 달리는 속도(px/s) — 360×520 화면에서 약 3.7초에 문턱 도착
+    swayAmp: 24,     // 좌우 다다다 달리기 흔들림 진폭(px)
+    swayFreq: 3.1,   // 좌우 달리기 흔들림 주기(rad/s)
+    score: 1500,     // 성공 보너스 점수
+    ultGain: 12,     // 성공 필살기 게이지 +12%
+    gaugeHeal: 3,    // 성공 보너스 엄마 휴식 게이지 +3%
+    gaugePenalty: 12 // 실패 시 게이지 -12%
+  };
+  var KID_BUBBLE_TEXT = '엄마~!';
+  var KID_ALERT_TEXT = '🚨 "엄마~!" 아이가 달려온다! 막아라!';
   // v13: 엄마 상태 대형 중앙 컷인(#mom-cutin) — 70%/40%/20% 임계치 돌파 시 1.15초 경고 밴드 (한 판에 단계별 1회 · 쿨다운 8초)
   var MOM_CUTIN_TIME = 1.15;
   var MOM_CUTIN_CD = 8.0;
@@ -2716,9 +2785,18 @@
 
   // ======================= v4: 필살기 · 보스 상수 =======================
   var ULT_MAX = 100;
-  var ULT_GAIN_BLOCK = 1;    // v12: 격파·회피 +1% (필살기 충전 속도 대폭 하향 — 한 판 1~2회)
-  var ULT_GAIN_COMBO = 2;    // v12: 5콤보 보너스 +2%
-  var ULT_GAIN_BUFF = 3;     // v12: 버프 획득 +3%
+  var ULT_GAIN_BLOCK = 1;    // v12: 격파·회피 +1% — v15.1: 4~6단계(후반)는 ×1.5 → +1.5%
+  var ULT_GAIN_COMBO = 2;    // v12: 5콤보 보너스 +2% — v15.1: 후반 ×1.5 → +3%
+  var ULT_GAIN_BUFF = 3;     // v12: 버프 획득 +3% — v15.1: 후반 ×1.5 → +4.5%
+  var ULT_GAIN_BOSS = 6;     // v15.1: 후반(4~6단계) 보스 격파 보너스 +6% (초반 0% — 기존 그대로)
+  var ULT_LATE_STAGE_FROM = 3;  // v15.1: 4단계(45초~)부터 후반 — 1~3단계(0~45초)는 기존 그대로
+  var ULT_LATE_MULT = 1.5;      // v15.1: 후반 필살기 충전 1.5배 (사용자 지정: 2배 아님!)
+  // v15.1: 단계별 필살기 충전량 — 1~3단계 +1/+2/+3 · 4~6단계 ×1.5 = +1.5/+3/+4.5 · 후반 보스 격파 +6
+  function isUltLateStage() { return (G.stageIndex >= ULT_LATE_STAGE_FROM); }
+  function ultGainBlock() { return isUltLateStage() ? (ULT_GAIN_BLOCK * ULT_LATE_MULT) : ULT_GAIN_BLOCK; }
+  function ultGainCombo() { return isUltLateStage() ? (ULT_GAIN_COMBO * ULT_LATE_MULT) : ULT_GAIN_COMBO; }
+  function ultGainBuff() { return isUltLateStage() ? (ULT_GAIN_BUFF * ULT_LATE_MULT) : ULT_GAIN_BUFF; }
+  function ultGainBoss() { return isUltLateStage() ? ULT_GAIN_BOSS : 0; }
   var ULT_CUTIN = 2.25;      // 실사 컷인 영상 길이(초)
   var ULT_BLAST_TIME = 1.15; // v8: 컷인 종료 후 1945 오락실 스타일 필살기 폭발 연출 길이(초, 1.0~1.2)
   var ULT_KINDS = ['squadron', 'gigabeam', 'firebomb']; // v8: 랜덤 3종 필살기
@@ -2880,6 +2958,10 @@
   var stageChip = $('stage-chip');
   var stageToast = $('stage-toast');
   var stageToastText = $('stage-toast-text');
+  // v15.1: "엄마~!" 달려가는 아이 경고 띠 · 필살기 안내(스크린리더용)
+  var kidAlert = $('kid-alert');
+  var kidAlertText = $('kid-alert-text');
+  var ultHint = $('ult-hint');
   var wrap = $('field-wrap');
   var canvas = $('game-canvas');
   var chipEls = [];
@@ -3126,6 +3208,23 @@
   function playIntrude() {
     beep(340, 0.16, 'sawtooth', 0.08, 0, 180);
     beep(230, 0.24, 'sawtooth', 0.08, 0.13, 120);
+  }
+  // v15.1: "엄마~!" 달려가는 아이 — 경고(도-미!) · 성공 징글 · 실패 런
+  function playKidAlert() {
+    beep(988, 0.09, 'triangle', 0.09, 0);
+    beep(784, 0.07, 'triangle', 0.08, 0.09);
+    beep(988, 0.1, 'triangle', 0.09, 0.17);
+    beep(1318, 0.14, 'triangle', 0.1, 0.27);
+  }
+  function playKidStop() {
+    beep(1047, 0.08, 'triangle', 0.1, 0);
+    beep(1319, 0.08, 'triangle', 0.1, 0.07);
+    beep(1568, 0.09, 'triangle', 0.11, 0.14);
+    beep(2093, 0.16, 'sine', 0.09, 0.22);
+  }
+  function playKidMiss() {
+    beep(520, 0.14, 'sawtooth', 0.09, 0, 300);
+    beep(330, 0.2, 'sawtooth', 0.1, 0.14, 160);
   }
   function playTick() { beep(880, 0.06, 'sine', 0.08); }
   function playStage(idx) {
@@ -3429,6 +3528,12 @@
     bannerTimer: 0,
     dadPop: 0,
     pplT: 0,
+    // v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 상태
+    kid: null,
+    kidSpawned: [false, false, false],
+    kidWarnT: 0,
+    kidHitSndCd: 0,
+    kidStats: { spawned: 0, stoppedShot: 0, stoppedHug: 0, missed: 0 },
     bgScroll: 0,
     bgPlan: ['jungle', 'desert', 'city', 'ocean', 'home', 'kitchen'],
     bgCur: '',
@@ -3964,6 +4069,13 @@
     G.bannerTimer = 0;
     G.dadPop = 0;
     G.pplT = 0;
+    // v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 초기화
+    G.kid = null;
+    G.kidSpawned = [false, false, false];
+    G.kidWarnT = 0;
+    G.kidHitSndCd = 0;
+    G.kidStats = { spawned: 0, stoppedShot: 0, stoppedHug: 0, missed: 0 };
+    hideKidAlert();
     G.dad.x = G.W / 2;
     G.dad.y = G.H * DAD_BASE_Y;
     G.dad.tx = G.dad.x;
@@ -4041,6 +4153,15 @@
     }
     if (withSound) playStage(idx);
     showStageToast(STAGES[idx].toast);
+    updateUltHint(); // v15.1: 단계별 필살기 충전량 안내 갱신 (4~6단계 후반 1.5배)
+  }
+
+  // v15.1: 필살기 충전량 안내 문구 — 1~3단계는 기존 그대로, 4~6단계(후반)는 1.5배
+  function updateUltHint() {
+    if (!ultHint) return;
+    ultHint.textContent = isUltLateStage()
+      ? '🔥 후반 1.5배! 격파·회피 +1.5% · 콤보 +3% · 버프 +4.5% · 보스 격파 +6%'
+      : '격파·회피 +1% · 콤보 +2% · 버프 +3%';
   }
 
   function showStageToast(text) {
@@ -4241,6 +4362,19 @@
       enterStage(G.stageIndex + 1, true);
     }
     var st = G.stage;
+
+    // ---- v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 (20.0 / 45.2 / 70.0초 · 보스가 없는 깔끔한 창에서 출발) ----
+    if (G.kidWarnT > 0) {
+      G.kidWarnT -= dt;
+      if (G.kidWarnT <= 0) hideKidAlert();
+    }
+    for (var kq = 0; kq < KID_EVENT.times.length; kq++) {
+      if (!G.kidSpawned[kq] && G.elapsed >= KID_EVENT.times[kq] && !G.kid && !G.boss) {
+        G.kidSpawned[kq] = true;
+        spawnKidEvent();
+      }
+    }
+    if (G.kid) updateKid(dt);
 
     if (G.toastTimer > 0) {
       G.toastTimer -= dt;
@@ -4591,7 +4725,7 @@
     burstAt(it.x, it.y, it.isShot ? '#FFD166' : it.color, 14);
     spawnImpactRing(it.x, it.y, '#FFD166');
     G.shake = Math.max(G.shake, 0.34);
-    addUlt(ULT_GAIN_BLOCK);
+    addUlt(ultGainBlock()); // v15.1: 1~3단계 +1% · 4~6단계 +1.5%
     if (it.isShot) fireReflect(it);
     var invName = (G.buffs.shield > 0) ? '맨투맨 무적!' : '필살기 무적!';
     addPopup(it.x, it.y - 8, invName + ' +' + pts, '#B87900', 18);
@@ -4610,7 +4744,7 @@
       var bonus = applyScoreBoost(Math.round(G.combo * 20 * G.stage.scoreMult));
       G.score += bonus;
       addPopup(x, y, '회피! +' + bonus, '#E5396B', 16);
-      addUlt(ULT_GAIN_COMBO);
+      addUlt(ultGainCombo()); // v15.1: 1~3단계 +2% · 4~6단계 +3%
       comboMilestoneFx(G.combo);
       playCombo(G.combo);
       return true;
@@ -4645,7 +4779,7 @@
     var fy = Math.min(G.doorY - 8 * G.sc, it.y);
     burstAt(it.x, fy, it.isShot ? '#FFD166' : it.color, near ? 10 : 6);
     spawnImpactRing(it.x, fy, near ? '#FFD166' : '#7FBEFF');
-    addUlt(ULT_GAIN_BLOCK);
+    addUlt(ultGainBlock()); // v15.1: 1~3단계 +1% · 4~6단계 +1.5%
     addPopup(it.x, Math.max(88 * G.sc, Math.min(G.doorY - 54 * G.sc, it.y - 20)), near ? ('회피! +' + pts) : ('+' + pts), near ? '#E5396B' : '#1D63DC', near ? 17 : 15);
     rollComboMilestone(prev, G.W / 2, G.H * 0.62);
     playBlock(it.type, G.combo);
@@ -4653,6 +4787,169 @@
     updateComboUI(true);
     updateGaugeUI();
     updateMomState(false);
+  }
+
+  // ======================= v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 =======================
+  //   · 20.0 / 45.2 / 70.0초 — 상단 경고 띠 1.2초와 함께 위쪽에서 다다다 달려 내려온다
+  //   · 하트 총알로 HP(75)를 깎아 멈추거나, 아빠가 앞에서 몸으로 안아 막으면 성공!
+  //   · 성공: +1,500점 · G.ult = Math.min(100, G.ult + 12) · 게이지 +3% · 하트 폭발!
+  //   · 실패(힐링룸 문턱 도착): 게이지 -12% · 엄마 화남 리액션!
+  function showKidAlert() {
+    if (kidAlertText && kidAlertText.textContent !== KID_ALERT_TEXT) kidAlertText.textContent = KID_ALERT_TEXT;
+    if (!kidAlert) return;
+    kidAlert.hidden = false;
+    kidAlert.classList.remove('show');
+    void kidAlert.offsetWidth;
+    kidAlert.classList.add('show');
+    G.kidWarnT = KID_EVENT.warn;
+  }
+  function hideKidAlert() {
+    if (kidAlert) {
+      kidAlert.hidden = true;
+      kidAlert.classList.remove('show');
+    }
+    G.kidWarnT = 0;
+  }
+  function spawnKidEvent() {
+    var sc = G.sc;
+    var r = KID_EVENT.r * sc;
+    var swayAmp = KID_EVENT.swayAmp * sc;
+    var minX = r + swayAmp + 8 * sc;
+    var maxX = G.W - r - swayAmp - 8 * sc;
+    if (maxX < minX) { swayAmp = 0; minX = r + 6 * sc; maxX = Math.max(minX, G.W - r - 6 * sc); }
+    var bx = minX + Math.random() * (maxX - minX);
+    var k = {
+      x: bx, baseX: bx, y: -r, r: r,
+      hp: KID_EVENT.hp, maxHp: KID_EVENT.hp,
+      age: 0, phase: Math.random() * Math.PI * 2,
+      swayAmp: swayAmp, swayFreq: KID_EVENT.swayFreq,
+      speed: KID_EVENT.speed * sc,
+      hitFlash: 0, hitPop: 0,
+      resolved: false
+    };
+    G.kid = k;
+    if (G.kidStats) G.kidStats.spawned++;
+    showKidAlert();
+    playKidAlert();
+    return k;
+  }
+  // 아이 머리 위(팝업이 뜰) 위치 — 화면 위·아래로 벗어나지 않게 보정
+  function kidPopupY(k) {
+    var sc = G.sc;
+    return Math.max(86 * sc, Math.min(G.doorY - 74 * sc, k.y - k.r * 1.5));
+  }
+  // 성공 — 하트 총알로 멈춤(via='shot') 또는 아빠가 앞에서 안아 막음(via='hug')
+  function kidResolvedSuccess(k, via) {
+    if (!k || k.resolved) return;
+    k.resolved = true;
+    if (G.kid === k) G.kid = null;
+    if (G.kidStats) { if (via === 'shot') G.kidStats.stoppedShot++; else G.kidStats.stoppedHug++; }
+    var sc = G.sc;
+    var px = k.x;
+    var py = kidPopupY(k);
+    // 1) 점수 +1,500
+    G.score += KID_EVENT.score;
+    // 2) 필살기 게이지 +12% — G.ult = Math.min(100, G.ult + 12)
+    var prevUlt = G.ult;
+    G.ult = Math.min(ULT_MAX, G.ult + KID_EVENT.ultGain);
+    updateUltUI();
+    if (prevUlt < ULT_MAX && G.ult >= ULT_MAX && G.running) {
+      playUltReady();
+      try { if (navigator.vibrate) navigator.vibrate(70); } catch (e) {}
+      addPopup(G.W / 2, 86 * sc, '💥 필살기 READY!', '#B87900', 17);
+    }
+    // 3) 보너스: 엄마 휴식 게이지 소량 회복 +3%
+    G.gauge = Math.min(100, G.gauge + KID_EVENT.gaugeHeal);
+    // 4) 귀여운 하트 폭발 + 반짝 링
+    kidHeartBurst(px, k.y, 26);
+    spawnImpactRing(px, k.y, '#FF9FB8');
+    spawnImpactRing(px, k.y, '#FFD166');
+    G.shake = Math.max(G.shake, 0.3);
+    // 5) 성공 팝업
+    addPopup(px, py, '휴~ 아빠가 막았어!', '#E5396B', 19);
+    addPopup(px, py + 24 * sc, '+1,500점 · 필살기 +12%', '#B87900', 15);
+    addPopup(px, py + 44 * sc, '엄마 휴식 게이지 +3%', '#1D63DC', 13);
+    playKidStop();
+    updateHudScore();
+    updateGaugeUI();
+    updateMomState(false);
+  }
+  // 실패 — "엄마~!" 아이가 힐링룸 문턱에 도달!
+  function kidReachDoor(k) {
+    if (!k || k.resolved) return;
+    k.resolved = true;
+    if (G.kid === k) G.kid = null;
+    if (G.kidStats) G.kidStats.missed++;
+    var sc = G.sc;
+    G.gauge = Math.max(0, G.gauge - KID_EVENT.gaugePenalty); // 엄마 게이지 -12%
+    G.shake = Math.max(G.shake, 1.0);
+    G.flashDoor = 0.5;
+    addPopup(k.x, Math.max(88 * sc, G.doorY - 80 * sc), '"엄마~!" 도착! 엄마 휴식 -12%', '#D7263D', 18);
+    burstAt(k.x, G.doorY - 10 * sc, '#FF8FB1', 14);
+    spawnImpactRing(k.x, G.doorY - 8 * sc, '#FF8FB1');
+    momHitReact('kid'); // 엄마 화남 리액션 (기존 피격 리액션 경로 그대로)
+    playKidMiss();
+    updateGaugeUI();
+    updateMomState(false);
+  }
+  // 하트 총알·미사일·레이저가 아이를 맞으면 HP 차감 → 0이면 성공!
+  function damageKid(dmg, hx, hy) {
+    var k = G.kid;
+    if (!k || k.resolved) return false;
+    dmg = Math.max(1, Math.round(dmg));
+    k.hp -= dmg;
+    k.hitFlash = 0.16;
+    k.hitPop = 0.22;
+    burstAt(hx === undefined ? k.x : hx, hy === undefined ? k.y : hy, '#FFE08A', 3);
+    if (k.hp <= 0.001) {
+      kidResolvedSuccess(k, 'shot');
+      return true;
+    }
+    if (!G.kidHitSndCd || G.kidHitSndCd <= 0) {
+      beep(880, 0.03, 'triangle', 0.05, 0, 1180);
+      G.kidHitSndCd = 0.1;
+    }
+    return true;
+  }
+  function updateKid(dt) {
+    var k = G.kid;
+    if (!k || k.resolved) return;
+    if (G.kidHitSndCd > 0) G.kidHitSndCd = Math.max(0, G.kidHitSndCd - dt);
+    k.age += dt;
+    if (k.hitFlash > 0) k.hitFlash = Math.max(0, k.hitFlash - dt);
+    if (k.hitPop > 0) k.hitPop = Math.max(0, k.hitPop - dt);
+    k.y += k.speed * dt;
+    // 좌우로 다다다 달리기 흔들림 (사인 궤도)
+    k.x = k.baseX + Math.sin(k.age * k.swayFreq + k.phase) * k.swayAmp;
+    k.x = Math.min(G.W - k.r * 0.55, Math.max(k.r * 0.55, k.x));
+    // ① 아빠가 앞에서 몸으로 안아 막음 = 성공!
+    var d = G.dad;
+    if (d) {
+      var dx = k.x - d.x, dy = k.y - d.y;
+      var reach = G.dadHitR + k.r * 0.85;
+      if (dx * dx + dy * dy <= reach * reach) {
+        kidResolvedSuccess(k, 'hug');
+        return;
+      }
+    }
+    // ② 힐링룸 문턱 도달 = 실패!
+    if (k.y + k.r * 0.55 >= G.doorY) kidReachDoor(k);
+  }
+  // 귀여운 하트·별 폭발 파티클
+  function kidHeartBurst(x, y, count) {
+    var cols = ['#FF8FB1', '#FFB3C7', '#FFD166', '#FF7FA8', '#FFF3B0'];
+    for (var i = 0; i < count; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = 60 + Math.random() * 190;
+      G.particles.push({
+        x: x, y: y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50,
+        life: 0, max: 0.5 + Math.random() * 0.45,
+        color: cols[i % cols.length],
+        shape: (i % 4 === 0) ? 'star' : 'heart',
+        size: (6 + Math.random() * 6) * G.sc
+      });
+    }
   }
 
   // v12: 버프·PPL 레벨 제도 (매 판 초기화, 최대 Lv3 MAX) — v14: PPL 5종 각자 고유 특색만!
@@ -4845,7 +5142,7 @@
     }
     burstAt(it.x, it.y, BUFF[t] ? BUFF[t].halo : '#FFD866', 14);
     if (isPplBuff(t)) playPpl(t); else playItem(t);
-    addUlt(ULT_GAIN_BUFF);
+    addUlt(ultGainBuff()); // v15.1: 1~3단계 +3% · 4~6단계 +4.5%
     if (isPplBuff(t)) showPplCutin(t);
     updateStatusChips();
   }
@@ -5059,13 +5356,14 @@
       ultFill.style.width = p.toFixed(1) + '%';
       ultFill.classList.toggle('is-full', ready);
     }
-    if (ultPct) ultPct.textContent = Math.round(p) + '%';
+    // v15.1: 후반 1.5배(+1.5/3/4.5%)로 소수점이 생겨도 화면 표시는 Math.floor 정수 %로 깔끔하게!
+    if (ultPct) ultPct.textContent = Math.floor(p) + '%';
     if (ultDock) ultDock.classList.toggle('is-ready', ready);
     if (btnUlt) {
       btnUlt.classList.toggle('is-ready', ready);
       btnUlt.setAttribute('aria-disabled', ready ? 'false' : 'true');
     }
-    if (ultBtnTxt) ultBtnTxt.textContent = ready ? '💥 필살기!' : ('💥 ' + Math.round(p) + '%');
+    if (ultBtnTxt) ultBtnTxt.textContent = ready ? '💥 필살기!' : ('💥 ' + Math.floor(p) + '%');
   }
 
   function tryUlt() {
@@ -5730,7 +6028,7 @@
     burstAt(it.x, it.y, it.color, 16);
     burstAt(it.x, it.y, '#FFE08A', 6);
     spawnImpactRing(it.x, it.y, '#FFE08A');
-    addUlt(ULT_GAIN_BLOCK);
+    addUlt(ultGainBlock()); // v15.1: 1~3단계 +1% · 4~6단계 +1.5%
     addPopup(it.x, Math.max(84 * G.sc, it.y - 12 * G.sc), '💥 격파! +' + pts, '#E5396B', 16);
     rollComboMilestone(prev, it.x, Math.max(84 * G.sc, it.y - 40 * G.sc));
     playBlock(it.type, G.combo);
@@ -5828,6 +6126,10 @@
       burstAt(o.x + (Math.random() - 0.5) * o.r, o.y, '#7EE7FF', 2);
       damageObstacle(o, LASER_OBSTACLE_TICK);
     }
+    // v15.1: 레이저 빔도 달려가는 아이를 막아 준다 (경로상 다단 데미지)
+    if (G.kid && !G.kid.resolved && G.kid.y <= lz.y0 + 4 * sc && Math.abs(G.kid.x - lz.x) <= G.kid.r * 0.85 + lz.halfW) {
+      damageKid(LASER_OBSTACLE_TICK, G.kid.x + (Math.random() - 0.5) * G.kid.r, G.kid.y);
+    }
     // 보스 관통 다단 데미지
     if (b && (b.state === 'fight' || b.state === 'enter')) {
       if (Math.abs(b.x - lz.x) <= b.w * 0.44 && b.y <= lz.y0 + b.h * 0.3) {
@@ -5898,6 +6200,17 @@
         return;
       }
     }
+    // v15.1: 미사일이 "엄마~!" 달려가는 아이에게 직격하면 HP 차감
+    if (G.kid && !G.kid.resolved) {
+      var khx = s.x - G.kid.x, khy = s.y - G.kid.y;
+      var khr2 = G.kid.r * 0.9 + 7 * sc;
+      if (khx * khx + khy * khy <= khr2 * khr2) {
+        G.autoShots.splice(idx, 1);
+        missileExplode(s.x, s.y, null);
+        damageKid(s.dmg, s.x, s.y);
+        return;
+      }
+    }
     if (s.y < -24 || s.y > G.H + 24 || s.x < -24 || s.x > G.W + 24 || s.t > 2.5) {
       G.autoShots.splice(idx, 1);
     }
@@ -5943,6 +6256,16 @@
           G.autoShots.splice(i, 1);
           var bdmg = (typeof s.bossDmg === 'number') ? s.bossDmg : heartShotDamage();
           damageBoss(bdmg, s.x, s.y, 3);
+          continue;
+        }
+      }
+      // v15.1: "엄마~!" 달려가는 아이 — 하트·별 총알을 맞으면 HP가 깎이고 0이면 멈춥니다!
+      if (G.kid && !G.kid.resolved) {
+        var kdx = s.x - G.kid.x, kdy = s.y - G.kid.y;
+        var khr = G.kid.r * 0.9 + AUTO_SHOT_HIT_R * sc;
+        if (kdx * kdx + kdy * kdy <= khr * khr) {
+          G.autoShots.splice(i, 1);
+          damageKid((typeof s.dmg === 'number') ? s.dmg : heartShotDamage(), s.x, s.y);
           continue;
         }
       }
@@ -6369,7 +6692,10 @@
     }
     G.items = G.items.filter(function (o) { return !o.dead; });
     showBossBanner(def.defeatText, 'win', 1.5);
-    addPopup(G.W / 2, Math.min(G.H * 0.70, b.y + b.h * 0.66), '엄마 휴식 +' + def.gaugeHeal + '% · 콤보 +' + def.comboBonus + '!', '#1D63DC', 16);
+    // v15.1: 후반(4~6단계) 보스 격파 보너스 — 필살기 게이지 +6% (초반 1~3단계는 기존 그대로 0)
+    var bossUltBonus = ultGainBoss();
+    if (bossUltBonus > 0) addUlt(bossUltBonus);
+    addPopup(G.W / 2, Math.min(G.H * 0.70, b.y + b.h * 0.66), '엄마 휴식 +' + def.gaugeHeal + '% · 콤보 +' + def.comboBonus + '!' + (bossUltBonus > 0 ? (' · 필살기 +' + bossUltBonus + '%') : ''), '#1D63DC', 16);
     playBossDown();
     try { if (navigator.vibrate) navigator.vibrate([30, 40, 80]); } catch (e) {}
     updateHudScore();
@@ -6737,6 +7063,7 @@
     for (var i = 0; i < G.items.length; i++) {
       drawItem(ctx, G.items[i], sc);
     }
+    if (G.kid) drawKid(ctx, sc); // v15.1: "엄마~!" 달려가는 아이 (아이템 위에 그려 한눈에 띄게)
     drawAutoShots(ctx, sc);
     drawDad(ctx, sc);
     drawDoor(ctx, W, H, sc); // v11: 맨 아래 힐링룸 방어선은 아빠 앞(화면 맨 아래)에 — 아빠가 문을 가리지 않게
@@ -7110,6 +7437,153 @@
     }
     // v13: 맞을 때마다 흰 플래시 + 찌부러짐(hitPop)만 — 머리 위 미니 HP바 삭제!
     ctx.restore();
+  }
+
+  // ======================= v15.1: "엄마~!" 달려가는 아이 드로잉 =======================
+  //   일반 디버프와 0.1초 만에 구분: 살짝 더 큰 아이콘 + 은은한 반짝 링(핑크·금빛 점선·별 3개) + 둥실 바운드 + 좌우 다다다 흔들림 + "엄마~!" 말풍선
+  var KID_TONES = { glow: '#FFB3C7', ring: '#FF8FB1', ring2: '#FFD166', spark: '#FFF3B0', bubble: '#FFFFFF', bubbleEdge: '#FF8FB1', ink: '#C2255C' };
+  function drawKidAura(ctx, k, sc) {
+    var R = k.r + 15 * sc; // 아이콘(반지름 1.45r)을 바깥에서 감싸는 반짝 링
+    var t = k.age;
+    var pulse = 0.5 + 0.5 * Math.sin(t * 6.5);
+    ctx.save();
+    ctx.translate(k.x, k.y);
+    // 1) 파스텔 핑크 후광 (은은한 라디얼 글로우)
+    var g = ctx.createRadialGradient(0, 0, R * 0.4, 0, 0, R + 18 * sc);
+    g.addColorStop(0, hexToRgba(KID_TONES.glow, 0.10 + 0.08 * pulse));
+    g.addColorStop(0.58, hexToRgba(KID_TONES.glow, 0.34 + 0.16 * pulse));
+    g.addColorStop(1, hexToRgba(KID_TONES.glow, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, R + 18 * sc, 0, Math.PI * 2);
+    ctx.fill();
+    // 2) 반짝 링 — 핑크 링 + 회전하는 금빛 점선
+    ctx.strokeStyle = KID_TONES.ring;
+    ctx.lineWidth = 2.6 * sc;
+    ctx.shadowColor = KID_TONES.ring;
+    ctx.shadowBlur = 10 * sc;
+    ctx.beginPath();
+    ctx.arc(0, 0, R, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = hexToRgba(KID_TONES.ring2, 0.85);
+    ctx.lineWidth = 1.6 * sc;
+    ctx.setLineDash([3.5 * sc, 7 * sc]);
+    ctx.lineDashOffset = -t * 30 * sc;
+    ctx.beginPath();
+    ctx.arc(0, 0, R + 4.5 * sc, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // 3) 반짝 별 3개 (궤도 회전 + 펄스)
+    for (var i = 0; i < 3; i++) {
+      var a = t * 1.6 + i * (Math.PI * 2 / 3);
+      var sr = R + 9 * sc;
+      drawStar(ctx, Math.cos(a) * sr, Math.sin(a) * sr * 0.92, (4.2 + 1.6 * Math.sin(t * 9 + i * 2)) * sc, i === 1 ? '#FFD166' : KID_TONES.spark);
+    }
+    ctx.restore();
+  }
+  function drawKidBubble(ctx, k, sc, bob) {
+    var text = KID_BUBBLE_TEXT; // "엄마~!"
+    var fs = 15 * sc;
+    ctx.save();
+    ctx.font = '700 ' + fs + 'px Jua, Pretendard, sans-serif';
+    var tw = ctx.measureText(text).width;
+    var padX = 9 * sc, bh = 22 * sc;
+    var bw = tw + padX * 2;
+    var bx = Math.max(bw / 2 + 4, Math.min(G.W - bw / 2 - 4, k.x));
+    var by = k.y + bob - k.r * 1.62 - bh * 0.5;
+    if (by < bh * 0.5 + 4 * sc) by = bh * 0.5 + 4 * sc; // 화면 위로 나가지 않게
+    var wob = Math.sin(k.age * 11) * 0.05;               // 다다다 흔들림에 맞춘 살짝 기울기
+    ctx.translate(bx, by);
+    ctx.rotate(wob);
+    // 둥근 말풍선 몸통 (흰 바탕 + 핑크 테두리)
+    ctx.fillStyle = KID_TONES.bubble;
+    ctx.strokeStyle = KID_TONES.bubbleEdge;
+    ctx.lineWidth = 2 * sc;
+    ctx.shadowColor = 'rgba(255,143,177,0.45)';
+    ctx.shadowBlur = 8 * sc;
+    rr(ctx, -bw / 2, -bh / 2, bw, bh, bh / 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.stroke();
+    // 꼬리 (아래를 향한 뾰족 삼각형)
+    ctx.fillStyle = KID_TONES.bubble;
+    ctx.beginPath();
+    ctx.moveTo(-5 * sc, bh / 2 - 1 * sc);
+    ctx.lineTo(0, bh / 2 + 7 * sc);
+    ctx.lineTo(5 * sc, bh / 2 - 1 * sc);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = KID_TONES.bubbleEdge;
+    ctx.lineWidth = 2 * sc;
+    ctx.beginPath();
+    ctx.moveTo(-5 * sc, bh / 2 - 0.5 * sc);
+    ctx.lineTo(0, bh / 2 + 7 * sc);
+    ctx.lineTo(5 * sc, bh / 2 - 0.5 * sc);
+    ctx.stroke();
+    // 글자 "엄마~!"
+    ctx.fillStyle = KID_TONES.ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 0, 0.5 * sc);
+    ctx.restore();
+  }
+  function drawKid(ctx, sc) {
+    var k = G.kid;
+    if (!k || k.resolved) return;
+    var r = k.r;
+    // 다다다 달리기: 좌우로 몸을 살짝 기울이고 + 통통 튀는 둥실 바운드
+    var tilt = Math.sin(k.age * 13 + k.phase) * 0.15;
+    var hop = Math.abs(Math.sin(k.age * 12 + k.phase)) * 4.5 * sc;
+    var bob = -hop;
+    drawKidAura(ctx, k, sc);
+    // 달리기 속도선 (양옆 짧은 핑크 스트리크)
+    ctx.save();
+    ctx.globalAlpha = 0.75;
+    ctx.strokeStyle = KID_TONES.ring;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 2.4 * sc;
+    for (var i = 0; i < 2; i++) {
+      var side = i === 0 ? -1 : 1;
+      var oy = -r * 0.5 + i * r * 0.8 + Math.sin(k.age * 18 + i) * 3 * sc;
+      var len = (12 + 5 * Math.sin(k.age * 22 + i * 2)) * sc;
+      ctx.beginPath();
+      ctx.moveTo(k.x + side * (r * 0.95), k.y + bob + oy - len * 0.5);
+      ctx.lineTo(k.x + side * (r * 0.95 + 5 * sc), k.y + bob + oy + len * 0.5);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.save();
+    // 찌부러짐 (맞은 순간)
+    var pop = k.hitPop > 0 ? Math.min(1, k.hitPop / 0.22) : 0;
+    ctx.translate(k.x, k.y + bob);
+    if (pop > 0) ctx.scale(1 + 0.14 * pop, 1 - 0.12 * pop);
+    ctx.rotate(tilt);
+    var ico = imgIcon.whine; // 파스텔 울보 아이 (icon_whine.png)
+    var icoSize = r * 2.9;   // 일반 디버프(r×2.65)보다 살짝 더 큰 크기
+    if (ico && imgIconOk.whine) {
+      ctx.drawImage(ico, -icoSize / 2, -icoSize / 2, icoSize, icoSize);
+      if (k.hitFlash > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(0.85, (k.hitFlash / 0.16) * 0.8);
+        ctx.drawImage(ico, -icoSize / 2, -icoSize / 2, icoSize, icoSize);
+        ctx.restore();
+      }
+    } else {
+      // 이미지 로드 전 폴백: 파스텔 울보 얼굴을 직접 그린다
+      ctx.fillStyle = '#FFE3EC';
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.1, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#FF8FB1'; ctx.lineWidth = 2.4 * sc;
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.1, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#5A3A4A';
+      ctx.beginPath(); ctx.arc(-r * 0.36, -r * 0.16, r * 0.14, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.36, -r * 0.16, r * 0.14, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#C2255C'; ctx.lineWidth = 2 * sc;
+      ctx.beginPath(); ctx.arc(0, r * 0.34, r * 0.3, Math.PI * 0.1, Math.PI * 0.9); ctx.stroke();
+    }
+    ctx.restore();
+    drawKidBubble(ctx, k, sc, bob);
   }
 
   // 버프: 밝은 금·파랑 원형 후광 + '+' 배지
@@ -8979,6 +9453,8 @@
     stopUltMedia();
     hidePplCutin();
     hideMomCutin();
+    hideKidAlert(); // v15.1: "엄마~!" 돌발 이벤트 경고 띠도 함께 정리
+    G.kid = null;
     clearBoss();
     G.rings = [];
     G.reflects = [];
