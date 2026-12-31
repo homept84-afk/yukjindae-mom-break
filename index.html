@@ -187,6 +187,10 @@
    *           ④ 동료 아빠 3방 견디기 — MATE_HIT_LIMIT = 3 · G.mateHitAccum 1~2방째 '🛡️ 동료 아빠 버팀! (n/3)' 팝업 · 3방째 1명 퇴장 후 0 리셋 · 0명이면 0 리셋
    *           ⑤ 일반 몹 4종 크기 +15%(MOB_SIZE_BOOST ×1.15 · 황금 택배 상자·보스는 그대로) · 적 총알 BULLET_SIZE_MULT 0.61 → 0.52(-15% · 그리기·판정 1:1 유지)
    *           ⑥ 보스 HP +25% — BOSS_SEQ maxHp 960/1,440/1,850 → 1,200/1,800/2,300 · 스플래시 버전 배지 v15.25
+   *    v15.26: 🎯 실시간 랭킹 몹 격파 수 교정 + ⚖️ 일반 몹 명중 점수 2배!
+   *           ① 랭킹 POST payload blocked에 옛 G.blocked(방어·회피 수) 대신 진짜 몹 격파 수 Number(d.mobKills) || 0(= G.mobKills) 전송
+   *              (Code.gs·키 이름 'blocked' 그대로 · 결과 카드 '몹 격파 N회' = 랭킹판 'N회 몹 격파' 100% 일치!)
+   *           ② 일반 몹 명중 점수 2배 상향 — MOB_HIT_SCORE 10 → 20 (명중 팝업 +20 자동 동기화 · 피버 ×1.5/×2/×3 = +30/+40/+60 · 격파 보너스 320/500/700/950·보스 명중·그 외 밸런스 그대로) · 스플래시 버전 배지 v15.26
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2859,7 +2863,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.25</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.26</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3161,7 +3165,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.25';
+  var APP_VERSION = 'v15.26';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -3268,7 +3272,7 @@
   var MOB_ENTER_SPEED = 170;                        // 등장 시 위→배회 구간으로 내려오는 속도(px/s × sc)
   var MOB_RETREAT_SPEED = 150;                      // 체류 시간이 끝나면 위로 퇴각하는 속도(px/s × sc)
   var MOB_LIFE_MIN = 8.0, MOB_LIFE_MAX = 12.0;      // 체류 시간(초) — 지나면 위로 퇴각
-  var MOB_HIT_SCORE = 10;                           // 아빠 탄이 적 몹에 명중할 때마다 +10점
+  var MOB_HIT_SCORE = 20;                           // v15.26: 10 → 20 (2배 상향) — 아빠 탄이 적 몹에 명중할 때마다 +20점 (피버 ×1.5/×2/×3 = +30/+40/+60)
   var MOB_HIT_ULT = 0.20;                           // v15.25: 명중당 필살기 +0.20% (후반 ×1.5 = +0.30%) — v15.24 0.29 에서 추가 -30% 하향
   var MOB_KILL_ULT = 1.50;                          // v15.25: 적 몹 격파 시 필살기 +1.50% (후반 ×1.5 = +2.25%) — v15.24 2.16 에서 추가 -30% 하향
   var MOB_FIRST_SHOT_MIN = 0.9, MOB_FIRST_SHOT_MAX = 1.3; // 등장 후 첫 발사까지
@@ -5016,7 +5020,7 @@
       nickname: d.entry.nick || nickname || '열정대디',
       region: d.entry.region || myRegion || '서울',
       score: d.score,
-      blocked: d.blocked || 0,
+      blocked: Number(d.mobKills) || 0, // v15.26: 옛 G.blocked(회피 수) 대신 진짜 몹 격파 수 G.mobKills 전송
       maxCombo: d.combo || 0,
       title: d.title ? d.title.name : ''
     };
@@ -7892,13 +7896,13 @@
     o.hitFlash = 0.16;
     o.hitPop = 0.22;
     o.hitShake = 0.16;
-    // v15.16: 📦 황금 택배 상자 — 명중 보너스(+10점·+0.2%) 없이 격파 보상(+2,500점·+4%)에 깔끔하게 집중
+    // v15.16: 📦 황금 택배 상자 — 명중 보너스(+20점·+0.2%) 없이 격파 보상(+2,500점·+4%)에 깔끔하게 집중
     if (o.isGold) {
       burstAt(o.x, o.y, '#FFE08A', 4);
       if (o.hp <= 0.001) destroyGoldBox(o);
       return true;
     }
-    // v15.11: 적 몹 명중 보상 — 점수 +10 (v15.14: 피버 ×2) · 필살기 +0.2% (v15.14 하향 · 2~3타마다 +1% 느낌)
+    // v15.11: 적 몹 명중 보상 — 점수 +20 (v15.26: 10 → 20 2배 · 피버 ×1.5/×2/×3 = +30/+40/+60) · 필살기 +0.2% (v15.14 하향 · 2~3타마다 +1% 느낌)
     var hitPts = withFever(MOB_HIT_SCORE);
     G.score += hitPts;
     addUlt(ultGainMobHit());
@@ -12107,7 +12111,7 @@
       title: title,
       entry: entry,
       score: G.score,
-      blocked: G.blocked,
+      blocked: Number(G.mobKills) || 0, // v15.26: blocked 필드 = 진짜 몹 격파 수(G.mobKills) — 결과 카드 '몹 격파 N회'와 100% 일치
       mobKills: G.mobKills, // v15.18: 결과 카드 '몹 격파 N회'
       combo: G.maxCombo,
       dateStr: formatDateKR(now),
