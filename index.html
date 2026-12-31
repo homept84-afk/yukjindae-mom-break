@@ -36,7 +36,7 @@
    *           ② PPL 버프 5종은 하늘에서 천천히 둥실둥실 독립 드롭(약 4.0~5.0초 간격 · 105~125px/s · 살짝 좌우 스웨이) — 디버프 격파 드롭은 제거!
    *           ③ 육진대 모임 1회당 동료 아빠 정확히 +1명(최대 3명 · 중복 없는 외형·무기), 만땅이면 조용히 +300점
    *           ④ 4~6단계(45~90초) 후반: 디버프 속도 ×0.82 · 스폰 간격 ×0.80(개수 약 +25%) — 많이 나오되 보고 피하는 1945 탄막 손맛
-   *           ⑤ PPL 컷인 1.5초 → 1.3초(PPL_CUTIN_TIME · CSS pplBandSweep 1.3s) ⑥ 크기: 디버프 ×0.85 · 버프 ×0.95 · 아빠 ×0.95 ("엄마~!" 아이는 유지)
+   *           ⑤ PPL 컷인 1.5초 → 1.3초(PPL_CUTIN_TIME · CSS pplBandPop 1.3s, v15.13) ⑥ 크기: 디버프 ×0.85 · 버프 ×0.95 · 아빠 ×0.95 ("엄마~!" 아이는 유지)
    *    v15.3: ① 🧴 수달크림(25%) → '이동 속도 업' 전용! Lv1 4.0초 ×1.45 · Lv2 5.0초 ×1.65 · Lv3 MAX 6.0초 ×1.85 (점수 부스트·즉시 점수 로직 삭제, 컨디션 저하 중에도 확실히 빨라짐)
    *           ② "엄마~!" 돌발 이벤트 아이를 파스텔 전신 SD 캐릭터 kid_run.png로 교체 (두 팔 벌린 다다다 달리기 · 좌우 틸트·통통 바운드·말풍선·반짝 링 유지)
    *    v15.4: ① 엔딩 화면 최하단에 '📖 게임 설명서 & PPL 안내' 둥근 카드(game_guide.jpg · loading="lazy" · width 100% · radius 16px) 삽입
@@ -92,6 +92,12 @@
    *           ② 엔딩 랭킹 카드 동기화 상태 배지 — ⏳ 연결 중… → ● 실시간 연동 / ⚠ 실시간 연결 끊김(내 기기 기록 폴백) · 빈 목록 전용 안내
    *           ③ 네트워크 실패·오프라인·웹뷰 CORS 차단 시에도 게임·결과 카드·내 기기 최고 기록은 그대로 유지(우아한 폴백)
    *           ④ 설명서(game_guide.jpg) 하단 문구 '실시간 TOP 10 랭킹 연동 완료! 지금 도전하세요!' 동기화 · 스플래시 버전 배지 v15.12
+   *    v15.13: ① PPL 컷인(#ppl-cutin) 가로 여백 축소 — width: fit-content · max-width: calc(100% - 28px) · 좌우 패딩/간격 축소로 사진+문구에 딱 맞는 콤팩트 밴드
+   *           ② 버프 획득 화면 끊김/번쩍임 제거 — 버프 알약 줄(#buff-lv-strip) 높이 애니메이션 제거(캔버스 리사이즈 연쇄 차단) · ResizeObserver 즉시 재렌더 · 알약 줄 DOM 갱신 캐시
+   *              · 컷인 스윕(translateX ±115% · scale 1.08) → 제자리 파스텔 페이드/팝(cubic-bezier(0.22, 1, 0.36, 1)) · 무한 스트라이프/배지 깜빡임 제거 · 맨투맨 변신 화면 흔들림(G.shake) 제거
+   *           ③ 피격 시 버프 유지 — BUFF_HIT_STEP = 2 (피격 2방마다 활성 버프 1개 Lv -1 다운 · 1방은 무손실 · 맨투맨 무적 중 피격은 기존대로 무시)
+   *           ④ 엔딩 실시간 랭킹 자동 등록 + UI 단순화 — 🏆 전체 지역 실시간 TOP 10 · 시작 화면 닉네임/지역으로 엔딩 진입 시 자동 POST 정확히 1회(중복 0)
+   *              (⏳ 순위 자동 등록 중… → 🎉 전체 N위로 자동 등록됐어요!) · 결과 화면 닉네임 입력칸·지역 select·랭킹 등록 버튼 완전 제거 · 스플래시 버전 배지 v15.13
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -636,60 +642,7 @@
     line-height: 1.3;
     white-space: nowrap;
   }
-  .rank-live-form {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .rank-live-inputs {
-    display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-    gap: 8px;
-  }
-  .rank-live-inputs .nick-input {
-    height: 48px;
-    font-size: 16px;
-    padding: 0 14px;
-    min-width: 0;
-  }
-  .region-select {
-    width: 100%;
-    min-width: 0;
-    height: 48px;
-    padding: 0 28px 0 12px;
-    border-radius: 16px;
-    border: 2px solid var(--sky-deep);
-    background-color: #FFFFFF;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2347618D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
-    background-repeat: no-repeat;
-    background-position: right 10px center;
-    background-size: 12px 8px;
-    -webkit-appearance: none;
-    appearance: none;
-    font-family: 'Pretendard', sans-serif;
-    font-size: 14.5px;
-    font-weight: 700;
-    color: var(--ink);
-    outline: none;
-  }
-  .region-select:focus { border-color: var(--blue2); box-shadow: 0 0 0 3px rgba(43, 127, 255, 0.18); }
-  .btn-rank {
-    min-height: 54px;
-    font-size: 19px;
-    border-radius: 18px;
-    border: 2px solid #FFD166;
-    background: linear-gradient(135deg, #FFE9A8 0%, #FFC44D 100%);
-    color: #6B3A00;
-    box-shadow: 0 8px 18px rgba(245, 163, 0, 0.24);
-  }
-  .btn-rank.is-done {
-    border-color: #8FE0C2;
-    background: linear-gradient(135deg, #DDF7EC 0%, #B9EEDD 100%);
-    color: #0F6B52;
-    box-shadow: 0 8px 18px rgba(31, 157, 116, 0.18);
-  }
-  .btn-rank[aria-disabled="true"] { opacity: 0.92; }
-  .rank-live-card #btn-retry { margin-top: 2px; }
+  .rank-live-card #btn-retry { margin-top: 2px; } /* v15.13: 결과 화면 입력칸·지역 select·랭킹 등록 버튼 CSS 제거 — 목록 아래 바로 다시 도전하기 */
 
   /* ---------- v15.4: 📖 게임 설명서 & PPL 안내 (엔딩 최하단 둥근 카드) ---------- */
   .guide-card {
@@ -1532,7 +1485,8 @@
     opacity: 0;
     pointer-events: none;
     scrollbar-width: none;
-    transition: height 0.18s ease, opacity 0.18s ease;
+    /* v15.13: height 애니메이션 제거 — 0.18초 동안 매 프레임 캔버스 리사이즈(빈 화면·프레임 드랍)를 일으키던 원인 제거, 페이드만 */
+    transition: opacity 0.18s ease;
   }
   .buff-lv-strip::-webkit-scrollbar { display: none; }
   .buff-lv-strip.is-open { height: 27px; opacity: 1; }
@@ -2045,7 +1999,7 @@
     to { box-shadow: 0 6px 18px rgba(255, 143, 177, 0.72), 0 0 0 6px rgba(255, 143, 177, 0.5); }
   }
 
-  /* ---------- v5: PPL 특수버프 미니 컷인 (v15.2: 1.3초 스윕 · 게임 일시정지 없음 · v15.11: 필드 중앙 중간 황금 크기 대각 밴드) ---------- */
+  /* ---------- v5: PPL 특수버프 미니 컷인 (v15.2: 1.3초 · 게임 일시정지 없음 · v15.11: 필드 중앙 중간 황금 크기 대각 밴드 · v15.13: 사진+문구에 딱 맞는 콤팩트 폭 + 제자리 파스텔 페이드/팝) ---------- */
   .ppl-cutin {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
@@ -2062,12 +2016,14 @@
   .ppl-band {
     position: relative;
     flex: 0 0 auto;
-    width: min(94%, 352px);
+    /* v15.13: 텍스트 길이에 딱 맞게 콤팩트 — 양옆 여백 최소화 + 좁은 화면에선 최대 폭 제한 */
+    width: fit-content;
+    max-width: calc(100% - 28px);
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 16px 8px 14px;
+    gap: 8px;
+    padding: 8px 13px 8px 10px;
     border-top: 3px solid #FFFFFF;
     border-bottom: 3px solid #FFFFFF;
     border-radius: 16px;
@@ -2075,18 +2031,19 @@
     transform: rotate(-3deg);
     overflow: hidden;
     opacity: 0;
+    will-change: transform, opacity;
   }
   .ppl-cutin.is-show .ppl-band {
-    -webkit-animation: pplBandSweep 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation: pplBandSweep 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    -webkit-animation: pplBandPop 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: pplBandPop 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  /* v15.2: PPL 컷인 1.5초 → 1.3초 — 스윕 인 0.15s(11.5%) → 선명하게 유지 1.0s(11.5%→88.5%) → 스윕 아웃 0.15s */
-  @keyframes pplBandSweep {
-    0% { opacity: 0; transform: translateX(-115%) rotate(-8deg) scale(0.88); }
-    11.5% { opacity: 1; transform: translateX(0%) rotate(-3deg) scale(1.08); }
-    16% { transform: translateX(0%) rotate(-3deg) scale(1); }
-    88.5% { opacity: 1; transform: translateX(3%) rotate(-3deg) scale(1); }
-    100% { opacity: 0; transform: translateX(115%) rotate(2deg) scale(0.94); }
+  /* v15.13: 화면을 가로지르는 스윕·과한 scale 튕김 제거 — 제자리에서 은은한 파스텔 페이드/팝(transform·opacity만 · GPU 친화) */
+  @keyframes pplBandPop {
+    0% { opacity: 0; transform: translate3d(0, 8px, 0) rotate(-3deg) scale(0.95); }
+    10% { opacity: 1; transform: translate3d(0, 0, 0) rotate(-3deg) scale(1.02); }
+    17% { opacity: 1; transform: translate3d(0, 0, 0) rotate(-3deg) scale(1); }
+    86% { opacity: 1; transform: translate3d(0, 0, 0) rotate(-3deg) scale(1); }
+    100% { opacity: 0; transform: translate3d(0, -6px, 0) rotate(-3deg) scale(0.985); }
   }
   .ppl-band.ppl-kimchips { background: linear-gradient(100deg, #FFB020 0%, #FF8A00 44%, #FFD166 78%, #FFF3B0 100%); color: #5A2B00; }
   .ppl-band.ppl-soothal { background: linear-gradient(100deg, #FFB7C9 0%, #FFD9E4 36%, #B9F5E4 72%, #E6FFFA 100%); color: #5B2A45; }
@@ -2099,15 +2056,13 @@
   .ppl-band.ppl-meeting { background: linear-gradient(100deg, #34C6A3 0%, #7EE0C3 34%, #9BD4FF 68%, #FFF3B0 100%); color: #0F3D3A; }
   .ppl-band.ppl-meeting .ppl-line { color: #0B3B4A; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6); }
   .ppl-band.ppl-meeting .ppl-sub { color: #124A57; opacity: 0.95; }
+  /* v15.13: 무한 스트라이프 이동 애니메이션 제거(매 프레임 페인트 유발) — 은은한 정적 광택만 남김 */
   .ppl-speed {
     position: absolute;
     top: -40%; bottom: -40%; left: -10%; right: -30%;
-    background: repeating-linear-gradient(108deg, rgba(255, 255, 255, 0.36) 0 6px, rgba(255, 255, 255, 0) 6px 22px);
-    -webkit-animation: pplSpeedMove 0.42s linear infinite;
-    animation: pplSpeedMove 0.42s linear infinite;
+    background: repeating-linear-gradient(108deg, rgba(255, 255, 255, 0.10) 0 6px, rgba(255, 255, 255, 0) 6px 22px);
     pointer-events: none;
   }
-  @keyframes pplSpeedMove { from { transform: translateX(0); } to { transform: translateX(-22px); } }
   .ppl-badge {
     position: absolute;
     top: 3px;
@@ -2122,12 +2077,8 @@
     background: #FFFFFF;
     color: #B45309;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
-    -webkit-animation: pplBadgeBlink 0.3s ease-in-out infinite alternate;
-    animation: pplBadgeBlink 0.3s ease-in-out infinite alternate;
-  }
-  @keyframes pplBadgeBlink {
-    from { transform: scale(1) rotate(-3deg); }
-    to { transform: scale(1.1) rotate(-3deg); }
+    /* v15.13: 무한 깜빡임(scale) 애니메이션 제거 — 정적인 기울기만 유지 */
+    transform: rotate(-3deg);
   }
   .ppl-cutin.is-levelup .ppl-badge {
     background: linear-gradient(90deg, #FFE066, #FF8FB1 55%, #FF4D8D);
@@ -2165,7 +2116,7 @@
     position: relative;
     z-index: 2;
     min-width: 0;
-    flex: 1;
+    flex: 0 1 auto; /* v15.13: fit-content 밴드 안에서 글자 폭만큼만 차지 */
     display: flex;
     flex-direction: column;
     gap: 1px;
@@ -2562,7 +2513,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.12</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.13</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -2816,24 +2767,16 @@
         <canvas id="card-canvas" width="1080" height="1080" aria-label="공유용 결과 카드"></canvas>
       </div>
 
-      <!-- ================= v15: 🏆 단톡방 실시간 TOP 10 랭킹 — 결과 카드 이미지 바로 아래 최상단 =================
-           TOP 10 목록 → 닉네임·지역 입력 → 랭킹 등록 → 다시 도전하기
-           · RANKING_API_URL(구글 시트 Apps Script)을 넣으면 실시간 GET/POST 연동
-           · 빈 문자열이면 localStorage(내 기기 최고 기록) 폴백 -->
+      <!-- ================= v15: 🏆 전체 지역 실시간 TOP 10 랭킹 — 결과 카드 이미지 바로 아래 최상단 =================
+           v15.13: 엔딩 진입 시 시작 화면 닉네임·지역으로 자동 등록(POST 1회) → TOP 10 목록 + 상태 안내 한 줄 + 다시 도전하기
+           (닉네임 입력칸·지역 선택·등록 버튼 제거 · RANKING_API_URL 빈 문자열이면 localStorage 내 기기 최고 기록 폴백) -->
       <div class="rank-live-card" id="live-rank-card">
         <div class="rank-live-head">
-          <h3 class="rank-live-title" id="live-rank-title">🏆 단톡방 실시간 TOP 10 랭킹</h3>
+          <h3 class="rank-live-title" id="live-rank-title">🏆 전체 지역 실시간 TOP 10</h3>
           <span class="rank-live-badge is-live" id="live-rank-badge">● 실시간 연동</span>
         </div>
-        <p class="rank-live-note" id="live-rank-note" role="status">🏆 실시간 TOP 10 랭킹을 불러오는 중…</p>
+        <p class="rank-live-note" id="live-rank-note" role="status">⏳ 순위 자동 등록 중…</p>
         <ol id="rank-list-result" class="rank-list rank-list-live"></ol>
-        <div class="rank-live-form">
-          <div class="rank-live-inputs">
-            <input id="result-nick-input" class="nick-input" type="text" maxlength="10" placeholder="열정대디" autocomplete="off" enterkeyhint="done" aria-label="아빠 닉네임" />
-            <select id="result-region-select" class="region-select" aria-label="우리 지역"></select>
-          </div>
-          <button type="button" id="btn-register-rank" class="btn btn-rank">🏅 랭킹 등록</button>
-        </div>
         <button type="button" id="btn-retry" class="btn btn-primary btn-big">🏃 다시 도전하기</button>
       </div>
 
@@ -2875,7 +2818,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.12';
+  var APP_VERSION = 'v15.13';
   // v15.8: 시작하기 → 3.0초 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 3초가 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   var LOADING_TIP_TIME = 3.0;
   // v15.5: 지역 7개 — 부울경 삭제 → 충청 · 전라 · 경상 추가 (기존 저장값 '부울경'은 normalizeRegion에서 '경상'으로 자동 매핑)
@@ -3116,7 +3059,7 @@
   var KIMCHIPS_WAYS_LV = [1, 2, 3];          // 김칩스: 1발 / 2갈래 / 3갈래
   var SOOTHAL_SPEED_LV = [1.45, 1.65, 1.85]; // v15.3 수달크림: 이동 속도 업 전용 — Lv1 ×1.45 · Lv2 ×1.65 · Lv3 MAX ×1.85
   var SOOTHAL_DUR_LV = [4.0, 5.0, 6.0];      // v15.3 수달크림: 지속시간 Lv1 4.0초 · Lv2 5.0초 · Lv3 MAX 6.0초 (기존 점수 부스트·즉시 점수 로직 삭제!)
-  var PPL_CUTIN_TIME = 1.3;     // v15.2: PPL 미니 컷인 길이(초) 1.5 → 1.3 — CSS pplBandSweep 1.3s와 완벽 동기화
+  var PPL_CUTIN_TIME = 1.3;     // v15.2: PPL 미니 컷인 길이(초) 1.5 → 1.3 — CSS pplBandPop 1.3s(v15.13)와 완벽 동기화
   var PPL_AURA = { sweatshirt: '#FFC02E', kimchips: '#FFB020', soothal: '#2DD4BF', hanwoo: '#B3122E', meeting: '#2DA98C' };
   // v14: 게임 실행 스플래시 오프닝 상수
   var SPLASH_TIME = 1.7;        // 약 1.7초 표시 후 부드럽게 페이드아웃 (탭하면 즉시 스킵)
@@ -3398,9 +3341,7 @@
   var liveRankCard = $('live-rank-card');
   var liveRankBadge = $('live-rank-badge');
   var liveRankNote = $('live-rank-note');
-  var resultNickInput = $('result-nick-input');
-  var resultRegionSelect = $('result-region-select');
-  var btnRegisterRank = $('btn-register-rank');
+  // v15.13: 결과 화면 닉네임 입력·지역 select·랭킹 등록 버튼 제거 — 엔딩 진입 시 자동 등록
   var bossLine = $('boss-line');
   var bossBar = $('boss-bar');
   var bossNameEl = $('boss-name');
@@ -3471,9 +3412,11 @@
   var liveRankError = false;
   var rankRegistered = false;
   var liveNoteText = '';
+  var lastAutoPostedId = null; // v15.13: 같은 판 결과는 실시간 랭킹에 딱 1번만 자동 등록(재렌더·재진입 재전송 0회)
   var RANKING_OFF_NOTE = '🏆 단톡방 실시간 랭킹 — 추후 업데이트 예정! (지금은 내 기기 최고 기록)';
-  var RANKING_LIVE_NOTE = '🏆 실시간 TOP 10 랭킹 — 단톡방 대디들의 최고 기록이에요!';
-  var RANKING_EMPTY_LIVE_NOTE = '🏆 실시간 TOP 10 랭킹 — 아직 등록된 기록이 없어요! 첫 번째 육진대 대디가 되어 보세요!';
+  var RANKING_LIVE_NOTE = '🏆 전체 지역 실시간 TOP 10 — 단톡방 대디들의 최고 기록이에요!';
+  var RANKING_EMPTY_LIVE_NOTE = '🏆 전체 지역 실시간 TOP 10 — 아직 등록된 기록이 없어요! 첫 번째 육진대 대디가 되어 보세요!';
+  var RANKING_AUTO_BUSY_NOTE = '⏳ 순위 자동 등록 중…';
 
   function loadRanks() {
     var arr = [];
@@ -4139,6 +4082,7 @@
     lasers: [],
     explosions: [],
     buffLv: { hanwoo: 0, kimchips: 0, soothal: 0, sweatshirt: 0, meeting: 0 },
+    buffHitAccum: 0, // v15.13: 피격 누적 카운터 — BUFF_HIT_STEP(2)방마다 활성 버프 1개 Lv -1
     hitInv: 0,
     autoShots: [],
     autoShotT: 0,
@@ -4414,37 +4358,6 @@
     return out;
   }
 
-  function fillRegionSelect() {
-    if (!resultRegionSelect) return;
-    resultRegionSelect.textContent = '';
-    for (var i = 0; i < REGIONS.length; i++) {
-      var opt = document.createElement('option');
-      opt.value = REGIONS[i];
-      opt.textContent = REGIONS[i];
-      resultRegionSelect.appendChild(opt);
-    }
-    resultRegionSelect.value = myRegion;
-  }
-
-  function updateRegisterButton() {
-    if (!btnRegisterRank) return;
-    if (liveRankBusy) {
-      btnRegisterRank.textContent = '⏳ 등록 중…';
-      btnRegisterRank.classList.add('is-done');
-      btnRegisterRank.setAttribute('aria-disabled', 'true');
-      return;
-    }
-    if (rankRegistered) {
-      btnRegisterRank.textContent = '✅ 랭킹 등록 완료!';
-      btnRegisterRank.classList.add('is-done');
-      btnRegisterRank.setAttribute('aria-disabled', 'true');
-      return;
-    }
-    btnRegisterRank.textContent = '🏅 랭킹 등록';
-    btnRegisterRank.classList.remove('is-done');
-    btnRegisterRank.removeAttribute('aria-disabled');
-  }
-
   // v15.12: 랭킹 카드 동기화 상태 배지 — 연결 전/중/완료/실패를 한눈에
   function liveRankStatus() {
     if (!isLiveRanking()) return { text: '추후 업데이트 예정', live: false };
@@ -4453,6 +4366,7 @@
     return { text: '● 실시간 연동', live: true };
   }
 
+  // v15.13: 랭킹 카드 렌더 — 입력칸·등록 버튼 없이 상태 안내 한 줄 + 전체 지역 TOP 10 목록만
   function renderResultRank() {
     var live = isLiveRanking();
     if (liveRankBadge) {
@@ -4462,9 +4376,9 @@
     }
     var note;
     if (!live) note = RANKING_OFF_NOTE;
-    else if (liveRankBusy) note = '🏅 실시간 랭킹에 등록하는 중…';
+    else if (liveRankBusy) note = RANKING_AUTO_BUSY_NOTE;
     else if (liveNoteText) note = liveNoteText;
-    else if (liveTop === null) note = '🏆 실시간 TOP 10 랭킹을 불러오는 중…';
+    else if (liveTop === null) note = RANKING_AUTO_BUSY_NOTE;
     else if (!liveTop.length) note = RANKING_EMPTY_LIVE_NOTE;
     else note = RANKING_LIVE_NOTE;
     if (liveRankNote) {
@@ -4472,7 +4386,6 @@
       liveRankNote.classList.toggle('warn-text', !!(live && liveRankError));
     }
     renderRankList(rankListResult, resultHighlightId(), resultRankItems());
-    updateRegisterButton();
   }
 
   // GET ?action=list → 구글 시트 실시간 TOP 10
@@ -4525,16 +4438,16 @@
   }
 
   // POST(JSON · Content-Type: text/plain;charset=utf-8 → CORS preflight 없음) → 실시간 TOP 10 즉시 갱신 + 내 순위 하이라이트
+  // v15.13: 엔딩 진입 시 버튼 클릭 없이 자동 실행 — 시작 화면 닉네임(없으면 저장값→열정대디)·지역 사용 · 1판에 딱 1회
   function postLiveRank() {
-    if (liveRankBusy || !lastResultData) return;
+    if (liveRankBusy || rankRegistered || !lastResultData) return false;
     var d = lastResultData;
     liveRankBusy = true;
     liveRankError = false;
-    updateRegisterButton();
-    if (liveRankNote) liveRankNote.textContent = '🏅 실시간 랭킹에 등록하는 중…';
+    renderResultRank();
     var payload = {
-      nickname: d.entry.nick,
-      region: d.entry.region,
+      nickname: d.entry.nick || nickname || '열정대디',
+      region: d.entry.region || myRegion || '서울',
       score: d.score,
       blocked: d.blocked || 0,
       maxCombo: d.combo || 0,
@@ -4544,7 +4457,7 @@
       liveRankBusy = false;
       liveRankError = true;
       rankRegistered = false;
-      liveNoteText = '실시간 랭킹에 연결하지 못했어요. 잠시 후 다시 시도해 주세요. (지금은 내 기기 최고 기록)';
+      liveNoteText = '⚠ 실시간 랭킹 자동 등록에 실패했어요. 잠시 후 다시 도전해 주세요. (지금은 내 기기 최고 기록)';
       renderResultRank();
     };
     var onData = function (res) {
@@ -4559,14 +4472,14 @@
           if (liveTop[i].id === liveMyId) { myRank = i + 1; break; }
         }
         liveNoteText = myRank > 0
-          ? ('🎉 단톡방 실시간 ' + myRank + '위에 등록됐어요!')
-          : '등록 완료! 이번엔 TOP 10 밖이에요. 다시 도전해서 TOP 10에 들어 보세요!';
+          ? ('🎉 전체 ' + myRank + '위로 자동 등록됐어요!')
+          : '등록 완료! 이번엔 전체 TOP 10 밖이에요. 다시 도전해서 TOP 10에 들어 보세요!';
         renderResultRank();
       } else {
         onFail();
       }
     };
-    if (typeof fetch !== 'function') { onFail(); return; }
+    if (typeof fetch !== 'function') { onFail(); return true; }
     try {
       fetch(RANKING_API_URL, {
         method: 'POST',
@@ -4576,53 +4489,18 @@
         .then(function (r) { return r.json(); })
         .then(onData, onFail);
     } catch (e) { onFail(); }
+    return true;
   }
 
-  // 결과 화면 닉네임·지역 입력 → 시작 화면과 저장값 동기화 + 결과 카드 즉시 다시 그리기
-  function applyResultProfile() {
-    if (!lastResultData) return;
-    var v = resultNickInput.value.trim().slice(0, 10);
-    var nick = v || '열정대디';
-    var region = normalizeRegion(resultRegionSelect.value) || myRegion;
-    if (REGIONS.indexOf(region) === -1) region = myRegion;
-    var entry = lastResultData.entry;
-    var changed = (nick !== entry.nick) || (region !== entry.region);
-    nickname = nick;
-    myRegion = region;
-    if (v) { myNick = v; if (lsGet(K.nick) !== v) lsSet(K.nick, v); }
-    if (lsGet(K.region) !== region) lsSet(K.region, region);
-    if (!changed) return;
-    entry.nick = nick;
-    entry.region = region;
-    if (!isLiveRanking()) updateLocalRankEntry(entry);
-    if (rankRegistered) { rankRegistered = false; liveMyId = null; liveNoteText = ''; }
-    renderResultCard(lastResultData);
-    renderResultRank();
+  // v15.13: 자동 등록 1회 가드 — 같은 판 결과(entry.id)는 재렌더·재진입해도 다시 POST하지 않는다
+  function autoPostLiveRank(d) {
+    if (!isLiveRanking()) return false;
+    var rid = (d && d.entry && d.entry.id) ? String(d.entry.id) : '';
+    if (rankRegistered || liveRankBusy) return false;
+    if (rid && lastAutoPostedId === rid) return false;
+    lastAutoPostedId = rid || null;
+    return postLiveRank();
   }
-
-  function onRegisterRank() {
-    playClick();
-    if (!lastResultData || liveRankBusy || rankRegistered) return;
-    applyResultProfile();
-    if (isLiveRanking()) {
-      postLiveRank();
-    } else {
-      // 내 기기 localStorage 폴백 — applyResultProfile에서 이미 저장됨
-      rankRegistered = true;
-      liveMyId = null;
-      renderResultRank();
-    }
-  }
-
-  (function bindResultRanking() {
-    fillRegionSelect();
-    resultNickInput.addEventListener('change', function () { applyResultProfile(); });
-    resultNickInput.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); onRegisterRank(); }
-    });
-    resultRegionSelect.addEventListener('change', function () { applyResultProfile(); });
-    btnRegisterRank.addEventListener('click', onRegisterRank);
-  })();
 
   function updateChipUI() {
     var chips = regionChips.querySelectorAll('.chip');
@@ -4700,8 +4578,10 @@
     var W = Math.max(220, Math.round(rect.width));
     var H = Math.max(220, Math.round(rect.height));
     var dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
+    var pxW = Math.round(W * dpr), pxH = Math.round(H * dpr);
+    // v15.13: 크기가 그대로면 캔버스 버퍼를 다시 할당하지 않는다(할당 = 클리어·재할당으로 프레임 드랍/빈 화면 유발)
+    if (canvas.width !== pxW) canvas.width = pxW;
+    if (canvas.height !== pxH) canvas.height = pxH;
     var ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     G.ctx = ctx;
@@ -4729,6 +4609,10 @@
     if (oldW && oldH) {
       var rx = G.W / oldW, ry = G.H / oldH;
       G.dad.x *= rx; G.dad.y *= ry; G.dad.tx *= rx; G.dad.ty *= ry;
+    }
+    // v15.13: ResizeObserver는 레이아웃 뒤·페인트 직전에 실행된다 — 캔버스 크기가 바뀌었으면 같은 프레임에즉시 다시 그려 빈 화면(깜빡임)을 막는다
+    if ((G.W !== oldW || G.H !== oldH) && G.running) {
+      try { render(); } catch (eRS) {}
     }
   }
   if (typeof ResizeObserver !== 'undefined') {
@@ -4764,6 +4648,7 @@
     G.lasers = [];
     G.explosions = [];
     G.buffLv = { hanwoo: 0, kimchips: 0, soothal: 0, sweatshirt: 0, meeting: 0 };
+    G.buffHitAccum = 0;
     G.hitInv = 0;
     G.autoShots = [];
     G.autoShotT = 0;
@@ -5444,8 +5329,16 @@
       addPopup(G.dad.x, Math.max(84 * G.sc, G.dad.y - G.dad.h * 0.82), '💔 ' + lostName + ' 아빠 퇴장.. (×' + G.dadCount + ')', '#D7263D', 14);
       burstAt(G.dad.x, G.dad.y - G.dad.h * 0.1, '#FFB0C0', 8);
     }
-    // v12: 맞으면 활성 버프 1개의 레벨도 -1 다운 (0이면 버프·칩 즉시 제거)
-    downgradeBuffOnHit();
+    // v15.13: 피격 2방(BUFF_HIT_STEP)마다 활성 버프 1개만 Lv -1 다운 — 1방은 무손실, 버프가 없으면 카운터 초기화
+    if (hasActiveBuffLevel()) {
+      G.buffHitAccum = (G.buffHitAccum || 0) + 1;
+      if (G.buffHitAccum >= BUFF_HIT_STEP) {
+        G.buffHitAccum = 0;
+        downgradeBuffOnHit();
+      }
+    } else {
+      G.buffHitAccum = 0;
+    }
     momHitReact('hit');
     // v15.8: 디버프 상태이상 발동 없음 — 피격 팝업('피격! -7%')과 게이지 감소만!
     updateGaugeUI();
@@ -5673,11 +5566,19 @@
 
   // v12: 버프·PPL 레벨 제도 (매 판 초기화, 최대 Lv3 MAX) — v14: PPL 5종 각자 고유 특색만!
   var BUFF_MAX_LV = 3;
+  var BUFF_HIT_STEP = 2; // v15.13: 피격 2방마다 활성 버프 1개 Lv -1 (1방은 무손실 — 4~6초 버프 창에서 한 번의 실수는 눈감아 주고 연속 피격만 강등)
   var BUFF_DOWNHOLD_TIME = 2.8; // v12: 지속시간 종료 → 레벨 -1 다운 후 짧게 유지되는 타이머(초)
   var BUFF_TIME_KEY = { shield: 'sweatshirt', hanwoo: 'hanwoo', kimchips: 'kimchips', soothal: 'soothal', meeting: 'meeting' };
   var BUFF_KEY_LABEL = { hanwoo: '우정한우', kimchips: '김칩스', soothal: '수달크림', sweatshirt: '맨투맨', meeting: '육진대 모임' };
   var BUFF_LEVEL_KEYS = ['hanwoo', 'kimchips', 'soothal', 'sweatshirt', 'meeting'];
   function buffLevel(t) { return Math.max(0, Math.min(BUFF_MAX_LV, G.buffLv[t] || 0)); }
+  // v15.13: Lv >= 1 인 활성 버프가 하나라도 있는지 (피격 누적 카운터 대상)
+  function hasActiveBuffLevel() {
+    for (var hi = 0; hi < BUFF_LEVEL_KEYS.length; hi++) {
+      if ((G.buffLv[BUFF_LEVEL_KEYS[hi]] || 0) >= 1) return true;
+    }
+    return false;
+  }
   function lvTag(lv) { return (lv >= BUFF_MAX_LV) ? ('Lv' + lv + ' MAX') : ('Lv' + lv); }
   function fmtNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); } // v14: 1,000점 표기 일관성(로캘 비의존)
   function clampLv(lv) { return Math.max(1, Math.min(BUFF_MAX_LV, lv || 1)); }
@@ -5944,7 +5845,7 @@
       spawnImpactRing(d.x, d.y, '#FFD166');
       addPopup(d.x, Math.max(66 * G.sc, d.y - d.h * 0.64), '짜잔! ✨', '#B87900', 15);
     }
-    G.shake = Math.max(G.shake, 0.36);
+    // v15.13: 버프 획득 순간 화면 흔들림(G.shake) 제거 — 반짝 별·링·팝만으로 부드럽게
   }
   function onDadRevert() {
     // v5: 4초 종료 → 평상복 아빠로 자연스럽게 복귀
@@ -7763,10 +7664,19 @@
     updateBuffLvStrip();
   }
   // v13.1: 보유 버프·PPL 레벨 줄 — G.buffLv[k] >= 1인 버프만 '김칩스 Lv2' · '수달크림 Lv3 MAX' 알약으로 실시간 표시, 레벨 0이면 즉시 사라짐
+  // v15.13: 매 프레임 DOM 쓰기 제거 — 레벨 서명이 바뀔 때만 갱신(버프 획득/강등 순간에만 레이아웃·페인트)
+  var buffStripSig = 'yet';
   function updateBuffLvStrip() {
     if (!buffLvStrip) return;
+    var sig = '', i;
+    for (i = 0; i < buffLvEls.length; i++) {
+      var slv = Math.max(0, Math.min(BUFF_MAX_LV, G.buffLv[buffLvEls[i].key] || 0));
+      sig += (slv >= 1 ? slv : 0) + ',';
+    }
+    if (sig === buffStripSig) return;
+    buffStripSig = sig;
     var any = false;
-    for (var i = 0; i < buffLvEls.length; i++) {
+    for (i = 0; i < buffLvEls.length; i++) {
       var b = buffLvEls[i];
       var lv = Math.max(0, Math.min(BUFF_MAX_LV, G.buffLv[b.key] || 0));
       var on = lv >= 1;
@@ -10229,19 +10139,23 @@
     btnDownload.removeAttribute('aria-disabled');
     btnDownload.setAttribute('href', '#');
 
-    // v15: 랭킹 등록 상태 초기화 + 결과 화면 닉네임·지역 입력을 내 정보와 동기화
-    rankRegistered = false;
-    liveRankBusy = false;
-    liveRankError = false;
-    liveMyId = null;
-    liveNoteText = '';
-    if (isLiveRanking()) liveTop = null;
-    if (resultNickInput) resultNickInput.value = myNick || '';
-    if (resultRegionSelect) resultRegionSelect.value = myRegion;
+    // v15: 랭킹 등록 상태 초기화 (v15.13: 닉네임·지역 입력칸 제거 — 시작 화면에서 입력한 G.nick(→entry.nick)·entry.region 사용)
+    // v15.13: 이미 자동 등록을 마친 같은 결과(entry.id)를 다시 그릴 뗀 등록 상태·TOP 10을 그대로 유지해 재전송 0회
+    var rid = (d && d.entry && d.entry.id) ? String(d.entry.id) : '';
+    var samePosted = !!(rid && lastAutoPostedId === rid && rankRegistered);
+    if (!samePosted) {
+      rankRegistered = false;
+      liveRankBusy = false;
+      liveRankError = false;
+      liveMyId = null;
+      liveNoteText = '';
+      if (isLiveRanking()) liveTop = null;
+    }
 
     renderResultCard(d);
     renderResultRank();
-    if (isLiveRanking()) refreshLiveRank();
+    // v15.13: 엔딩 진입 즉시 실시간 랭킹 자동 등록(POST 정확히 1회) — 같은 판 재렌더·재진입은 lastAutoPostedId로 차단
+    if (isLiveRanking()) autoPostLiveRank(d);
   }
 
   // ======================= SHARE CARD (1080 x 1080) =======================
