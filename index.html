@@ -152,6 +152,9 @@
    *              지속 4.0초(좌·우 바깥에서 0.45초 동안 우르르 달려와 화면 중하단 가로 1열 정렬 → 방패 배리어 가동) · 아빠 손에 파랑/황금 응원 깃발 사인파 펄럭임 ·
    *              Canvas 강조 자막 "육." + 큰 붉은/골드 "친."(1.45배 + 골드 글로우) + "대!!" + "아빠들 총출동!" · 총알 막기(피격 0 · 팅! +100점 피버 배율)와 팡파레 유지
    *           ④ PPL 버프 유지 시간 +25~30% — 김칩스·맨투맨 무적·수달크림 4.0/5.0/6.0 → 5.5/6.5/8.0초 · 우정한우 피버 4.5/6.0/8.0 → 6.0/8.0/10.0초 · 육진대 모임 6.0/7.0/8.0 → 7.5/9.0/10.5초 · 설명서(game_guide.jpg) 동기화 · 스플래시 버전 배지 v15.19
+   *    v15.20: 🚩 공식 가로 현수막 배리어 — '육.친.대!!' 아빠 스크럼의 개별 사각 깃발 7개(drawScrumFlag) 완전 삭제 →
+   *            입장 0.45초 정렬 후 7명 아빠가 앞쪽 가슴~배 높이에 공식 '육진대 · 육아에 진심인 대디' 파란 긴 가로 현수막(yukjindae_banner.png · 1800×300)을
+   *            화면 끝에서 끝까지 쫙~~ 펼쳐 들고(0.18초 가운데→양끝 펼침 + 사인파 살랑 펄럭임 + 시안·골드 방패 글로우) 내려오는 모든 적 총알을 팅! 팅! 막아냄 · 밸런스·강조 자막·팡파레 그대로 · 스플래시 버전 배지 v15.20
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2747,7 +2750,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.19</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.20</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3049,7 +3052,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.19';
+  var APP_VERSION = 'v15.20';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -3295,7 +3298,9 @@
   var SCRUM_SCORE = 100;        // 총알 1발 막을 때마다 +100점 (피버 배율 적용)
   var SCRUM_LINE_Y = 0.63;      // 스크럼 방어선 y 비율(화면 중하단 — 아빠 앞쪽)
   var SCRUM_KEYS = ['dad_mate_1', 'dad_casual', 'dad_mate_2', 'dad_mtm', 'dad_mate_3', 'dad_mate_4', 'dad_mate_1']; // 로드된 아빠 스프라이트 6종(7번째는 끝자리 반복)
-  var SCRUM_FLAG_COLORS = ['#2B7FFF', '#FFC83D']; // v15.19: 응원 깃발 색 — 짝수 파랑 · 홀수 황금
+  var SCRUM_BANNER_SRC = 'yukjindae_banner.png'; // v15.20: 공식 '육진대 · 육아에 진심인 대디' 파란 긴 가로 현수막 (1800×300 · 6:1)
+  var SCRUM_BANNER_RATIO = 6;                    // v15.20: 현수막 가로:세로 = 1800:300 → 화면 가로 전체 펼침
+  var SCRUM_BANNER_UNFURL = 0.18;                // v15.20: 정렬 직후 가운데에서 화면 끝까지 쫙~~ 펼쳐지는 시간(초)
   var SCRUM_CAPTION_SUB = '아빠들 총출동!';       // v15.19: 강조 자막 아래 한 줄 ("육." + 큰 "친." + "대!!" 위아래)
   var SCRUM_TOAST_TEXT = '🥚 육.친.대!! 아빠들 총출동!';
   // v15.16: 4인 분대 대열 — 앞줄 3명(왼쪽·가운데·오른쪽) + 뒷줄 가운데 1명 (서로 겹치지 않고 화면 안에 깔끔히)
@@ -4259,17 +4264,20 @@
   var imgDadMtm = new Image();    // v5: 육진대 맨투맨 변신 아빠
   var imgKid = new Image();
   var imgKidRun = new Image();   // v15.3: "엄마~!" 달려오는 파스텔 전신 SD 아이 캐릭터 (kid_run.png)
-  var imgMomOk = false, imgDadOk = false, imgDadMtmOk = false, imgKidOk = false, imgKidRunOk = false;
+  var imgScrumBanner = new Image(); // v15.20: 공식 '육진대 · 육아에 진심인 대디' 긴 가로 현수막 (yukjindae_banner.png)
+  var imgMomOk = false, imgDadOk = false, imgDadMtmOk = false, imgKidOk = false, imgKidRunOk = false, imgScrumBannerOk = false;
   imgMom.onload = function () { imgMomOk = true; };
   imgDad.onload = function () { imgDadOk = true; };
   imgDadMtm.onload = function () { imgDadMtmOk = true; };
   imgKid.onload = function () { imgKidOk = true; };
   imgKidRun.onload = function () { imgKidRunOk = true; };
+  imgScrumBanner.onload = function () { imgScrumBannerOk = true; };
   imgMom.src = 'mom_relax.jpg';
   imgDad.src = 'dad_casual.png';
   imgDadMtm.src = 'dad_mtm.png';
   imgKid.src = 'kid_cute.png';
   imgKidRun.src = 'kid_run.png';
+  imgScrumBanner.src = SCRUM_BANNER_SRC;
 
   // v12: 동료 아빠 4종 (서로 다른 얼굴 — dad_mate_1~4.png)
   var imgMate = {};
@@ -5639,7 +5647,7 @@
         it.x += it.vx * dt;
         it.y += it.vy * dt;
         // v15.19: 🥚 육.친.대!! 아빠 스크럼(인간 방패) — 입장 0.45초가 끝나 배리어가 켜지면 내려오는 모든 적 총알을 몸으로 팅! 팅! 막아냄 (피격 0 · +100점)
-        if (scrumBarrierOn() && it.y + it.r * 0.6 >= scrumLineY() && it.y <= scrumLineY() + 60 * G.sc) {
+        if (scrumBarrierOn() && it.y + it.r * 0.6 >= scrumBannerTop() && it.y <= scrumLineY() + 60 * G.sc) {
           blockShotByScrum(it);
           continue;
         }
@@ -5842,14 +5850,26 @@
     burstAt(it.x, Math.min(G.doorY - 8 * G.sc, it.y), it.color || '#FF8FB1', 4);
   }
 
-  // ======================= v15.19: 🥚 이스터에그 — '육.친.대!! 아빠 스크럼(인간 방패!)' =======================
-  //   모든 5종 PPL 버프(우정한우·김칩스·수달크림·맨투맨·육진대 모임) 획득 시 5% 확률(SCRUM_CHANCE) · 4.0초(SCRUM_TIME) 동안
+  // ======================= v15.19~v15.20: 🥚 이스터에그 — '육.친.대!! 아빠 스크럼(인간 방패!)' =======================
+  //   모든 5종 PPL 버프(우정한우·김칩스·수달크림·맨투맨·육진대 모임) 획득 시 10% 확률(SCRUM_CHANCE) · 4.0초(SCRUM_TIME) 동안
   //   육진대 아빠 7명(SCRUM_COUNT = 7)이 좌·우 바깥에서 0.45초(SCRUM_ENTER) 동안 우르르 달려와 화면 중하단 가로 1열 스크럼 →
-  //   파랑/황금 응원 깃발을 사인파로 펄럭이며 시안/골드 반투명 방패 에너지 띠로 내려오는 모든 적 총알을 몸으로 팅! 팅! 막아냄
+  //   v15.20: 정렬 후 공식 '육진대 · 육아에 진심인 대디' 파란 긴 가로 현수막(yukjindae_banner.png)을 가슴~배 높이에 화면 끝에서 끝까지 쫙~~ 펼쳐 들고
+  //   사인파로 살랑 펄럭이며 시안/골드 방패 글로우와 함께 내려오는 모든 적 총알을 팅! 팅! 막아냄
   //   (피격 0 · 황금 스파크 + +100점 피버 배율) + Canvas 강조 자막 "육." + 큰 "친."(1.45배) + "대!!" + 웅장한 팡파레
   function scrumLineY() { return G.H * SCRUM_LINE_Y; }
   // v15.19: 방패 배리어는 입장(SCRUM_ENTER 0.45초)이 끝난 뒤부터 가동
   function scrumBarrierOn() { return G.scrumT > 0 && (SCRUM_TIME - G.scrumT) >= SCRUM_ENTER; }
+  // v15.20: 아빠 키 · 공식 긴 가로 현수막 배치 — 정렬 후 앞쪽 가슴~배 높이에 화면 끝에서 끝까지 펼쳐 든다
+  function scrumDadH() { return Math.min(G.H * 0.17, 92 * G.sc); }
+  function scrumBannerRect() {
+    var W = G.W, dh = scrumDadH();
+    var bh = W / SCRUM_BANNER_RATIO;         // yukjindae_banner.png 1800×300 = 6:1 — 화면 가로 전체
+    // v15.20: 아빠 스프라이트는 큰 머리(위 45%) — 얼굴(턱)은 그대로 보이고 가슴~배 높이에서 현수막 윗선이 시작
+    var topY = scrumLineY() + dh * 0.30 - dh * 0.55;
+    var cy = topY + bh / 2;
+    return { x: 0, y: topY, w: W, h: bh, cy: cy, top: topY, bottom: topY + bh };
+  }
+  function scrumBannerTop() { return scrumBannerRect().top; }
   function playScrumFanfare() {
     // 웅장한 팡파레 — 도-미-솔-도 상승 + 3화음 + 팀파니
     var notes = [523.25, 659.25, 783.99, 1046.5];
@@ -5879,7 +5899,7 @@
     var pts = withFever(SCRUM_SCORE);
     G.score += pts;
     var clampX = Math.max(10 * sc, Math.min(G.W - 10 * sc, it.x));
-    var sy = scrumLineY() - 4 * sc;
+    var sy = scrumBannerTop() + 4 * sc; // v15.20: 현수막 윗선에서 팅!
     // 황금 스파크 파티클
     burstAt(clampX, sy, '#FFD166', 6);
     for (var i = 0; i < 5; i++) {
@@ -5913,41 +5933,46 @@
     var enterE = 1 - Math.pow(1 - enterP, 3); // easeOutCubic — 좌·우 바깥에서 우르르 달려와 화면 중하단 가로 1열 정렬
     var n = SCRUM_COUNT;
     var slot = W / n;
-    var dh = Math.min(H * 0.17, 92 * sc);
+    var dh = scrumDadH();
 
-    // 1) v15.19: 시안/골드 반투명 방패 에너지 띠 — 배리어가 켜진 뒤부터 (화면 가로 전체)
+    // 1) v15.20: 시안/골드 반투명 방패 글로우 띠 — 정렬되면 현수막과 함께 가운데에서 양끝으로 쫙 펼쳐진다
+    var bAlpha = 0, unfurlP = 0, unfurlE = 0;
+    var bRect = scrumBannerRect();
     if (barrierOn) {
-      var bAlpha = Math.min(1, Math.max(0, (t - SCRUM_ENTER) / 0.15));
+      bAlpha = Math.min(1, Math.max(0, (t - SCRUM_ENTER) / 0.15));
+      unfurlP = Math.max(0, Math.min(1, (t - SCRUM_ENTER) / SCRUM_BANNER_UNFURL));
+      unfurlE = 1 - Math.pow(1 - unfurlP, 3);
+      var bbTop = bRect.top - 11 * sc;
+      var bbH = bRect.h + 22 * sc;
+      var bbHalf = (W / 2) * unfurlE;
       ctx.save();
       ctx.globalAlpha = alpha * bAlpha;
-      var bandTop = lineY - 17 * sc;
-      var bandH = 34 * sc;
-      var bg = ctx.createLinearGradient(0, bandTop, 0, bandTop + bandH);
+      var bg = ctx.createLinearGradient(0, bbTop, 0, bbTop + bbH);
       bg.addColorStop(0, 'rgba(120, 240, 255, 0.12)');
       bg.addColorStop(0.42, 'rgba(120, 240, 255, 0.46)');
       bg.addColorStop(0.58, 'rgba(255, 214, 102, 0.52)');
       bg.addColorStop(1, 'rgba(255, 214, 102, 0.12)');
       ctx.fillStyle = bg;
-      ctx.fillRect(0, bandTop, W, bandH);
+      ctx.fillRect(W / 2 - bbHalf, bbTop, bbHalf * 2, bbH);
       ctx.lineWidth = 2.4 * sc;
       ctx.strokeStyle = 'rgba(140, 250, 255, ' + (0.7 + 0.3 * Math.sin(t * 14)).toFixed(3) + ')';
       ctx.beginPath();
-      for (var x = 0; x <= W; x += 6 * sc) {
-        var yy = lineY - 15 * sc + Math.sin(x * 0.06 / sc + t * 12) * 3 * sc;
-        if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+      for (var spx = W / 2 - bbHalf; spx <= W / 2 + bbHalf; spx += 6 * sc) {
+        var spy = bbTop + 3 * sc + Math.sin(spx * 0.06 / sc + t * 12) * 2.6 * sc;
+        if (spx === W / 2 - bbHalf) ctx.moveTo(spx, spy); else ctx.lineTo(spx, spy);
       }
       ctx.stroke();
       ctx.strokeStyle = 'rgba(255, 224, 102, 0.85)';
       ctx.beginPath();
-      for (var x2 = 0; x2 <= W; x2 += 6 * sc) {
-        var yy2 = lineY + 13 * sc + Math.sin(x2 * 0.05 / sc - t * 10) * 3 * sc;
-        if (x2 === 0) ctx.moveTo(x2, yy2); else ctx.lineTo(x2, yy2);
+      for (var spx2 = W / 2 - bbHalf; spx2 <= W / 2 + bbHalf; spx2 += 6 * sc) {
+        var spy2 = bbTop + bbH - 3 * sc + Math.sin(spx2 * 0.05 / sc - t * 10) * 2.6 * sc;
+        if (spx2 === W / 2 - bbHalf) ctx.moveTo(spx2, spy2); else ctx.lineTo(spx2, spy2);
       }
       ctx.stroke();
       ctx.restore();
     }
 
-    // 2) v15.19: 육진대 아빠 7명 — 좌·우 바깥에서 우르르 달려와 가로 1열 스크럼 + 파랑/황금 응원 깃발 펄럭!
+    // 2) v15.19: 육진대 아빠 7명 — 좌·우 바깥에서 우르르 달려와 가로 1열 스크럼 (v15.20: 개별 깃발 삭제 → 아래에서 긴 가로 현수막을 함께 펼쳐 든다)
     var half = Math.ceil(n / 2);
     for (var i = 0; i < n; i++) {
       var tx = slot * (i + 0.5);
@@ -5989,10 +6014,12 @@
         rr(ctx, bx - dh * 0.24, y - dh * 0.82, dh * 0.48, dh * 0.8, dh * 0.16);
         ctx.fill();
       }
-      // v15.19: 응원 깃발 — 아빠 손에 파랑/황금 깃발을 쥐여주고 사인파로 신나게 펄럭이며 등장·유지!
-      drawScrumFlag(ctx, bx + (fromLeft ? dw * 0.30 : -dw * 0.30), y - dh * 0.50, dh * 0.56,
-        SCRUM_FLAG_COLORS[i % SCRUM_FLAG_COLORS.length], t * 13 + i * 1.15, sc, fromLeft ? 1 : -1, alpha);
       ctx.restore();
+    }
+
+    // 2-b) v15.20: 공식 '육진대 · 육아에 진심인 대디' 긴 가로 현수막 — 정렬 후 가운데에서 화면 끝까지 쫙~~ 펼쳐 들고 적 총알을 팅! 팅! 막아냄
+    if (barrierOn && unfurlE > 0) {
+      drawScrumBanner(ctx, sc, t, alpha, unfurlE, bRect);
     }
 
     // 3) 막은 순간의 황금 스파크 링
@@ -6070,52 +6097,74 @@
     }
   }
 
-  // v15.19: 응원 깃발 — 깃대를 손에 쥐고 사인파로 펄럭이는 깃발 천 (파랑·황금)
-  function drawScrumFlag(ctx, hx, hy, len, color, waveT, sc, dir, alpha) {
-    var sway = Math.sin(waveT * 0.7) * 0.22;         // 깃대 좌우 흔들기
-    var poleLen = len * 1.28;
-    var ang = sway + dir * 0.18;                     // 바깥쪽으로 살짝 기울임
-    var px = hx + Math.sin(ang) * poleLen;
-    var py = hy - Math.cos(ang) * poleLen;
-    var L = len * 1.02, hgt = len * 0.62, seg = 8, amp = len * 0.17;
+  // v15.20: 공식 '육진대 · 육아에 진심인 대디' 긴 가로 현수막 배리어 —
+  //   가운데에서 화면 끝까지 쫙~~ 펼쳐 들고(unfurlE) 사인파로 살랑 펄럭이며(조각별 사인파+기울임) 시안·골드 방패 글로우!
+  function drawScrumBanner(ctx, sc, t, alpha, unfurlE, bRect) {
+    var W = G.W;
+    var bh = bRect.h, bw = bRect.w;
+    var halfW = (bw / 2) * unfurlE;
+    if (halfW <= 0.5) return;
+    var x0 = W / 2 - halfW, x1 = W / 2 + halfW;
+    var im = imgScrumBanner;
+    var iw = (im && im.naturalWidth) || 1800, ih = (im && im.naturalHeight) || 300;
+    var okBanner = !!(im && imgScrumBannerOk && iw > 0 && ih > 0);
+    var slices = 16;
+    var sliceW = (x1 - x0) / slices;
+    var waveAmp = 2.4 * sc;                        // 살랑바람 펄럭임
+    var bobY = Math.sin(t * 5.4) * 1.4 * sc;       // 아빠들 손 따라 살짝 들썩
+    var glowA = 0.72 + 0.28 * Math.sin(t * 14);    // 시안 방패 글로우 반짝
     ctx.save();
     ctx.globalAlpha = alpha;
-    // 깃대
-    ctx.strokeStyle = '#F5F0E0';
-    ctx.lineWidth = 2.2 * sc;
-    ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(px, py); ctx.stroke();
-    // 깃발 천 — 사인파 펄럭임
+    // 시안 방패 글로우 (현수막 뒤 은은한 빛)
+    ctx.save();
+    ctx.shadowColor = 'rgba(120, 240, 255, ' + glowA.toFixed(3) + ')';
+    ctx.shadowBlur = 18 * sc;
+    ctx.fillStyle = 'rgba(60, 150, 255, 0.28)';
+    ctx.fillRect(x0, bRect.top + bobY, x1 - x0, bh);
+    ctx.restore();
+    // 현수막 천 — 16조각으로 나눠 사인파 펄럭임 (화면 밖으로 잘리지 않게 가장자리는 잔잔히)
+    for (var s = 0; s < slices; s++) {
+      var sx = x0 + s * sliceW;
+      var u = Math.max(0, Math.min(1, (sx + sliceW / 2) / bw));
+      var edge = Math.sin(Math.PI * u);
+      var ph = u * 6.6 - t * 8.2;
+      var wave = Math.sin(ph) * waveAmp * (0.35 + 0.65 * edge);
+      var tilt = Math.cos(ph) * 0.045 * (0.35 + 0.65 * edge);
+      var srcX = (sx / bw) * iw, srcW = (sliceW / bw) * iw;
+      ctx.save();
+      ctx.translate(sx + sliceW / 2, bRect.cy + bobY + wave);
+      ctx.rotate(tilt);
+      if (okBanner) {
+        ctx.drawImage(im, srcX, 0, srcW + (s < slices - 1 ? 1 : 0), ih, -sliceW / 2 - 0.5, -bh / 2, sliceW + 1.0, bh);
+      } else {
+        // 이미지 로드 전/실패 폴백 — 같은 파란 그라데이션 띠
+        var fg = ctx.createLinearGradient(-sliceW / 2, 0, sliceW / 2, 0);
+        fg.addColorStop(0, '#2C99F8'); fg.addColorStop(1, '#1163DB');
+        ctx.fillStyle = fg;
+        ctx.fillRect(-sliceW / 2 - 0.5, -bh / 2, sliceW + 1.0, bh);
+      }
+      ctx.restore();
+    }
+    // 맨 위 시안 · 맨 아래 골드 방패 에너지 하이라이트 (현수막 물결을 따라)
+    ctx.save();
+    ctx.lineWidth = 2 * sc;
+    ctx.strokeStyle = 'rgba(160, 250, 255, ' + glowA.toFixed(3) + ')';
     ctx.beginPath();
-    for (var s = 0; s <= seg; s++) {
-      var u = s / seg;
-      var fx = px + dir * L * u;
-      var fy = py + Math.sin(waveT + u * 4.2) * amp * u;
-      if (s === 0) ctx.moveTo(fx, fy); else ctx.lineTo(fx, fy);
+    for (var w1 = 0; w1 <= slices; w1++) {
+      var u1 = w1 / slices, xx1 = x0 + (x1 - x0) * u1;
+      var ry1 = bRect.top + bobY + Math.sin(u1 * 6.6 - t * 8.2) * waveAmp * (0.35 + 0.65 * Math.sin(Math.PI * u1)) - 1.5 * sc;
+      if (w1 === 0) ctx.moveTo(xx1, ry1); else ctx.lineTo(xx1, ry1);
     }
-    for (var s2 = seg; s2 >= 0; s2--) {
-      var u2 = s2 / seg;
-      var fx2 = px + dir * L * u2;
-      var fy2 = py + hgt + Math.sin(waveT + u2 * 4.2) * amp * u2;
-      ctx.lineTo(fx2, fy2);
-    }
-    ctx.closePath();
-    var fgrad = ctx.createLinearGradient(px, py, px + dir * L, py + hgt);
-    if (color === '#FFC83D') {
-      fgrad.addColorStop(0, '#FFE98A'); fgrad.addColorStop(0.5, '#FFC83D'); fgrad.addColorStop(1, '#F59F0A');
-    } else {
-      fgrad.addColorStop(0, '#7FC4FF'); fgrad.addColorStop(0.5, '#2B7FFF'); fgrad.addColorStop(1, '#1650B0');
-    }
-    ctx.fillStyle = fgrad;
-    ctx.fill();
-    ctx.lineWidth = 1.6 * sc;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
     ctx.stroke();
-    // 깃발 가운데 작은 흰 별 엠블럼
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.strokeStyle = 'rgba(255, 224, 102, 0.9)';
     ctx.beginPath();
-    ctx.arc(px + dir * L * 0.45, py + hgt * 0.5 + Math.sin(waveT + 2.1) * amp * 0.45, len * 0.11, 0, Math.PI * 2);
-    ctx.fill();
+    for (var w2 = 0; w2 <= slices; w2++) {
+      var u2 = w2 / slices, xx2 = x0 + (x1 - x0) * u2;
+      var ry2 = bRect.bottom + bobY + Math.sin(u2 * 6.6 - t * 8.2) * waveAmp * (0.35 + 0.65 * Math.sin(Math.PI * u2)) + 1.5 * sc;
+      if (w2 === 0) ctx.moveTo(xx2, ry2); else ctx.lineTo(xx2, ry2);
+    }
+    ctx.stroke();
+    ctx.restore();
     ctx.restore();
   }
 
@@ -9299,7 +9348,7 @@
     for (var i = 0; i < G.items.length; i++) {
       drawItem(ctx, G.items[i], sc);
     }
-    if (G.scrumT > 0) drawScrum(ctx, sc); // v15.18: 🥚 육진대 아빠 스크럼(인간 방패) — 적 총알 위에 방패 띠·아빠 7명
+    if (G.scrumT > 0) drawScrum(ctx, sc); // v15.20: 🥚 육진대 아빠 스크럼 — 적 총알 위에 공식 긴 가로 현수막 배리어·아빠 7명
     if (G.kid) drawKid(ctx, sc); // v15.1: "엄마~!" 달려가는 아이 (아이템 위에 그려 한눈에 띄게)
     drawAutoShots(ctx, sc);
     drawDad(ctx, sc);
