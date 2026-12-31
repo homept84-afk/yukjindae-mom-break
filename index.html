@@ -124,6 +124,13 @@
    *           ⑧ 보스 격파 퇴장 연출 1.80초 → 3.10초 — 12단 연쇄 폭발(파티클 밀도 ↑) + 최후의 발악 총알 난사(실제 피격 판정 레드 소형 탄 -5% · 3웨이브 · 방사/부채 반으로 명확한 틈새 · 피날레에 전부 정화)
    *              + 5종 퇴장 테마 랜덤(3연전 인접 중복 X): electric 전기 번개 아크·파지직 / ice 얼음 결정·서리 / fire 화염·불티 / bottle 젖병·우유방울 / dishes 비눗방울·접시설거지 + 라벨 팝업
    *           ⑨ 보스 PHASE 2 (HP 50% 이하) — '⚠️ PHASE 2! 보스 폭주!' 배너·알림음·붉은 오라 맥동 강화 · 공격 쿨다운 ×0.72(28%↓) · 탄막 +2발(최대 5갈래) · 탄각 ×1.25 · 좌우 이동 +25% (5종 보스 공통)
+   *    v15.17: ① 필살기 컷인 3종 랜덤 로테이션(연속 중복 방지!) — #1 계단 아이들 "육.진.대!"(2.25초 · 기존 그대로! ult_cutin.webp/.gif/ult_cutin.m4a 원본 MD5 유지)
+   *              #2 소모임 단체 실사 영상(ult_cutin_2.webp/.jpg/.m4a · 원본 3.79초 그대로 — 동작·음성이 끝까지 이어져 트림 없음 · 16:9 와이드 프레임)
+   *              #3 9/19 용산가족공원 소모임 애니메이션(ult_cutin_3.webp/.jpg · 3.0초 · 음성은 기존 ult_cutin.m4a 재사용 · 16:9 와이드 프레임)
+   *              · 순수 <audio> 재생 유지(createMediaElementSource 0) · 컷인 중 스킵 불가 유지 · 컷인마다 길이 G.ultCutinDur로 동적 관리
+   *           ② 필살기 폭발 이펙트 대폭 강화 — 기존 1945 3종(편대 폭격·기가 빔·화염 기폭탄) 위에 전기 번개 아크 + 얼음 파편 + 색종이 폭죽 + 반짝 별이 매 발동마다 랜덤 위치·개수로 팡팡!
+   *           ③ 일반 스크롤 배경 3종 추가(같은 파스텔 수채화 탑다운 480×854) — bg_yongsan.jpg 용산가족공원 · bg_camping.jpg 파주 해브펀 캠핑장 · bg_worldking.jpg 월드킹 → 기존 8종과 합쳐 총 11종 랜덤 풀(한 판 6장 중복 없이)
+   *           ④ 스플래시 버전 배지 v15.17
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2445,6 +2452,12 @@
   }
   .ult-cutin[hidden] { display: none; }
   @keyframes ultDimIn { from { opacity: 0; } to { opacity: 1; } }
+  /* v15.17: 필살기 컷인 3종 — #2(소모임 실사)·#3(용산가족공원 애니메이션)은 16:9 와이드 프레임 + 자체 문구 오버레이 숨김 */
+  .ult-cutin-frame.is-wide { aspect-ratio: 16 / 9; }
+  .ult-cutin-frame.is-wide .ult-cutin-glow { box-shadow: inset 0 0 42px rgba(255, 190, 60, 0.5), inset 0 -26px 30px rgba(10, 18, 44, 0.26); }
+  .ult-cutin.no-text .ult-cutin-title,
+  .ult-cutin.no-text .ult-cutin-sub,
+  .ult-cutin.no-text .ult-cutin-sub2 { display: none; }
   .ult-cutin-frame {
     position: relative;
     width: 94%;
@@ -2616,7 +2629,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.16</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.17</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -2882,7 +2895,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.16';
+  var APP_VERSION = 'v15.17';
   // v15.8: 시작하기 → 3.0초 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 3초가 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   var LOADING_TIP_TIME = 3.0;
   // v15.5: 지역 7개 — 부울경 삭제 → 충청 · 전라 · 경상 추가 (기존 저장값 '부울경'은 normalizeRegion에서 '경상'으로 자동 매핑)
@@ -3226,9 +3239,18 @@
   function ultGainCombo() { return isUltLateStage() ? (ULT_GAIN_COMBO * ULT_LATE_MULT) : ULT_GAIN_COMBO; }
   function ultGainBuff() { return isUltLateStage() ? (ULT_GAIN_BUFF * ULT_LATE_MULT) : ULT_GAIN_BUFF; }
   function ultGainBoss() { return isUltLateStage() ? ULT_GAIN_BOSS : 0; }
-  var ULT_CUTIN = 2.25;      // 실사 컷인 영상 길이(초)
+  var ULT_CUTIN = 2.25;      // 실사 컷인 #1 영상 길이(초) — v15.17: 컷인마다 길이가 달라 G.ultCutinDur(기본 ULT_CUTIN)를 사용
   var ULT_BLAST_TIME = 1.15; // v8: 컷인 종료 후 1945 오락실 스타일 필살기 폭발 연출 길이(초, 1.0~1.2)
   var ULT_KINDS = ['squadron', 'gigabeam', 'firebomb']; // v8: 랜덤 3종 필살기
+  // v15.17: 필살기 컷인 3종 랜덤 로테이션 — 연속 중복 방지(G.lastUltCutinId 제외) · 컷인마다 길이·오디오·프레임 비율이 다르다
+  var ULT_CUTIN_DEFS = [
+    // #1 (기존 유지): 계단 아이들 "육.진.대!" · 2.25초 · 상단 문구 오버레이 · 640×418
+    { id: 1, motion: ['ult_cutin.webp', 'ult_cutin.gif'], poster: 'ult_cutin_poster.jpg', audio: 'ult_cutin.m4a', dur: 2.25, overlay: true, wide: false },
+    // #2 (신규 실사): 소모임 단체 영상 — 원본 3.79초 그대로(팔 흔들기 동작·목소리가 끝까지 이어져 트림 없음) · 16:9
+    { id: 2, motion: ['ult_cutin_2.webp'], poster: 'ult_cutin_2.jpg', audio: 'ult_cutin_2.m4a', dur: 3.78, overlay: false, wide: true },
+    // #3 (신규 애니메이션): 9/19 용산가족공원 소모임 — 3.0초 · 음성은 기존 ult_cutin.m4a 재사용 · 16:9
+    { id: 3, motion: ['ult_cutin_3.webp'], poster: 'ult_cutin_3.jpg', audio: 'ult_cutin.m4a', dur: 3.00, overlay: false, wide: true }
+  ];
   var ULT_POPUPS = {
     squadron: '✈️ 육진대 편대 융단 폭격!!',
     gigabeam: '⚡ 초거대 기가 빔!!',
@@ -3298,15 +3320,16 @@
   ];
   var BOSS_COUNT = BOSS_SEQ.length;
 
-  // v15.5: 스테이지별 랜덤 스크롤 배경 8종 — 매 판 8종을 섞어 6스테이지에 중복 없이 6장 랜덤 배정
-  var BG_THEMES = ['jungle', 'desert', 'city', 'ocean', 'home', 'kitchen', 'snow', 'park'];
+  // v15.5: 스테이지별 랜덤 스크롤 배경 8종 — v15.17: 실제 소모임 장소 파스텔 수채화 3종(용산가족공원·파주 해브펀 캠핑장·월드킹) 추가 → 총 11종 풀!
+  var BG_THEMES = ['jungle', 'desert', 'city', 'ocean', 'home', 'kitchen', 'snow', 'park', 'yongsan', 'camping', 'worldking'];
   var BG_SRC = {
     jungle: 'bg_jungle.jpg', desert: 'bg_desert.jpg', city: 'bg_city.jpg',
     ocean: 'bg_ocean.jpg', home: 'bg_home.jpg', kitchen: 'bg_kitchen.jpg',
-    snow: 'bg_snow.jpg', park: 'bg_park.jpg'
+    snow: 'bg_snow.jpg', park: 'bg_park.jpg',
+    yongsan: 'bg_yongsan.jpg', camping: 'bg_camping.jpg', worldking: 'bg_worldking.jpg'
   };
-  var BG_NAMES = { jungle: '정글', desert: '사막', city: '도시', ocean: '바다', home: '거실', kitchen: '주방', snow: '눈밭', park: '놀이공원' };
-  var BG_PER_RUN = 6;          // v15.5: 한 판 6스테이지에 중복 없이 6장 랜덤 선택 (8종 풀)
+  var BG_NAMES = { jungle: '정글', desert: '사막', city: '도시', ocean: '바다', home: '거실', kitchen: '주방', snow: '눈밭', park: '놀이공원', yongsan: '용산가족공원', camping: '파주 해브펀 캠핑장', worldking: '월드킹' };
+  var BG_PER_RUN = 6;          // v15.5: 한 판 6스테이지에 중복 없이 6장 랜덤 선택 (v15.17: 11종 풀에서)
   var BG_ASPECT = 854 / 480;   // 배경 이미지 세로/가로 비율 (480×854)
   var BG_FADE_TIME = 0.8;      // 스테이지 전환 크로스페이드(초)
 
@@ -3446,6 +3469,12 @@
   var ULT_MOTION_SRCS = ['ult_cutin.webp', 'ult_cutin.gif'];
   var ultPoster = $('ult-poster');
   var ultAudio = $('ult-audio');
+  // v15.17: 컷인 포스터 3장 미리 로드(폴백 시 깜빡임 0)
+  (function preloadUltPosters() {
+    for (var up = 0; up < ULT_CUTIN_DEFS.length; up++) {
+      try { var pim = new Image(); pim.src = ULT_CUTIN_DEFS[up].poster; } catch (e0) {}
+    }
+  })();
   // v15.9: 필살기 "육.진.대~!" 음성 — v15.6과 동일한 순수 <audio> 네이티브 직접 재생 (volume 1.0 · muted false)
   var pplCutin = $('ppl-cutin');
   var pplBand = $('ppl-band');
@@ -4205,6 +4234,10 @@
     ultShield: 0,
     ultKind: '',
     lastUltKind: '',
+    // v15.17: 필살기 컷인 3종 랜덤 로테이션 상태
+    ultCutinId: 0,
+    lastUltCutinId: 0,
+    ultCutinDur: 2.25,
     ultBlast: null,
     ultPopup: null,
     boss: null,
@@ -4235,7 +4268,7 @@
     goldSpawned: GOLD_BOX_TIMES.map(function () { return false; }),
     goldKills: 0,
     bgScroll: 0,
-    bgPlan: ['jungle', 'desert', 'city', 'ocean', 'home', 'kitchen', 'snow', 'park'],
+    bgPlan: ['jungle', 'desert', 'city', 'ocean', 'home', 'kitchen', 'snow', 'park', 'yongsan', 'camping', 'worldking'],
     bgCur: '',
     bgPrev: '',
     bgFade: 1
@@ -4780,6 +4813,8 @@
     G.ultShield = 0;
     G.ultKind = '';
     G.lastUltKind = '';
+    G.ultCutinId = 0;
+    G.ultCutinDur = ULT_CUTIN; // v15.17: 이번 판 첫 컷인은 기본 길이에서 시작해 fireUlt 때 컷인별 길이로 세팅
     G.ultBlast = null;
     G.ultPopup = null;
     G.boss = null;
@@ -6225,6 +6260,20 @@
     fireUlt();
   }
 
+  // v15.17: 필살기 컷인 3종 중 직전 컷인(G.lastUltCutinId)을 제외하고 랜덤 선택 — 연속 중복 0
+  function pickUltCutin() {
+    var pool = [];
+    for (var i = 0; i < ULT_CUTIN_DEFS.length; i++) {
+      if (ULT_CUTIN_DEFS[i].id !== G.lastUltCutinId) pool.push(ULT_CUTIN_DEFS[i]);
+    }
+    if (!pool.length) pool = ULT_CUTIN_DEFS.slice();
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function ultCutinDefById(id) {
+    for (var i = 0; i < ULT_CUTIN_DEFS.length; i++) if (ULT_CUTIN_DEFS[i].id === id) return ULT_CUTIN_DEFS[i];
+    return ULT_CUTIN_DEFS[0];
+  }
+
   function fireUlt() {
     G.ult = 0;
     G.ultActive = true;
@@ -6237,37 +6286,56 @@
     hidePplCutin();
     hideMomCutin();
     if (btnUlt) btnUlt.classList.remove('nudge');
+    // v15.17: 컷인 3종 랜덤 로테이션 — 컷인별 길이·프레임 비율·오디오가 다르다
+    var cut = pickUltCutin();
+    G.ultCutinId = cut.id;
+    G.lastUltCutinId = cut.id;
+    G.ultCutinDur = cut.dur;
     updateUltUI();
-    // 실사 컷인 표시 + 재생
+    // 컷인 표시 + 재생
     if (ultCutin) {
       ultCutin.hidden = false;
       ultCutin.classList.remove('show');
+      ultCutin.classList.toggle('no-text', !cut.overlay); // #2/#3: 영상 자체에 문구가 있어 "육·진·대!!" 오버레이 숨김
       void ultCutin.offsetWidth;
       ultCutin.classList.add('show');
     }
-    if (ultPoster) ultPoster.hidden = true;
-    if (ultFrame) ultFrame.classList.remove('is-poster');
-    playUltMedia();
+    if (ultFrame) {
+      ultFrame.classList.remove('is-poster');
+      ultFrame.classList.toggle('is-wide', !!cut.wide); // #2/#3: 16:9 와이드 프레임
+    }
+    if (ultPoster) {
+      ultPoster.hidden = true;
+      try { ultPoster.src = cut.poster; } catch (e1) {}
+    }
+    playUltMedia(cut);
     setBgmDuck(true); // v15.4/v15.9: 실사 필살기 "육.진.대!" 컷인 재생 중 BGM을 25%로 잠시 낮춤 (v15.6과 동일 · 자연 복귀)
     try { if (navigator.vibrate) navigator.vibrate([40, 30, 90]); } catch (e) {}
   }
 
-  function playUltMedia() {
+  function playUltMedia(cut) {
+    if (!cut) cut = ultCutinDefById(G.ultCutinId);
     if (ultFrame) ultFrame.classList.remove('is-poster');
     if (ultPoster) ultPoster.hidden = true;
-    // 움직이는 실사 컷인(애니메이션 WebP → GIF 순서 폴백, 둘 다 아니면 포스터)을 처음부터 다시 재생
+    // 움직이는 컷인(애니메이션 WebP → 폴백 목록 순서, 다 아니면 포스터)을 처음부터 다시 재생
     if (ultMotion) {
       ultMotionStage = 0;
       try {
         ultMotion.src = '';
-        ultMotion.src = ULT_MOTION_SRCS[0];
+        ultMotion.src = (cut.motion && cut.motion[0]) || ULT_MOTION_SRCS[0];
       } catch (e) {}
     } else {
       fallbackToPoster();
     }
-    // v15.9: 원본 "육.진.대!" 음성 — v15.6과 동일하게 <audio> 네이티브 직접 재생 (volume 1.0 · muted false)
+    // v15.9/v15.17: 원본 "육.진.대!" 음성 — 순수 <audio> 네이티브 직접 재생 (volume 1.0 · muted false · 컷인별 오디오 파일)
     if (soundOn && ultAudio) {
       try {
+        var wantAudio = cut.audio || 'ult_cutin.m4a';
+        if (ultAudio.getAttribute('data-src') !== wantAudio) {
+          ultAudio.setAttribute('data-src', wantAudio);
+          ultAudio.src = wantAudio;
+          try { if (ultAudio.load) ultAudio.load(); } catch (el) {}
+        }
         ultAudio.pause();
         ultAudio.currentTime = 0;
         ultAudio.volume = 1;
@@ -6279,9 +6347,11 @@
   }
 
   function onUltMotionError() {
-    if (ultMotionStage === 0) {
-      ultMotionStage = 1;
-      try { if (ultMotion) ultMotion.src = ULT_MOTION_SRCS[1]; } catch (e) {}
+    var cut = ultCutinDefById(G.ultCutinId);
+    var list = (cut && cut.motion) ? cut.motion : ULT_MOTION_SRCS;
+    if (ultMotionStage + 1 < list.length) {
+      ultMotionStage += 1;
+      try { if (ultMotion) ultMotion.src = list[ultMotionStage]; } catch (e) {}
     } else {
       fallbackToPoster();
     }
@@ -6294,9 +6364,12 @@
     if (ultPoster) {
       ultPoster.hidden = false;
       try {
+        var pdur = (G.ultCutinDur || ULT_CUTIN) + 's';
         ultPoster.style.animation = 'none';
         void ultPoster.offsetWidth;
         ultPoster.style.animation = '';
+        ultPoster.style.animationDuration = pdur; // v15.17: 컷인 길이에 맞춰 포스터 줌 지속시간 동기화
+        ultPoster.style.webkitAnimationDuration = pdur;
       } catch (e) {}
     }
   }
@@ -6309,12 +6382,20 @@
     if (ultCutin) {
       ultCutin.hidden = true;
       ultCutin.classList.remove('show');
+      ultCutin.classList.remove('no-text');
     }
-    if (ultFrame) ultFrame.classList.remove('is-poster');
-    if (ultPoster) ultPoster.hidden = true;
+    if (ultFrame) {
+      ultFrame.classList.remove('is-poster');
+      ultFrame.classList.remove('is-wide');
+    }
+    if (ultPoster) {
+      ultPoster.hidden = true;
+      try { ultPoster.style.animationDuration = ''; ultPoster.style.webkitAnimationDuration = ''; } catch (e5) {}
+    }
   }
 
   function updateUltSequence(dt) {
+    var dur = G.ultCutinDur || ULT_CUTIN; // v15.17: 컷인별 길이 (2.25 / 3.78 / 3.00초)
     G.ultT += dt;
     checkMomCutin(); // v13: 필살기 컷인 중 임계치를 뚫어도 놓치지 않게 감지(큐)만 해 둔다 — 컷인 표시는 필살기 끝나고
     if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 2.2);
@@ -6325,9 +6406,9 @@
         try { mOk = !!(ultMotion && ultMotion.complete && ultMotion.naturalWidth > 0); } catch (e) { mOk = false; }
         if (!mOk) fallbackToPoster();
       }
-      if (G.ultT >= ULT_CUTIN) {
+      if (G.ultT >= dur) {
         G.ultImpacted = true;
-        G.ultT = ULT_CUTIN;
+        G.ultT = dur;
         hideUltCutin();
         stopUltMedia();
         setBgmDuck(false); // v15.4: 컷인 종료 → BGM을 원래 볼륨으로 자연 복귀
@@ -6336,7 +6417,7 @@
     }
     updateBossPassive(dt);
     updateFx(dt);
-    if (G.ultImpacted && G.ultT >= ULT_CUTIN + ULT_BLAST_TIME) {
+    if (G.ultImpacted && G.ultT >= dur + ULT_BLAST_TIME) {
       G.ultActive = false;
       G.ultBlast = null;
       G.ultPopup = null;
@@ -6448,6 +6529,7 @@
         });
       }
     }
+    blast.extras = buildUltExtras(W, H, sc); // v15.17: 전기 아크·얼음 파편·색종이 폭죽·별 스파클 추가
     G.ultBlast = blast;
     // 화면 상단 팝업 (폭발 VFX 위에 마지막으로 다시 그린다)
     var p = addPopup(W / 2, Math.max(56 * sc, H * 0.12), ULT_POPUPS[kind], ULT_POPUP_COLORS[kind], 21);
@@ -6458,11 +6540,11 @@
 
   function ultParticleBurst(cx, cy) {
     var sc = G.sc;
-    var cols = ['#FFD166', '#FFE08A', '#FF8FB1', '#FF9F43', '#7FBEFF', '#FFF3B0'];
-    var shapes = ['star', 'heart', 'flame', 'dot'];
+    var cols = ['#FFD166', '#FFE08A', '#FF8FB1', '#FF9F43', '#7FBEFF', '#FFF3B0', '#7EE0C3', '#C8A8FF'];
+    var shapes = ['star', 'heart', 'flame', 'dot', 'confetti']; // v15.17: 알록달록 색종이 조각 추가
     var i;
-    for (i = 0; i < 64; i++) {
-      var a = (i / 64) * Math.PI * 2 + Math.random() * 0.25;
+    for (i = 0; i < 80; i++) {
+      var a = (i / 80) * Math.PI * 2 + Math.random() * 0.25;
       var sp = 260 + Math.random() * 520;
       G.particles.push({
         x: cx + Math.cos(a) * 10 * sc,
@@ -6474,10 +6556,12 @@
         color: cols[i % cols.length],
         shape: shapes[i % shapes.length],
         size: (7 + Math.random() * 8) * sc,
+        rot: Math.random() * 6.28,
+        vr: (Math.random() - 0.5) * 14,
         noGravity: true
       });
     }
-    for (var j = 0; j < 28; j++) {
+    for (var j = 0; j < 40; j++) {
       G.particles.push({
         x: Math.random() * G.W,
         y: Math.random() * G.H,
@@ -6486,11 +6570,93 @@
         life: 0,
         max: 0.5 + Math.random() * 0.5,
         color: cols[Math.floor(Math.random() * cols.length)],
-        shape: (j % 3 === 0) ? 'flame' : ((j % 3 === 1) ? 'star' : 'heart'),
+        shape: (j % 4 === 0) ? 'flame' : ((j % 4 === 1) ? 'star' : ((j % 4 === 2) ? 'heart' : 'confetti')),
         size: (6 + Math.random() * 7) * sc,
+        rot: Math.random() * 6.28,
+        vr: (Math.random() - 0.5) * 14,
         noGravity: true
       });
     }
+  }
+
+  // ======================= v15.17: 필살기 다채로운 추가 이펙트 =======================
+  // 기존 1945 3종(편대·기가 빔·화염) 위에 전기 번개 아크 · 얼음 파편 · 색종이 폭죽 · 반짝 별을
+  // 발동할 때마다 랜덤한 위치·개수·각도로 팡팡 터뜨린다 (매번 다른 느낌!)
+  function buildUltExtras(W, H, sc) {
+    var ex = { arcs: [], shards: [], confetti: [], bursts: [], stars: [] };
+    var i, a;
+    // ⚡ 전기 번개 아크 6~8개 — 화면 곳곳에서 지그재그로튀는 번개
+    var arcN = 6 + Math.floor(Math.random() * 3);
+    for (i = 0; i < arcN; i++) {
+      ex.arcs.push({
+        x: W * (0.05 + Math.random() * 0.90),
+        y: H * (0.05 + Math.random() * 0.62),
+        ang: Math.random() * Math.PI * 2,
+        len: (52 + Math.random() * 86) * sc,
+        segs: 4 + Math.floor(Math.random() * 3),
+        delay: 0.04 + Math.random() * 0.78,
+        life: 0.16 + Math.random() * 0.14,
+        seed: Math.random() * 20,
+        width: (2.0 + Math.random() * 1.6) * sc,
+        color: ['#7FF4FF', '#FFE66D', '#FFFFFF', '#A8C8FF'][i % 4]
+      });
+    }
+    // ❄️ 얼음 파편 18~24개 — 얼음 결정(삼각)·서리 별이 사방으로 흩날림
+    var shardN = 18 + Math.floor(Math.random() * 7);
+    for (i = 0; i < shardN; i++) {
+      var sx = W * (0.08 + Math.random() * 0.84);
+      var sy = H * (0.08 + Math.random() * 0.45);
+      a = Math.random() * Math.PI * 2;
+      var ssp = (70 + Math.random() * 150) * sc;
+      ex.shards.push({
+        x: sx, y: sy,
+        vx: Math.cos(a) * ssp, vy: Math.sin(a) * ssp * 0.8 + 34 * sc,
+        size: (4.5 + Math.random() * 5.5) * sc,
+        rot: Math.random() * 6.28,
+        vr: (Math.random() - 0.5) * 12,
+        delay: 0.04 + Math.random() * 0.62,
+        life: 0.62 + Math.random() * 0.4,
+        color: ['#BDF0FF', '#E4FAFF', '#9EE6FF', '#CFF7E8', '#FFFFFF'][i % 5],
+        kind: (i % 3 === 0) ? 'star' : 'shard'
+      });
+    }
+    // 🎉 색종이 폭죽 — 화면 2~3곳에서 터지는 알록달록 색종이 + 터짐 링 (위치 랜덤)
+    var burstN = 2 + Math.floor(Math.random() * 2);
+    var pal = ['#FF8FB1', '#FFD166', '#7FBEFF', '#7EE0C3', '#C8A8FF', '#FF9F43', '#FFF3B0', '#FF6F91'];
+    for (i = 0; i < burstN; i++) {
+      var bx = W * (0.18 + Math.random() * 0.64);
+      var by = H * (0.16 + Math.random() * 0.42);
+      var bd = 0.10 + i * 0.24 + Math.random() * 0.10;
+      ex.bursts.push({ x: bx, y: by, delay: bd, max: 0.36, r: (46 + Math.random() * 36) * sc, color: pal[(i * 3 + Math.floor(Math.random() * 3)) % pal.length] });
+      var cn = 12 + Math.floor(Math.random() * 6);
+      for (var c = 0; c < cn; c++) {
+        var ca = (c / cn) * Math.PI * 2 + Math.random() * 0.4;
+        var csp = (110 + Math.random() * 230) * sc;
+        ex.confetti.push({
+          x: bx, y: by,
+          vx: Math.cos(ca) * csp, vy: Math.sin(ca) * csp - 40 * sc,
+          size: (4.5 + Math.random() * 5.5) * sc,
+          rot: Math.random() * 6.28,
+          vr: (Math.random() - 0.5) * 16,
+          delay: bd + Math.random() * 0.05,
+          life: 0.68 + Math.random() * 0.34,
+          color: pal[Math.floor(Math.random() * pal.length)]
+        });
+      }
+    }
+    // ✨ 반짝이는 별 스파클 10~14개
+    var starN = 10 + Math.floor(Math.random() * 5);
+    for (i = 0; i < starN; i++) {
+      ex.stars.push({
+        x: W * (0.06 + Math.random() * 0.88),
+        y: H * (0.08 + Math.random() * 0.74),
+        delay: 0.06 + Math.random() * 0.86,
+        life: 0.26 + Math.random() * 0.28,
+        size: (9 + Math.random() * 12) * sc,
+        color: ['#FFFFFF', '#FFE66D', '#FFD166', '#BFF4FF'][i % 4]
+      });
+    }
+    return ex;
   }
 
   function applyUltImpact() {
@@ -10185,7 +10351,7 @@
 
   function drawUltFx(ctx, W, H, sc) {
     if (!G.ultActive || !G.ultImpacted) return;
-    var it = G.ultT - ULT_CUTIN;
+    var it = G.ultT - (G.ultCutinDur || ULT_CUTIN); // v15.17: 컷인별 길이 기준
     if (it < 0) return;
     var d = G.dad;
     var cx = d ? d.x : W / 2;
@@ -10221,7 +10387,9 @@
     if (kind === 'squadron') drawUltSquadronFx(ctx, W, H, sc, it, G.ultBlast);
     else if (kind === 'gigabeam') drawUltGigabeamFx(ctx, W, H, sc, it, G.ultBlast);
     else drawUltFirebombFx(ctx, W, H, sc, it, G.ultBlast);
-    // 상단 필살기 팝업은 모든 폭발 VFX 위에 다시 그린다
+    // v15.17: 전기 번개 아크 · 얼음 파편 · 색종이 폭죽 · 별 스파클 추가 폭발
+    drawUltExtrasFx(ctx, W, H, sc, it, G.ultBlast);
+    // 상단 필살기 팝업은 모든 폭발 VFX 위에 마지막으로 다시 그린다
     if (G.ultPopup && G.popups.indexOf(G.ultPopup) >= 0) drawPopupItem(ctx, G.ultPopup, sc);
   }
 
@@ -10585,6 +10753,126 @@
       ctx.arc(sm.x + sr * 0.62, sm.y + sr * 0.2 - sk * 26 * sc, sr * 0.72, 0, Math.PI * 2);
       ctx.arc(sm.x - sr * 0.6, sm.y + sr * 0.22 - sk * 26 * sc, sr * 0.66, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // v15.17: 추가 이펙트 렌더 — 별 스파클 → 얼음 파편 → 색종이 폭죽 → 전기 번개 아크 순서(번개가 가장 위)
+  function drawUltExtrasFx(ctx, W, H, sc, it, blast) {
+    var ex = blast && blast.extras;
+    if (!ex) return;
+    var i;
+    // ✨ 반짝이는 별 스파클
+    var stars = ex.stars || [];
+    for (i = 0; i < stars.length; i++) {
+      var st = stars[i];
+      var sl = it - st.delay;
+      if (sl < 0 || sl > st.life) continue;
+      var sk = sl / st.life;
+      var ss = st.size * (0.5 + 0.9 * Math.sin(sk * Math.PI));
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.sin(sk * Math.PI)) * 0.95;
+      ctx.shadowColor = st.color;
+      ctx.shadowBlur = 12 * sc;
+      drawStar(ctx, st.x, st.y, ss, st.color);
+      ctx.restore();
+    }
+    // ❄️ 얼음 파편 — 삼각 결정 + 서리 별
+    var shards = ex.shards || [];
+    for (i = 0; i < shards.length; i++) {
+      var sh = shards[i];
+      var sht = it - sh.delay;
+      if (sht < 0 || sht > sh.life) continue;
+      var shk = sht / sh.life;
+      var spx = sh.x + sh.vx * sht;
+      var spy = sh.y + sh.vy * sht + 90 * sc * sht * sht;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, (1 - shk) * 1.1));
+      ctx.translate(spx, spy);
+      ctx.rotate(sh.rot + sh.vr * sht);
+      if (sh.kind === 'star') {
+        drawStar(ctx, 0, 0, sh.size * 1.25, sh.color);
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(0, -sh.size * 1.25);
+        ctx.lineTo(sh.size * 0.78, sh.size * 0.82);
+        ctx.lineTo(-sh.size * 0.78, sh.size * 0.62);
+        ctx.closePath();
+        ctx.fillStyle = sh.color;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+        ctx.lineWidth = 1.1 * sc;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // 🎉 색종이 폭죽 터짐 링
+    var bursts = ex.bursts || [];
+    for (i = 0; i < bursts.length; i++) {
+      var bu = bursts[i];
+      var bt = it - bu.delay;
+      if (bt < 0 || bt > bu.max) continue;
+      var bk = bt / bu.max;
+      ctx.save();
+      ctx.globalAlpha = (1 - bk) * 0.9;
+      ctx.strokeStyle = bu.color;
+      ctx.lineWidth = 3.2 * sc * (0.45 + 0.55 * (1 - bk));
+      ctx.shadowColor = bu.color;
+      ctx.shadowBlur = 10 * sc;
+      ctx.beginPath();
+      ctx.arc(bu.x, bu.y, bu.r * (0.3 + 0.7 * (1 - Math.pow(1 - bk, 2))), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // 🎉 색종이 조각 — 팽이처럼 회전하며 흩날림
+    var conf = ex.confetti || [];
+    for (i = 0; i < conf.length; i++) {
+      var cf = conf[i];
+      var ct = it - cf.delay;
+      if (ct < 0 || ct > cf.life) continue;
+      var ck = ct / cf.life;
+      var cpx = cf.x + cf.vx * ct;
+      var cpy = cf.y + cf.vy * ct + 120 * sc * ct * ct;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - ck * ck);
+      ctx.translate(cpx, cpy);
+      ctx.rotate(cf.rot + cf.vr * ct);
+      ctx.fillStyle = cf.color;
+      var cw = cf.size * 1.5, chh = cf.size * 0.75;
+      ctx.fillRect(-cw / 2, -chh / 2, cw, chh * (0.45 + 0.55 * Math.abs(Math.cos(ct * 18 + cf.rot))));
+      ctx.restore();
+    }
+    // ⚡ 전기 번개 지그재그 아크
+    var arcs = ex.arcs || [];
+    for (i = 0; i < arcs.length; i++) {
+      var arc = arcs[i];
+      var at = it - arc.delay;
+      if (at < 0 || at > arc.life) continue;
+      var ak = at / arc.life;
+      var aa = (1 - ak) * (0.7 + 0.3 * Math.sin(it * 70 + i * 1.9));
+      if (aa <= 0.04) continue;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, aa));
+      ctx.strokeStyle = arc.color;
+      ctx.lineWidth = arc.width * (0.55 + 0.45 * (1 - ak));
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.shadowColor = arc.color;
+      ctx.shadowBlur = 12 * sc;
+      var adx = Math.cos(arc.ang), ady = Math.sin(arc.ang);
+      var anx2 = -ady, any2 = adx;
+      ctx.beginPath();
+      ctx.moveTo(arc.x0, arc.y0);
+      for (var s2 = 1; s2 <= arc.segs; s2++) {
+        var ff = s2 / arc.segs;
+        var jit = (s2 === arc.segs) ? 0 : Math.sin(arc.seed + s2 * 2.7 + it * 46) * arc.len * 0.19;
+        ctx.lineTo(arc.x0 + adx * arc.len * ff + anx2 * jit, arc.y0 + ady * arc.len * ff + any2 * jit);
+      }
+      ctx.stroke();
+      if (ak < 0.5) {
+        ctx.globalAlpha = Math.max(0, 1 - ak * 2) * 0.9;
+        drawStar(ctx, arc.x0, arc.y0, 7 * sc, '#FFFFFF');
+      }
       ctx.restore();
     }
   }
