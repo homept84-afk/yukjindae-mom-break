@@ -28,11 +28,16 @@
    *         ⑥ 엄마 경고 컷인(#mom-cutin) = 화면 중앙 위→아래 바운스 드롭 사각 경고 카드(붉은/오렌지 굵은 프레임 · 💢/🔥 배지) vs PPL 가로 스피드 밴드
    *    v14.1: ① 별도 상단 HUD 줄 제거 → 엄마 배너(.rest-zone) 왼쪽 상단 행에 한 줄로 합체(남은 시간·점수·콤보·게이지%·소리) → 게임 화면 세로 약 +47px 확대!
    *           ② 난이도 완화(매운맛 → 쫀득한 맛있는 매운맛) — 보스 HP 1150/1700/2100 · 피격 -9/-10/-11/-13 · 보스 탄막 -8 · 자연 피로도 4~6단계 -0.2/-0.35/-0.5%/s
-   *           ③ 보물 디버프(dropBuff) — 스폰 시 25%로 미리 확정, 격파하면 100% PPL 버프 드롭! 황금빛 오라 + 반짝 별 2개 + 미니 선물 상자 배지(캔버스 드로잉)
+   *           ③ 보물 디버프(황금 오라·반짝 별·미니 배지) — v15.2에서 완전 제거!
    *    v15: 엔딩 화면 개편 — ① 텍스트 공유 버튼·안내 삭제
    *         ② 결과 카드 이미지 바로 아래 최상단에 '🏆 단톡방 실시간 TOP 10 랭킹' 카드 (TOP 10 목록 → 닉네임·지역 입력 → 랭킹 등록 → 다시 도전하기)
    *         ③ 구글 시트 Apps Script 실시간 연동 슬롯 var RANKING_API_URL = ''; (빈 문자열이면 localStorage 내 기기 TOP 10 폴백, URL을 넣으면 GET/POST text/plain으로 즉시 실시간 연동)
-   *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 디버프를 격파(버프 드롭!)하고, 보스도 정통으로 격파한다.
+   *    v15.2: ① 보물 디버프 장식(황금 오라·반짝 별 2개·미니 선물 상자 배지) 싹 제거 — 모든 디버프는 연한 파스텔 1겹 테두리로 통일
+   *           ② PPL 버프 5종은 하늘에서 천천히 둥실둥실 독립 드롭(약 4.0~5.0초 간격 · 105~125px/s · 살짝 좌우 스웨이) — 디버프 격파 드롭은 제거!
+   *           ③ 육진대 모임 1회당 동료 아빠 정확히 +1명(최대 3명 · 중복 없는 외형·무기), 만땅이면 조용히 +300점
+   *           ④ 4~6단계(45~90초) 후반: 디버프 속도 ×0.82 · 스폰 간격 ×0.78(개수 약 +28%) — 많이 나오되 보고 피하는 1945 탄막 손맛
+   *           ⑤ PPL 컷인 1.5초 → 1.3초(PPL_CUTIN_TIME · CSS pplBandSweep 1.3s) ⑥ 크기: 디버프 ×0.85 · 버프 ×0.95 · 아빠 ×0.95 ("엄마~!" 아이는 유지)
+   *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 디버프를 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
    *    아빠·행동(버튼)·점수에만 아껴 쓴다.
@@ -1716,7 +1721,7 @@
     to { box-shadow: 0 6px 18px rgba(255, 143, 177, 0.72), 0 0 0 6px rgba(255, 143, 177, 0.5); }
   }
 
-  /* ---------- v5: PPL 특수버프 미니 컷인 (v13.2: 1.5초 스윕 · 게임 일시정지 없음) ---------- */
+  /* ---------- v5: PPL 특수버프 미니 컷인 (v15.2: 1.3초 스윕 · 게임 일시정지 없음) ---------- */
   .ppl-cutin {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
@@ -1745,15 +1750,15 @@
     opacity: 0;
   }
   .ppl-cutin.is-show .ppl-band {
-    -webkit-animation: pplBandSweep 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation: pplBandSweep 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    -webkit-animation: pplBandSweep 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: pplBandSweep 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  /* v13.2: 스윕 인 0.15s(10%) → 선명하게 유지 1.2s(12.5%→87.5%) → 스윕 아웃 0.15s */
+  /* v15.2: PPL 컷인 1.5초 → 1.3초 — 스윕 인 0.15s(11.5%) → 선명하게 유지 1.0s(11.5%→88.5%) → 스윕 아웃 0.15s */
   @keyframes pplBandSweep {
     0% { opacity: 0; transform: translateX(-115%) rotate(-4deg) scale(0.94); }
-    10% { opacity: 1; transform: translateX(0%) rotate(-4deg) scale(1.04); }
-    15% { transform: translateX(0%) rotate(-4deg) scale(1); }
-    87.5% { opacity: 1; transform: translateX(3%) rotate(-4deg) scale(1); }
+    11.5% { opacity: 1; transform: translateX(0%) rotate(-4deg) scale(1.04); }
+    16% { transform: translateX(0%) rotate(-4deg) scale(1); }
+    88.5% { opacity: 1; transform: translateX(3%) rotate(-4deg) scale(1); }
     100% { opacity: 0; transform: translateX(115%) rotate(-4deg) scale(0.94); }
   }
   .ppl-band.ppl-kimchips { background: linear-gradient(100deg, #FFB020 0%, #FF8A00 44%, #FFD166 78%, #FFF3B0 100%); color: #5A2B00; }
@@ -2272,18 +2277,18 @@
       </div>
 
       <div class="how-card">
-        <p>👆 손가락으로 아빠를 움직여, 위에서 아래로 내려오는 디버프 피격체·보스 탄막을 요리조리 피하세요! 아빠가 상시 자동으로 쏘는 하트총알로 디버프를 격파하면 버프가 팡! 터져 나오고, 안 맞고 지나가도 회피 성공! 맞으면 엄마 게이지가 깎여요!</p>
+        <p>👆 손가락으로 아빠를 움직여, 위에서 아래로 내려오는 디버프 피격체·보스 탄막을 요리조리 피하세요! 아빠가 상시 자동으로 쏘는 하트총알로 디버프를 격파하고, 안 맞고 지나가도 회피 성공! 스페셜 PPL 버프 5종은 하늘에서 천천히 내려와요! 맞으면 엄마 게이지가 깎여요!</p>
         <p>90초 동안 <strong>엄마 휴식 게이지</strong>를 지켜라! 시간이 갈수록 6단계로 빨라지고, 방해꾼도 여러 패턴으로 몰려옵니다.</p>
         <ul class="legend">
           <li>🌱 워밍업 → 🚀 본격 출격 → 🚨 비상사태 → ⚡ 저녁 전쟁 → 🔥 주말 오후 피크타임 → 👑 파이널 올인 러시</li>
-          <li>💕 자동 하트총알로 디버프 격파 → 버프 드롭! 디버프의 약 25%는 황금빛 오라·반짝 별·선물 배지가 붙은 <strong>보물 디버프</strong>라 격파하면 100% PPL 버프 드롭! (디버프 내구력: 칭얼 2방 · 컨디션 6방 · 급야근 11방 · 고열 18방)</li>
+          <li>💕 자동 하트총알로 디버프 격파! 디버프를 격파하면 점수·콤보·필살기 +1% — PPL 버프 5종은 하늘에서 천천히 둥실둥실 내려와요! (디버프 내구력: 칭얼 2방 · 컨디션 6방 · 급야근 11방 · 고열 18방)</li>
           <li>💙 육진대 모임(돗자리 사진) PPL을 먹으면 개성 다른 동료 아빠가 최대 2명 합류(총 3명)! 동료 합류 시 레이저·미사일·산탄 랜덤 지원! 다른 4종 PPL엔 동료 합류 없음! 버프 레벨은 Lv3 MAX까지!</li>
           <li>🔴 디버프·탄막 피하기! 닿으면 게이지가 훅! (칭얼 -9% · 컨디션 -10% · 급야근 -11% · 고열 -13% · 보스 탄막 -8%) · 동료 퇴장 · 버프 Lv다운</li>
           <li>💢 엄마 게이지가 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 "나만 육아해?!" / "오늘도 늦어?!" / "다 두고 나갈 거야!!"를 외쳐요! 회피로는 게이지가 차지 않고, 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어드니 우정한우육가공(게이지 +8/12/16%)으로 지켜 주세요!</li>
           <li>🌀 피격체가 직선만 오지 않아요! 방향을 찍 꺾거나(turn) · 벽에 튕기거나(bounce) · 아빠를 노려 돌진하거나(dash) · S자로 휘청(scurve) 내려와요!</li>
-          <li>🟡 스페셜 PPL 5종 챙겨 먹기(합 100% · Lv3 MAX)! — 🥩 우정한우육가공(25% · 게이지 +8/12/16%) / 🍿 김칩스(25% · 4/5/6초 하트 강화: 10뎀 1발→14뎀 2갈래→18뎀 3갈래) / 🧴 수달크림(25% · +1,000/2,000/3,500점 + 3.5초 획득 점수 ×1.5/2.0/2.5) / 👕 육진대 맨투맨(10% · 4/5/6초 완전 무적+변신) / 👨‍👦‍👦 육진대 모임(15% · 동료 아빠 합류, 만땅이면 조용히 +300점) — 5종 모두 1.5초 SPECIAL PPL 컷인!</li>
+          <li>🟡 스페셜 PPL 5종 챙겨 먹기(합 100% · Lv3 MAX)! — 🥩 우정한우육가공(25% · 게이지 +8/12/16%) / 🍿 김칩스(25% · 4/5/6초 하트 강화: 10뎀 1발→14뎀 2갈래→18뎀 3갈래) / 🧴 수달크림(25% · +1,000/2,000/3,500점 + 3.5초 획득 점수 ×1.5/2.0/2.5) / 👕 육진대 맨투맨(10% · 4/5/6초 완전 무적+변신) / 👨‍👦‍👦 육진대 모임(15% · 동료 아빠 합류, 만땅이면 조용히 +300점) — 5종 모두 1.3초 SPECIAL PPL 컷인!</li>
           <li>🏃 격파·회피(+1%)·콤보 보너스(+2%)·버프(+3%)로 필살기 충전 → 100%에서 실사 컷인 한 방! 4~6단계 후반엔 충전이 1.5배(격파·회피 +1.5% · 5콤보 +3% · 버프 +4.5% · 보스 격파 +6%)라 몰아칠수록 시원하게 터져요!</li>
-          <li>🏃‍♂️ <strong>"엄마~!" 달려가는 아이 돌발 이벤트</strong> — 한 판에 3번(20초·45초·70초) 상단에 경고 띠가 뜨고 파스텔 울보 아이가 힐링룸 문으로 다다다 달려와요! 하트 총알로 멈추거나 아빠가 앞에서 안아 막으면 "휴~ 아빠가 막았어!" +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +3%! 문턱까지 도달하면 "엄마~!" 도착! 게이지 -12%!</li>
+          <li>🏃‍♂️ <strong>"엄마~!" 달려가는 아이 돌발 이벤트</strong> — 한 판에 5번(12초·20초·40초·58초·79초) 상단에 경고 띠가 뜨고 파스텔 울보 아이가 힐링룸 문으로 다다다 천천히 달려와요! (보스가 떠 있으면 보스 퇴장 후 바로 출발!) 하트 총알로 멈추거나 아빠가 앞에서 안아 막으면 "휴~ 아빠가 막았어!" +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +3%! 문턱까지 도달하면 "엄마~!" 도착! 게이지 -12%!</li>
           <li>👾 25·50·75초 랜덤 보스 3연전 (총 5종!) — 상시 자동 하트·별 총알로 정통 격파! 장난감 폭격 대장 · 거대 떼쓰기 대마왕 · 새벽 3시 불면 아기킹 · 월요일 아침 출근 대마왕 · 주말 집안일 괴수!</li>
         </ul>
       </div>
@@ -2291,7 +2296,7 @@
       <div class="legend-card">
         <h2 class="legend-title">한눈에 보기 · 피할 것 vs 먹을 것</h2>
         <div class="legend-row">
-          <span class="legend-tag tag-buff">💕 자동 하트총알로 디버프 격파 → 버프 드롭!</span>
+          <span class="legend-tag tag-buff">💕 하늘에서 천천히 내려오는 PPL 버프!</span>
         </div>
         <div class="legend-row">
           <span class="legend-tag tag-debuff">🔴 디버프·탄막 피하기! (맞으면 게이지↓)</span>
@@ -2313,7 +2318,7 @@
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_mtm.png" alt="" />육진대 맨투맨</span>
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_group.png" alt="" />육진대 모임</span>
         </div>
-        <p class="legend-hint">🔴 디버프·탄막에 맞으면 엄마 게이지가 훅 깎여요(칭얼 -9% · 컨디션 -10% · 급야근 -11% · 고열 -13% · 보스 탄막 -8%) + 그 디버프가 잠깐(1.8~2.5초) 발동! 맞으면 동료 아빠 1명 퇴장 + 활성 버프 1개 Lv다운! 💢 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 외쳐요! 💕 자동 하트총알로 디버프를 격파하면(내구력: 칭얼 2방·컨디션 6방·급야근 11방·고열 18방) 점수·콤보·필살기 +1% — 그중 약 25%는 황금빛 오라·반짝 별 2개·선물 배지가 붙은 '보물 디버프'라 격파하면 100% PPL 드롭! (일반 디버프는 드롭 없음 → 보물 디버프를 노려 쏘세요!) 안 맞고 힐링룸 문을 통과해도 회피 성공(점수·콤보·필살기 +1% — 게이지 회복은 없어요!) 🌀 피격체는 방향을 꺾고(turn)·벽에 튕기고(bounce)·아빠를 노려 돌진하고(dash)·S자로 휘청(scurve) 내려와요! 🟡 반짝이는 후광(+) 스페셜 PPL 5종은 아빠로 챙겨 먹기(우정한우육가공 25% · 김칩스 25% · 수달크림 25% · 육진대 맨투맨 10% · 육진대 모임 15% = 합 100%, Lv3 MAX)! 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어요! PPL은 시간이 지나거나 피격되면 Lv이 한 단계씩 내려가요! 💙 육진대 모임 PPL만 동료 아빠 합류(최대 3명 · 만땅이면 조용히 +300점)! 👕 육진대 맨투맨 무적(4/5/6초) 땐 분대 전원 맨투맨 변신+황금 오라! 🍿 김칩스(4/5/6초) 땐 메인 아빠 하트가 10뎀 1발 → 14뎀 2갈래 → 18뎀 3갈래로 강화! 🧴 수달크림은 즉시 +1,000/2,000/3,500점 + 3.5초 획득 점수 ×1.5/2.0/2.5! 🥩 우정한우육가공은 엄마 휴식 게이지 +8/12/16%! 💥 보스 탄막은 총알로 안 터져요 — 요리조리 피하기! 🏃‍♂️ "엄마~!" 달려가는 아이 돌발 이벤트(20초·45초·70초)는 하트 총알로 멈추거나 아빠가 앞에서 안아 막으면 +1,500점 · 필살기 +12% · 게이지 +3%, 힐링룸 문턱에 닿으면 "엄마~!" 도착! 게이지 -12%! 🏃 필살기 충전은 4~6단계 후반에 1.5배(격파·회피 +1.5% · 5콤보 +3% · 버프 +4.5% · 보스 격파 +6%)!</p>
+        <p class="legend-hint">🔴 디버프·탄막에 맞으면 엄마 게이지가 훅 깎여요(칭얼 -9% · 컨디션 -10% · 급야근 -11% · 고열 -13% · 보스 탄막 -8%) + 그 디버프가 잠깐(1.8~2.5초) 발동! 맞으면 동료 아빠 1명 퇴장 + 활성 버프 1개 Lv다운! 💢 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 외쳐요! 💕 자동 하트총알로 디버프를 격파하면(내구력: 칭얼 2방·컨디션 6방·급야근 11방·고열 18방) 점수·콤보·필살기 +1% — PPL 버프 5종은 하늘에서 천천히 둥실둥실 내려와요(약 3.8~5.0초 간격)! 아빠로 쏙 받아먹기! 안 맞고 힐링룸 문을 통과해도 회피 성공(점수·콤보·필살기 +1% — 게이지 회복은 없어요!) 🌀 피격체는 방향을 꺾고(turn)·벽에 튕기고(bounce)·아빠를 노려 돌진하고(dash)·S자로 휘청(scurve) 내려와요! 🌙 4~6단계 후반엔 디버프가 ×0.82 속도로 천천히, ×0.78 간격으로 더 많이 몰려와요! 🟡 반짝이는 후광(+) 스페셜 PPL 5종은 아빠로 챙겨 먹기(우정한우육가공 25% · 김칩스 25% · 수달크림 25% · 육진대 맨투맨 10% · 육진대 모임 15% = 합 100%, Lv3 MAX)! 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어요! PPL은 시간이 지나거나 피격되면 Lv이 한 단계씩 내려가요! 💙 육진대 모임 PPL만 동료 아빠 합류(최대 3명 · 만땅이면 조용히 +300점)! 👕 육진대 맨투맨 무적(4/5/6초) 땐 분대 전원 맨투맨 변신+황금 오라! 🍿 김칩스(4/5/6초) 땐 메인 아빠 하트가 10뎀 1발 → 14뎀 2갈래 → 18뎀 3갈래로 강화! 🧴 수달크림은 즉시 +1,000/2,000/3,500점 + 3.5초 획득 점수 ×1.5/2.0/2.5! 🥩 우정한우육가공은 엄마 휴식 게이지 +8/12/16%! 💥 보스 탄막은 총알로 안 터져요 — 요리조리 피하기! 🏃‍♂️ "엄마~!" 달려가는 아이 돌발 이벤트(12초·20초·40초·58초·79초)는 하트 총알로 멈추거나 아빠가 앞에서 안아 막으면 +1,500점 · 필살기 +12% · 게이지 +3%, 힐링룸 문턱에 닿으면 "엄마~!" 도착! 게이지 -12%! 🏃 필살기 충전은 4~6단계 후반에 1.5배(격파·회피 +1.5% · 5콤보 +3% · 버프 +4.5% · 보스 격파 +6%)!</p>
       </div>
 
       <div class="board-card">
@@ -2427,7 +2432,7 @@
       </div>
     </div>
 
-    <!-- v5: PPL 특수버프 미니 컷인 (v13.2: 1.5초, 게임 흐름 유지) -->
+    <!-- v5: PPL 특수버프 미니 컷인 (v15.2: 1.3초, 게임 흐름 유지) -->
     <div class="ppl-cutin" id="ppl-cutin" hidden aria-hidden="true">
       <div class="ppl-band" id="ppl-band">
         <div class="ppl-speed" aria-hidden="true"></div>
@@ -2534,11 +2539,16 @@
   // v11: 정통 1945 상하 방향 — 피격체는 위에서 아래로 내려오고, 하트·별 총알은 아빠(아래)에서 위로 날아간다
   // v13: 디버프 4종 — 피격 데미지(칭얼 -12 · 컨디션 -14 · 급야근 -15 · 고열 -18) + 내구력 격차(하트 7뎀 기준 2·6·11·18방 컷!)
   // v14.1: 난이도 완화 — 피격 데미지 칭얼 -9 · 컨디션 -10 · 급야근 -11 · 고열 -13 (내구력은 그대로)
+  // v15.2: 크기 미세 조정 — 디버프 ×0.85(-15%) · 버프 ×0.95(-5%) · 아빠 ×0.95(-5%) / "엄마~!" 아이는 그대로!
+  //   반지름(it.r) 하나로 아이콘(2.65r/2.85r)·링·히트박스가 모두 파생되므로 여기만 곱하면 전부 자연스럽게 맞춰진다.
+  var DEBUFF_SIZE_MULT = 0.85;
+  var BUFF_SIZE_MULT = 0.95;
+  var DAD_SIZE_MULT = 0.95;
   var OBSTACLE = {
-    overtime: { speed: 215, score: 140, gaugeMiss: 11, r: 19.5, size: 1.0, color: '#7C3AED', hp: 72 },
-    fatigue:  { speed: 195, score: 150, gaugeMiss: 10, r: 19.5, size: 1.0, color: '#8B5CF6', hp: 38 },
-    fever:    { speed: 235, score: 180, gaugeMiss: 13, r: 20.2, size: 1.0, color: '#E5484D', hp: 120 },
-    whine:    { speed: 250, score: 130, gaugeMiss: 9, r: 18.6, size: 1.0, color: '#DB2777', hp: 14 }
+    overtime: { speed: 215, score: 140, gaugeMiss: 11, r: 19.5 * DEBUFF_SIZE_MULT, size: 1.0, color: '#7C3AED', hp: 72 },
+    fatigue:  { speed: 195, score: 150, gaugeMiss: 10, r: 19.5 * DEBUFF_SIZE_MULT, size: 1.0, color: '#8B5CF6', hp: 38 },
+    fever:    { speed: 235, score: 180, gaugeMiss: 13, r: 20.2 * DEBUFF_SIZE_MULT, size: 1.0, color: '#E5484D', hp: 120 },
+    whine:    { speed: 250, score: 130, gaugeMiss: 9, r: 18.6 * DEBUFF_SIZE_MULT, size: 1.0, color: '#DB2777', hp: 14 }
   };
   // v13: 1~2단계 기본 HP · 3~4단계 +10% · 5~6단계 +20% 소폭 상승
   var OBSTACLE_HP_STAGE_MULT = [1, 1, 1.1, 1.1, 1.2, 1.2];
@@ -2605,14 +2615,14 @@
   var SCURVE_FREQ = [4.2, 5.4];                   // S자 급커브 주기(rad/s)
   // 버프(먹으면 이득): 금·파랑 반짝 후광 + '+'
   // v12: 버프 아이콘 r도 v11 대비 ~19% 축소 (22~24 → 18~19.5)
-  // v14: 스페셜 PPL 5종 — 모두 ppl:true(1.5초 SPECIAL PPL 컷인 · Lv3 MAX · 시간 종료/피격 시 Lv-1 다운)
+  // v14: 스페셜 PPL 5종 — 모두 ppl:true(컷인 SPECIAL PPL · Lv3 MAX · 시간 종료/피격 시 Lv-1 다운)
   var BUFF = {
-    hanwoo:     { dur: 4, r: 19.5, color: '#9B1C31', halo: '#E3A93C', name: '우정한우육가공', ppl: true },
-    kimchips:   { dur: 4, r: 19.5, color: '#FFB020', halo: '#FFC02E', name: '김칩스', ppl: true },
-    soothal:    { dur: 3.5, r: 18, color: '#3B82F6', halo: '#3B82F6', name: '수달크림', ppl: true },
-    sweatshirt: { dur: 4, r: 19.5, color: '#FFB020', halo: '#FFC02E', name: '맨투맨', ppl: true },
-    meeting:    { dur: 4, r: 19.5, color: '#2B7FFF', halo: '#3B82F6', name: '육진대 모임', ppl: true },
-    heart:      { dur: 0, r: 18, color: '#2B7FFF', halo: '#3B82F6', name: '기부하트' }
+    hanwoo:     { dur: 4, r: 19.5 * BUFF_SIZE_MULT, color: '#9B1C31', halo: '#E3A93C', name: '우정한우육가공', ppl: true },
+    kimchips:   { dur: 4, r: 19.5 * BUFF_SIZE_MULT, color: '#FFB020', halo: '#FFC02E', name: '김칩스', ppl: true },
+    soothal:    { dur: 3.5, r: 18 * BUFF_SIZE_MULT, color: '#3B82F6', halo: '#3B82F6', name: '수달크림', ppl: true },
+    sweatshirt: { dur: 4, r: 19.5 * BUFF_SIZE_MULT, color: '#FFB020', halo: '#FFC02E', name: '맨투맨', ppl: true },
+    meeting:    { dur: 4, r: 19.5 * BUFF_SIZE_MULT, color: '#2B7FFF', halo: '#3B82F6', name: '육진대 모임', ppl: true },
+    heart:      { dur: 0, r: 18 * BUFF_SIZE_MULT, color: '#2B7FFF', halo: '#3B82F6', name: '기부하트' }
   };
   // v14: PPL 버프 5종 합계 100% — 우정한우 25 · 김칩스 25 · 수달크림 25 · 맨투맨 10 · 육진대 모임 15
   //   (일반 버프 정기모임·소모임·점벙은 완전 삭제 — meeting은 '동료 아빠 합류 전용' PPL로 승격)
@@ -2640,16 +2650,17 @@
   // v14.1: 난이도 완화 — 4단계 -0.2 · 5단계 -0.35 · 6단계 -0.5 (방치는 여전히 탈락!)
   var NATURAL_FATIGUE = [0, 0, 0, 0.2, 0.35, 0.5];
   // ======================= v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 =======================
-  //   한 판에 3번(20.0 / 45.2 / 70.0초) — 보스 스폰(25/50/75초) 직전 깔끔한 창에서 출발해 보스 경고 전에 결과가 난다!
+  //   v15.2: 한 판에 5번(12.0 / 20.0 / 40.0 / 58.0 / 79.0초) — 잦고 반갑게! 보스가 떠 있으면 대기 후 바로 출발!
   //   · 경고 띠(#kid-alert) 1.2초 → 위쪽에서 아래 힐링룸 문으로 다다다 달려옴!
+  //   · v15.2: 낙하 속도 150 → 100 px/s (약 33% 천천히 — 여유롭게 보고 막는 재미!)
   //   · 성공 (하트 총알로 멈추거나 아빠가 앞에서 안아 막음): +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +3%
   //   · 실패 (힐링룸 문턱 도착): 엄마 휴식 게이지 -12% + 엄마 화남 리액션
   var KID_EVENT = {
-    times: [20.0, 45.2, 70.0],
+    times: [12.0, 20.0, 40.0, 58.0, 79.0],
     warn: 1.2,
     hp: 75,          // 내구력 — 하트 7댐 × 11방 (김칩스 강화 중엔 더 빠르게 멈춤!)
-    r: 26,           // 기본 판정 반지름(px) — 일반 디버프(~19)보다 살짝 큰 크기
-    speed: 150,      // 아래로 달리는 속도(px/s) — 360×520 화면에서 약 3.7초에 문턱 도착
+    r: 26,           // 기본 판정 반지름(px) — 일반 디버프(~16)보다 살짝 큰 크기 (v15.2: 아이 크기는 그대로 유지)
+    speed: 100,      // v15.2: 아래로 달리는 속도(px/s) 150 → 100 — 360×520 화면에서 약 5.5초에 문턱 도착
     swayAmp: 24,     // 좌우 다다다 달리기 흔들림 진폭(px)
     swayFreq: 3.1,   // 좌우 달리기 흔들림 주기(rad/s)
     score: 1500,     // 성공 보너스 점수
@@ -2676,18 +2687,22 @@
   var AUTO_SHOT_DMG = 7;        // v13: 메인 아빠 하트 1발 데미지 — whine 2방·fatigue 6방·overtime 11방·fever 18방 컷!
   var AUTO_SHOT_SPEED = 760;    // v12: 자동 샷 탄속(px/s × sc) — 3인 분대 기준 움직이는 보스도 맞히기 좋게 560→760
   var AUTO_SHOT_3WAY_VX = 120;  // v11: 맨투맨 무적·한우 파워 4초간 3갈래 강화 샷 좌우 기울기(px/s × sc)
-  var BUFF_DROP_CHANCE = 0.25;  // v11: 하트 총알로 디버프 격파 시 버프 드롭 확률
-  var BUFF_DROP_CD = 1.6;       // v11: 버프 드롭 최소 쿨다운(초) — 과도한 폭주 방지
-  var BUFF_NATURAL_MIN = 4.2;   // v13: 자연 버프 스폰 최소 간격(초) — 회복 슬림화에 맞춰 촘촘히
-  var BUFF_NATURAL_MAX = 5.8;   // v13: 자연 버프 스폰 최대 간격(초)
+  var BUFF_NATURAL_MIN = 3.8;   // v15.2: 하늘에서 천천히 둥실 내려오는 독립 PPL 버프 스폰 최소 간격(초)
+  var BUFF_NATURAL_MAX = 5.0;   // v15.2: 최대 간격(초) — 90초 동안 약 16~20개
+  var BUFF_FALL_SPEED_MIN = 105; // v15.2: 버프 낙하 속도 최소(px/s × speedScale) — 기존 96보다 천천히
+  var BUFF_FALL_SPEED_MAX = 125; // v15.2: 버프 낙하 속도 최대(px/s × speedScale)
+  // v15.2: 후반(4~6단계 · 45~90초) 디버프 탄막 손맛 — 속도 ×0.82 · 스폰 간격 ×0.78(개수 약 +28%)
+  var LATE_DEBUFF_STAGE_FROM = 3;
+  var LATE_DEBUFF_SPEED_MULT = 0.82;
+  var LATE_DEBUFF_SPAWN_MULT = 0.78;
   var DAD_MIN_Y = 0.35;         // v11: 아빠 드래그 최소 높이(화면 비율) — 상단 보스 영역 아래부터
   var DAD_MAX_Y = 0.90;         // v11: 아빠 드래그 최대 높이(화면 비율) — 하단 힐링룸 문 바로 앞
   var DAD_BASE_Y = 0.80;        // v11: 아빠 기본 위치(화면 비율, 아래쪽)
   var DOOR_BOTTOM_H = 24;       // v11: 맨 아래 슬림 힐링룸 방어선 띠 두께(px × sc)
-  // v12: 〈육진대 1945 × 라스트 워〉 아빠 분대 — 버프를 먹을 때마다 개성 다른 동료 아빠가 최대 2명(총 3명) 랜덤 합류!
+  // v12: 〈육진대 1945 × 라스트 워〉 아빠 분대 — '육진대 모임' PPL을 먹으면 동료 아빠가 최대 2명(총 3명) 합류!
   var DAD_MAX_COUNT = 3;        // 메인 1명 + 동료 최대 2명
-  var DAD_DRAW_SCALE = 0.78;    // v12: 전체 크기 ~22% 축소 — 화면에 여유 확보
-  var DAD_SUB_SCALE = 0.78;     // v12: 동료 아빠는 메인 아빠의 0.78× 크기로 아담하게
+  var DAD_DRAW_SCALE = 0.78 * DAD_SIZE_MULT; // v15.2: 아빠 ×0.95(-5%) — 0.78 → 0.741 (아이콘·히트박스 함께 축소)
+  var DAD_SUB_SCALE = 0.78 * DAD_SIZE_MULT;  // v15.2: 동료 아빠도 메인과 같은 비율로 ×0.95(-5%)
   var DAD_FULL_BONUS = 300;     // 이미 3명일 때 버프 획득 보너스 점수
   // 3인 일렬 대열 (dx: 메인 아빠 w 배율, dy: 메인 아빠 h 배율 — dx 0, dy 0 = 메인)
   var DAD_FORMATION = [
@@ -2714,7 +2729,7 @@
   var SOOTHAL_SCORE_LV = [1000, 2000, 3500]; // 수달크림: 즉시 +1,000/2,000/3,500점 (점수 부스트 전용)
   var SOOTHAL_MULT_LV = [1.5, 2.0, 2.5];     // 수달크림: 3.5초 동안 획득 점수 ×1.5/2.0/2.5
   var SOOTHAL_DUR = 3.5;
-  var PPL_CUTIN_TIME = 1.5;     // v13.2: PPL 미니 컷인 길이(초) — 0.15s 스윕 인 + 1.2s 선명 유지 + 0.15s 스윕 아웃
+  var PPL_CUTIN_TIME = 1.3;     // v15.2: PPL 미니 컷인 길이(초) 1.5 → 1.3 — CSS pplBandSweep 1.3s와 완벽 동기화
   var PPL_AURA = { sweatshirt: '#FFC02E', kimchips: '#FFB020', soothal: '#2DD4BF', hanwoo: '#B3122E', meeting: '#2DA98C' };
   // v14: 게임 실행 스플래시 오프닝 상수
   var SPLASH_TIME = 1.7;        // 약 1.7초 표시 후 부드럽게 페이드아웃 (탭하면 즉시 스킵)
@@ -2793,6 +2808,8 @@
   var ULT_LATE_MULT = 1.5;      // v15.1: 후반 필살기 충전 1.5배 (사용자 지정: 2배 아님!)
   // v15.1: 단계별 필살기 충전량 — 1~3단계 +1/+2/+3 · 4~6단계 ×1.5 = +1.5/+3/+4.5 · 후반 보스 격파 +6
   function isUltLateStage() { return (G.stageIndex >= ULT_LATE_STAGE_FROM); }
+  // v15.2: 4~6단계(45~90초) 후반 디버프 — 속도 ×0.82(보고 슥슥 피하기) · 스폰 간격 ×0.78(개수 약 +28%)
+  function isLateDebuffStage() { return (G.stageIndex >= LATE_DEBUFF_STAGE_FROM); }
   function ultGainBlock() { return isUltLateStage() ? (ULT_GAIN_BLOCK * ULT_LATE_MULT) : ULT_GAIN_BLOCK; }
   function ultGainCombo() { return isUltLateStage() ? (ULT_GAIN_COMBO * ULT_LATE_MULT) : ULT_GAIN_COMBO; }
   function ultGainBuff() { return isUltLateStage() ? (ULT_GAIN_BUFF * ULT_LATE_MULT) : ULT_GAIN_BUFF; }
@@ -3471,8 +3488,6 @@
     blocked: 0,
     misses: 0,
     kills: 0,
-    buffDrops: 0,
-    buffDropCd: 0,
     dadCount: 1,
     mates: [],
     lasers: [],
@@ -3490,7 +3505,7 @@
     buffs: { shield: 0, meeting: 0, kimchips: 0, hanwoo: 0, soothal: 0 },
     debuffs: { overtime: 0, fatigue: 0, fever: 0, whine: 0 },
     spawnTimer: 0.55,
-    buffTimer: 3.0,
+    buffTimer: 4.0,
     lastBuff: '',
     stageIndex: 0,
     stage: STAGES[0],
@@ -3530,7 +3545,7 @@
     pplT: 0,
     // v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 상태
     kid: null,
-    kidSpawned: [false, false, false],
+    kidSpawned: KID_EVENT.times.map(function () { return false; }),
     kidWarnT: 0,
     kidHitSndCd: 0,
     kidStats: { spawned: 0, stoppedShot: 0, stoppedHug: 0, missed: 0 },
@@ -4006,8 +4021,6 @@
     G.blocked = 0;
     G.misses = 0;
     G.kills = 0;
-    G.buffDrops = 0;
-    G.buffDropCd = 0;
     G.dadCount = 1;
     G.mates = [];
     G.lasers = [];
@@ -4025,7 +4038,7 @@
     G.buffs = { shield: 0, meeting: 0, kimchips: 0, hanwoo: 0, soothal: 0 };
     G.debuffs = { overtime: 0, fatigue: 0, fever: 0, whine: 0 };
     G.spawnTimer = 0.55;
-    G.buffTimer = 3.0;
+    G.buffTimer = 4.0;
     G.lastBuff = '';
     G.stageIndex = -1;
     G.stage = STAGES[0];
@@ -4071,7 +4084,7 @@
     G.pplT = 0;
     // v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 초기화
     G.kid = null;
-    G.kidSpawned = [false, false, false];
+    G.kidSpawned = KID_EVENT.times.map(function () { return false; });
     G.kidWarnT = 0;
     G.kidHitSndCd = 0;
     G.kidStats = { spawned: 0, stoppedShot: 0, stoppedHug: 0, missed: 0 };
@@ -4194,7 +4207,10 @@
 
   function stageSpeed() {
     var st = G.stage;
-    return st.speed + Math.max(0, G.elapsed - st.from) * st.ramp;
+    var v = st.speed + Math.max(0, G.elapsed - st.from) * st.ramp;
+    // v15.2: 4~6단계 후반엔 디버프 낙하·이동 속도 ×0.82 — "너무 빨라 억울하게 맞는" 느낌 대신 보고 피하는 1945 탄막 손맛!
+    if (isLateDebuffStage()) v *= LATE_DEBUFF_SPEED_MULT;
+    return v;
   }
 
   function maxObstacleSpeed() {
@@ -4266,8 +4282,7 @@
       gaugeMiss: base.gaugeMiss,
       color: base.color,
       pal: Math.floor(Math.random() * 5),
-      // v14.1: 보물 디버프 — 스폰 시점에 미리 확정(약 25%), 격파하면 100% PPL 버프 드롭! (일반 디버프는 드롭 없음)
-      dropBuff: Math.random() < BUFF_DROP_CHANCE,
+      // v15.2: 보물 디버프 제거 — 모든 디버프는 파스텔 1겹 테두리로 깔끔하게 통일!
       dead: false
     };
     if (pattern === 'bounce') {
@@ -4283,8 +4298,8 @@
   }
 
   // v11: 버프·PPL — 위→아래로 부드럽게 내려오며, 아빠가 먹으면 발동.
-  //   fromX/fromY 가 주어지면 디버프 격파 드롭(그 자리에서 팡! 튀어나와 아래로 내려옴)
-  function spawnBuff(forcedType, fromX, fromY) {
+  // v15.2: PPL 버프 5종은 하늘 위에서 천천히 둥실둥실 독립적으로 내려온다! (디버프 격파 드롭 없음)
+  function spawnBuff(forcedType) {
     // v7: 중복 버프 허용 — 직전 버프 연속 배제 없이 매번 독립 확률로 뽑는다
     var type = forcedType || pickWeighted(BUFF_TABLE, null);
     G.lastBuff = type;
@@ -4294,33 +4309,26 @@
     var minX = r + 14 * sc;
     var maxX = G.W - r - 14 * sc;
     if (maxX < minX) maxX = minX;
-    var isDrop = (typeof fromY === 'number');
-    var x;
-    if (isDrop) {
-      x = Math.max(minX, Math.min(maxX, fromX || G.W / 2));
-    } else {
-      x = minX + Math.random() * (maxX - minX);
-      for (var tries = 0; tries < 8; tries++) {
-        var ok = true;
-        for (var j = 0; j < G.items.length; j++) {
-          var o = G.items[j];
-          if (o.age < 0.6 && Math.abs(o.baseX - x) < 58 * sc) { ok = false; break; }
-        }
-        if (ok) break;
-        x = minX + Math.random() * (maxX - minX);
+    var x = minX + Math.random() * (maxX - minX);
+    for (var tries = 0; tries < 8; tries++) {
+      var ok = true;
+      for (var j = 0; j < G.items.length; j++) {
+        var o = G.items[j];
+        if (o.age < 0.6 && Math.abs(o.baseX - x) < 58 * sc) { ok = false; break; }
       }
+      if (ok) break;
+      x = minX + Math.random() * (maxX - minX);
     }
-    // v13: 격파 드롭 버프는 옆으로 살짝 튀어 흩어진다 (그 자리에만 서 있으면 다 받아먹지 못하고, 움직여야 챙긴다)
-    var dropVx = isDrop ? ((Math.random() < 0.5 ? -1 : 1) * (64 + Math.random() * 84) * sc) : 0;
     var it = {
       type: type, kind: 'buff', isBuff: true, isDebuff: false, pattern: 'sway',
-      x: x, baseX: x, y: isDrop ? Math.max(56 * sc, Math.min(G.doorY - 60 * sc, fromY)) : (-r - 8 * sc),
+      x: x, baseX: x, y: -r - 8 * sc,
       r: r, size: 1,
-      speed: 96 * speedScale(), age: 0, animT: 0,
+      // v15.2: 낙하 속도 105~125 px/s (기존 96) — 천천히 내려와 여유롭게 보고 쏙 받아먹기!
+      speed: (BUFF_FALL_SPEED_MIN + Math.random() * (BUFF_FALL_SPEED_MAX - BUFF_FALL_SPEED_MIN)) * speedScale(), age: 0, animT: 0,
       phase: Math.random() * Math.PI * 2,
-      swayAmp: 12 * sc, swayFreq: 1.5, vx: dropVx,
+      swayAmp: (13 + Math.random() * 5) * sc, swayFreq: 1.25 + Math.random() * 0.5, vx: 0,
       burstDelay: 0, burstMult: 1, burstFired: false,
-      score: 0, gaugeMiss: 0, color: def.halo, pal: 0, dead: false, dropped: isDrop
+      score: 0, gaugeMiss: 0, color: def.halo, pal: 0, dead: false
     };
     G.items.push(it);
     return it;
@@ -4363,7 +4371,7 @@
     }
     var st = G.stage;
 
-    // ---- v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 (20.0 / 45.2 / 70.0초 · 보스가 없는 깔끔한 창에서 출발) ----
+    // ---- v15.2: "엄마~!" 달려가는 아이 돌발 이벤트 (12.0 / 20.0 / 40.0 / 58.0 / 79.0초 · 보스가 있으면 퇴장 후 출발) ----
     if (G.kidWarnT > 0) {
       G.kidWarnT -= dt;
       if (G.kidWarnT <= 0) hideKidAlert();
@@ -4400,12 +4408,14 @@
       if (Math.random() < st.wave2) spawnObstacle();
       if (Math.random() < st.wave3) spawnObstacle();
       var waveGap = st.spawnMin + Math.random() * (st.spawnMax - st.spawnMin);
+      // v15.2: 4~6단계(45~90초) 후반은 스폰 간격 ×0.78 — 디버프 개수 약 +28%로 1945 정통 탄막처럼!
+      if (isLateDebuffStage()) waveGap *= LATE_DEBUFF_SPAWN_MULT;
       // 보스전에는 보스 탄막이 주인공 — 일반 방해꾼은 조금 숨을 고르게
       if (G.boss && (G.boss.state === 'fight' || G.boss.state === 'enter')) waveGap *= 1.7;
       G.spawnTimer = waveGap;
     }
 
-    // ---- 버프 아이템 (v11: 자연 스폰은 보조 — 6.5~9초 간격, 디버프 격파 드롭이 주력) ----
+    // ---- PPL 버프 아이템 (v15.2: 하늘에서 천천히 둥실둥실 — 약 3.8~5.0초 간격 · 90초 동안 약 16~20개) ----
     G.buffTimer -= dt;
     if (G.buffTimer <= 0) {
       spawnBuff();
@@ -4438,8 +4448,6 @@
     if (G.ultShield > 0) G.ultShield = Math.max(0, G.ultShield - dt);
     // v10: 피격 직후 i-frame(무적 깜빡임) 타이머
     if (G.hitInv > 0) G.hitInv = Math.max(0, G.hitInv - dt);
-    // v11: 버프 드롭 쿨다운
-    if (G.buffDropCd > 0) G.buffDropCd = Math.max(0, G.buffDropCd - dt);
 
     // 칭얼거리기: 게이지 서서히 추가 감소 + 화면 살짝 흔들림
     if (G.debuffs.whine > 0) {
@@ -4790,7 +4798,7 @@
   }
 
   // ======================= v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 =======================
-  //   · 20.0 / 45.2 / 70.0초 — 상단 경고 띠 1.2초와 함께 위쪽에서 다다다 달려 내려온다
+  //   · v15.2: 12.0 / 20.0 / 40.0 / 58.0 / 79.0초 — 상단 경고 띠 1.2초와 함께 위쪽에서 다다다 천천히(100px/s) 달려 내려온다
   //   · 하트 총알로 HP(75)를 깎아 멈추거나, 아빠가 앞에서 몸으로 안아 막으면 성공!
   //   · 성공: +1,500점 · G.ult = Math.min(100, G.ult + 12) · 게이지 +3% · 하트 폭발!
   //   · 실패(힐링룸 문턱 도착): 게이지 -12% · 엄마 화남 리액션!
@@ -5931,7 +5939,7 @@
   // ---------- v12: 1945식 상시 자동 사격 — 메인 아빠 하트(♥) + 동료 아빠 랜덤 특수 무기(레이저/미사일/산탄) ----------
   //   · 메인 아빠(중앙): 파스텔 핑크 하트(♥) 연사 (맨투맨 무적·한우 파워 중엔 황금/핫핑크 강화 3갈래)
   //   · 동료 아빠(좌/우 최대 2명): laser(⚡)·missile(🚀)·spread(⭐) 중 중복 없이 랜덤 배정
-  //   · 총알·빔·미사일은 일반 디버프 피격체(보스 탄막 제외)에 명중 → HP 차감 → 0이면 폭발 격파 + 점수·콤보·필살기 +1% + 25% 버프 드롭!
+  //   · 총알·빔·미사일은 일반 디버프 피격체(보스 탄막 제외)에 명중 → HP 차감 → 0이면 폭발 격파 + 점수·콤보·필살기 +1%!
   var AUTO_SHOT_HIT_R = 6.8;   // v12: 총알 판정 반지름(px × sc) — 20% 축소
   var HEART_DRAW_S = 8;        // v12: 하트 총알 크기(px) — 10 → 8 (20% 축소)
 
@@ -6014,7 +6022,7 @@
     return true;
   }
 
-  // v12: 총알·빔·미사일로 디버프 격파 — 점수 + 콤보 +1 + 필살기 +1% + 반짝 파편 + 팝업 + 버프 드롭 판정
+  // v12: 총알·빔·미사일로 디버프 격파 — 점수 + 콤보 +1 + 필살기 +1% + 반짝 파편 + 팝업
   function destroyObstacleByShot(it) {
     it.dead = true;
     G.kills++;
@@ -6035,22 +6043,10 @@
     updateHudScore();
     updateComboUI(true);
     updateMomState(false);
-    maybeDropBuff(it);
   }
 
-  // v14.1: 보물 디버프(dropBuff === true) 전용 드롭 — 스폰 시점에 미리 확정된 디버프만, 격파하면 100% PPL 버프 드롭!
-  //   일반 디버프(dropBuff false)는 드롭 없음 → 플레이어가 황금빛 오라·선물 배지를 보고 '노려 쏘는' 재미!
-  //   (스폰 시점 25% 확정이라 전체 드롭 기대량은 v14의 25% 확률·1.6초 쿨다운과 비슷함 — 쿨다운으로 약속한 100% 드롭을 막지 않는다)
-  function maybeDropBuff(it) {
-    if (!it || it.dropBuff !== true) return null;
-    var type = pickWeighted(BUFF_TABLE, null);
-    var bf = spawnBuff(type, it.x, it.y);
-    G.buffDropCd = BUFF_DROP_CD;
-    G.buffDrops++;
-    addPopup(bf.x, Math.max(84 * G.sc, bf.y - 24 * G.sc), '\uD83C\uDF81 버프 드롭!', '#B87900', 14);
-    burstAt(bf.x, bf.y, '#FFE08A', 8);
-    return bf;
-  }
+  // v15.2: 디버프 격파 드롭 제거 — 디버프를 격파해도 버프가 드롭되지 않는다!
+  //   PPL 버프 5종은 오직 하늘에서 천천히 둥실둘실 내려오는 것만 챙겨 먹는다.
 
   // ---------- v12: 동료 아빠 무기 발사 ----------
   function updateMates(dt) {
@@ -7431,10 +7427,7 @@
       ctx.drawImage(ico, -icoSize / 2, -icoSize / 2, icoSize, icoSize);
       ctx.restore();
     }
-    // v14.1: 보물 디버프 — 반짝 별 2개 + 미니 선물 상자 배지를 아이콘 위에 그려 0.1초 만에 구분!
-    if (it.isDebuff && !it.isShot && it.dropBuff === true) {
-      drawTreasureMarks(ctx, it, sc, bob);
-    }
+    // v15.2: 보물 디버프 장식(반짝 별·미니 선물 상자 배지) 완전 제거 — 모든 디버프는 파스텔 1겹 테두리로 통일!
     // v13: 맞을 때마다 흰 플래시 + 찌부러짐(hitPop)만 — 머리 위 미니 HP바 삭제!
     ctx.restore();
   }
@@ -7681,120 +7674,9 @@
     fever:    { glow: '#D98A96', ring: '#C97D8C' }, // 톤다운 로즈
     whine:    { glow: '#D992AE', ring: '#CC86A4' }  // 톤다운 로즈
   };
-  // v14.1: 보물 디버프(it.dropBuff === true) 전용 — 은은한 황금빛 오라 + 반짝 별 2개(회전·펄스) + 우상단 미니 선물 상자 배지
-  //   일반 디버프는 v14의 차분한 파스텔 1겹 테두리 그대로 → 0.1초 만에 구분 가능!
-  //   선물 상자 배지는 이모지(리눅스에서 네모로 깨질 수 있음) 대신 캔버스 직접 드로잉!
-  var TREASURE_TONES = { glow: '#FFD166', ring: '#F2B233', star: '#FFF3B0', box: '#FF6F91', lid: '#FF8FAB', ribbon: '#FFD166' };
-  function drawTreasureAura(ctx, it, sc) {
-    var R = it.r + 8 * sc;
-    var t = it.age;
-    var pulse = 0.5 + 0.5 * Math.sin(t * 4.6);
-    ctx.save();
-    ctx.translate(it.x, it.y);
-    // 1) 은은한 황금빛 후광 (부드러운 라디얼 글로우)
-    var ga = 0.30 + 0.16 * pulse;
-    var g = ctx.createRadialGradient(0, 0, R * 0.35, 0, 0, R + 16 * sc);
-    g.addColorStop(0, hexToRgba(TREASURE_TONES.glow, 0));
-    g.addColorStop(0.55, hexToRgba(TREASURE_TONES.glow, ga));
-    g.addColorStop(1, hexToRgba(TREASURE_TONES.glow, 0));
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(0, 0, R + 16 * sc, 0, Math.PI * 2);
-    ctx.fill();
-    // 2) 황금 테두리 1겹 + 부드러운 발광
-    ctx.strokeStyle = hexToRgba(TREASURE_TONES.ring, 0.92);
-    ctx.lineWidth = 2.2 * sc;
-    ctx.shadowColor = hexToRgba(TREASURE_TONES.glow, 0.9);
-    ctx.shadowBlur = (7 + 4 * pulse) * sc;
-    ctx.beginPath();
-    ctx.arc(0, 0, R, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-    ctx.restore();
-  }
-  function drawTreasureStar(ctx, x, y, s, rot, alpha) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    ctx.beginPath();
-    for (var i = 0; i < 8; i++) {
-      var sr = (i % 2 === 0) ? s : s * 0.36;
-      var a = (i / 8) * Math.PI * 2 - Math.PI / 2;
-      if (i === 0) ctx.moveTo(Math.cos(a) * sr, Math.sin(a) * sr);
-      else ctx.lineTo(Math.cos(a) * sr, Math.sin(a) * sr);
-    }
-    ctx.closePath();
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = TREASURE_TONES.star;
-    ctx.fill();
-    ctx.strokeStyle = TREASURE_TONES.ring;
-    ctx.lineWidth = Math.max(1, s * 0.16);
-    ctx.stroke();
-    ctx.restore();
-  }
-  function drawTreasureGiftBadge(ctx, x, y, sc, pop) {
-    // 흰 원형 배지 + 귀여운 미니 선물 상자(리본·나비 매듭) — 캔버스 직접 드로잉
-    var k = sc * (0.92 + 0.08 * pop);
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(k, k);
-    ctx.beginPath();
-    ctx.arc(0, 0, 11, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFF9E3';
-    ctx.fill();
-    ctx.strokeStyle = TREASURE_TONES.ring;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    // 상자 몸통
-    rr(ctx, -6.4, -1.8, 12.8, 9.4, 2.2);
-    ctx.fillStyle = TREASURE_TONES.box;
-    ctx.fill();
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    // 뚜껑
-    rr(ctx, -7.4, -3.8, 14.8, 3.6, 1.6);
-    ctx.fillStyle = TREASURE_TONES.lid;
-    ctx.fill();
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    // 세로 리본
-    ctx.fillStyle = TREASURE_TONES.ribbon;
-    ctx.fillRect(-1.5, -3.8, 3, 11.4);
-    // 나비 매듭(리본 루프 2개)
-    ctx.beginPath();
-    ctx.ellipse(-2.6, -5.2, 2.7, 1.7, -0.5, 0, Math.PI * 2);
-    ctx.fillStyle = TREASURE_TONES.ribbon;
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(2.6, -5.2, 2.7, 1.7, 0.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-  function drawTreasureMarks(ctx, it, sc, bob) {
-    var R = it.r + 8 * sc;
-    var t = it.age;
-    var orbit = t * 1.7;
-    var Ro = R + 9 * sc;
-    // 반짝 별 2개 — 오라 바깥을 천천히 회전하며 펄스
-    for (var i = 0; i < 2; i++) {
-      var ang = orbit + i * Math.PI;
-      var sx = it.x + Math.cos(ang) * Ro;
-      var sy = it.y + bob + Math.sin(ang) * Ro * 0.92;
-      var tw = 0.5 + 0.5 * Math.sin(t * 7 + i * Math.PI);
-      var size = (3.2 + 2.2 * tw) * sc;
-      drawTreasureStar(ctx, sx, sy, size, t * 1.2 + i, 0.72 + 0.28 * tw);
-    }
-    // 우상단 미니 선물 상자 배지 (살짝 위아래로 둥실)
-    var bp = 0.5 + 0.5 * Math.sin(t * 5.2);
-    var bx = it.x + R * 0.74;
-    var by = it.y + bob - R * 0.74 - 1 * sc * bp;
-    drawTreasureGiftBadge(ctx, bx, by, sc, bp);
-  }
+  // v15.2: 보물 디버프 장식(황금 오라·반짝 별 2개·미니 선물 상자 배지) 완전 제거!
+  //   모든 디버프는 v14의 차분한 파스텔 1겹 테두리 하나로 깔끔하게 통일된다.
   function drawDebuffRing(ctx, it, sc) {
-    // v14.1: 보물 디버프는 황금빛 오라로 차별화 (일반 디버프는 아래 파스텔 1겹 테두리 그대로)
-    if (it && it.dropBuff === true) { drawTreasureAura(ctx, it, sc); return; }
     var tone = DEBUFF_RING_TONES[it.type] || DEBUFF_RING_TONES.overtime;
     var R = it.r + 8 * sc;
     var t = it.age;
@@ -7822,14 +7704,13 @@
 
   function drawDebuffBack(ctx, it, sc) {
     var tone = DEBUFF_RING_TONES[it.type] || DEBUFF_RING_TONES.overtime;
-    var treasure = (it && it.dropBuff === true);
     ctx.save();
     ctx.translate(it.x, it.y);
     ctx.beginPath();
     ctx.arc(0, 0, it.r * 0.98, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(255,255,255,0.97)';
     ctx.fill();
-    ctx.strokeStyle = treasure ? hexToRgba(TREASURE_TONES.ring, 0.85) : hexToRgba(tone.ring, 0.55);
+    ctx.strokeStyle = hexToRgba(tone.ring, 0.55);
     ctx.lineWidth = 1.5 * sc;
     ctx.stroke();
     ctx.restore();
