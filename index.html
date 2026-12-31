@@ -197,8 +197,10 @@
    *           ③ 버프 드랍률 조정(합 100%) — 우정한우 10→15 · 김칩스 28 유지 · 수달크림 25→22 · 맨투맨 15 유지 · 육진대 모임 22→20 (BUFF_TABLE · PPL_DEFS.weight 동기화)
    *           ④ 보스 HP +25% — BOSS_SEQ maxHp 1,200/1,800/2,300 → 1,500/2,250/2,900 · ⑤ 동료 아빠 2방 퇴장 — MATE_HIT_LIMIT 3 → 2
    *           ⑥ 버프 지속시간 -20~25% — HANWOO_FEVER_LV [3.0,4.2,5.5] · SHORT_BUFF_DUR_LV/SOOTHAL_DUR_LV [4.0,5.0,6.0] · MEETING_DUR_LV [5.5,6.8,8.0] · 설명서(game_guide.jpg) 동기화 · 스플래시 버전 배지 v15.27
-   *    v15.28: ✨ TOP 10 실시간 랭킹 행 'N회 몹 격파' 문구 제거 — 닉네임·지역·B급 칭호 + 점수만 깔끔하게!
-   *           ① renderRankList에서 blocked 기반 '회 몹 격파' 서브텍스트 분기 삭제(mins > 0 로컬 기록의 'N분'만 유지 · 없으면 rank-mins 요소 자체를 만들지 않아 점수가 행 세로 중앙 정렬) · POST blocked: G.mobKills 수집·결과 카드 '몹 격파 N회'는 그대로 · 스플래시 버전 배지 v15.28
+   *    v15.28: ✨ TOP 10 실시간 랭킹 행 'N회 몹 격파' 문구 제거 + ⚖️ 보스 3마리 체력·점수·회복 통일!
+   *           ① renderRankList에서 blocked 기반 '회 몹 격파' 서브텍스트 분기 삭제(mins > 0 로컬 기록의 'N분'만 유지 · 없으면 rank-mins 요소 자체를 만들지 않아 점수가 행 세로 중앙 정렬) · POST blocked: G.mobKills 수집·결과 카드 '몹 격파 N회'는 그대로
+   *           ② 보스 3마리 전부 동일 값으로 통일 — BOSS_SEQ maxHp 2500 / reward 12000 / rewardText '12,000' / gaugeHeal 0 (처치 시 엄마 휴식 게이지 회복 완전 삭제 · 팝업에서 '엄마 휴식 +N%' 문구도 gaugeHeal > 0일 때만 표시)
+   *           · 스플래시 버전 배지 v15.28
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -3715,17 +3717,18 @@
   // v15.24: 보스 HP +33% — 720/1,080/1,380 → 960/1,440/1,850
   // v15.25: 보스 HP +25% — 960/1,440/1,850 → 1,200/1,800/2,300 (금방 죽더라는 피드백)
   // v15.27: 보스 HP +25% — 1,200/1,800/2,300 → 1,500/2,250/2,900 · 격파 엄마 회복 gaugeHeal 8/10/12 → 4/5/6
+  // v15.28: 보스 3마리 전부 동일 값으로 통일 — maxHp 2500 / reward 12000 / rewardText '12,000' / gaugeHeal 0 (격파 엄마 회복 삭제)
   // 어떤 보스가 어느 슬롯에 배치되어도 난이도·보상은 이 슬롯 값으로 통일된다.
   var BOSS_SEQ = [
-    { warningAt: 24.5, enterAt: 25.0, maxHp: 1500, reward: 8000, rewardText: '8,000', gaugeHeal: 4, comboBonus: 5,
+    { warningAt: 24.5, enterAt: 25.0, maxHp: 2500, reward: 12000, rewardText: '12,000', gaugeHeal: 0, comboBonus: 5,
       reflectDmg: 45, ramDmg: 18, ramTick: 0.16, fireMin: 1.35, fireMax: 1.7, volley: [2, 3],
       shotSpeed: 215, spread: 0.34, lifeMax: 15,
       warnPrefix: '🚨 WARNING! ', warnPre: '', warnSuffix: ' 등장!', momFlash: false },
-    { warningAt: 49.5, enterAt: 50.0, maxHp: 2250, reward: 12000, rewardText: '12,000', gaugeHeal: 5, comboBonus: 8,
+    { warningAt: 49.5, enterAt: 50.0, maxHp: 2500, reward: 12000, rewardText: '12,000', gaugeHeal: 0, comboBonus: 8,
       reflectDmg: 52, ramDmg: 22, ramTick: 0.15, fireMin: 1.65, fireMax: 2.05, volley: [2, 3],
       shotSpeed: 220, spread: 0.42, lifeMax: 15,
       warnPrefix: '🚨 WARNING! ', warnPre: '보스 2 · ', warnSuffix: '!', momFlash: true },
-    { warningAt: 74.5, enterAt: 75.0, maxHp: 2900, reward: 20000, rewardText: '20,000', gaugeHeal: 6, comboBonus: 10,
+    { warningAt: 74.5, enterAt: 75.0, maxHp: 2500, reward: 12000, rewardText: '12,000', gaugeHeal: 0, comboBonus: 10,
       reflectDmg: 58, ramDmg: 24, ramTick: 0.14, fireMin: 1.7, fireMax: 2.1, volley: [2, 3],
       shotSpeed: 225, spread: 0.5, lifeMax: 15,
       warnPrefix: '🌙 WARNING! ', warnPre: '최종 보스 · ', warnSuffix: '!', momFlash: true }
@@ -8883,7 +8886,7 @@
     // v15.1: 후반(4~6단계) 보스 격파 보너스 — 필살기 게이지 +6% (초반 1~3단계는 기존 그대로 0)
     var bossUltBonus = ultGainBoss();
     if (bossUltBonus > 0) addUlt(bossUltBonus);
-    addPopup(G.W / 2, Math.min(G.H * 0.70, b.y + b.h * 0.66), '엄마 휴식 +' + def.gaugeHeal + '% · 콤보 +' + def.comboBonus + '!' + (bossUltBonus > 0 ? (' · 필살기 +' + bossUltBonus + '%') : ''), '#1D63DC', 16);
+    addPopup(G.W / 2, Math.min(G.H * 0.70, b.y + b.h * 0.66), (def.gaugeHeal > 0 ? ('엄마 휴식 +' + def.gaugeHeal + '% · ') : '') + '콤보 +' + def.comboBonus + '!' + (bossUltBonus > 0 ? (' · 필살기 +' + bossUltBonus + '%') : ''), '#1D63DC', 16); // v15.28: 보스 격파 회복 삭제(gaugeHeal 0) — '+0%' 팝업 안 뜨게 회복 문구 조건부
     bossChainBlasts(b); // v15.16: 12단 연쇄 폭발 큐 (0.00 ~ 2.92초)
     playBossExplode(b.deathTheme); // v15.16: 3.10초 럼블 + 11연발 폭발 + 테마 효과음 + 2.92초 피날레 대폭발·승리 팡파레
     try { if (navigator.vibrate) navigator.vibrate([30, 40, 80, 60, 120]); } catch (e) {}
