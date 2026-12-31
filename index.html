@@ -171,9 +171,13 @@
    *    v15.23: 🥚 '육.친.대!! 아빠 스크럼' 발동 확률 상향 + ⚖️ 난이도 소폭 상향!
    *           ① SCRUM_CHANCE 0.02 → 0.05 (2% → 5%)
    *           ② 적 총알 피해 +1%p 상향 — 몹 총알 pellet/ring/missile/bomb 7/8/9/10% → 8/9/10/11% · 보스 일반 탄막 7% → 8% · 보스 마지막 발악 5% → 6% · 설명서(game_guide.jpg) 동기화 · 스플래시 버전 배지 v15.23
-   *    v15.24: 📜 결과 화면 실시간 TOP 10 10명 전체 표시 버그 수정!
+   *    v15.24: 📜 결과 화면 실시간 TOP 10 10명 전체 표시 버그 수정 + ⚖️ 난이도 상향 밸런스!
    *           ① .rank-list-live의 max-height: 300px · overflow-y: auto · -webkit-overflow-scrolling: touch 제거 → max-height: none · overflow: visible · padding-right: 0
-   *              (모바일 크롬·카톡 인앱에서 중첩 스크롤 박스가 터치 스크롤을 잡아 5위까지만 보이던 문제 — 이제 1~10위 10행이 #screen-result 자연 스크롤로 전부 보임) · 스플래시 버전 배지 v15.24
+   *              (모바일 크롬·카톡 인앱에서 중첩 스크롤 박스가 터치 스크롤을 잡아 5위까지만 보이던 문제 — 이제 1~10위 10행이 #screen-result 자연 스크롤로 전부 보임)
+   *           ② 보스 HP 약 +33% — BOSS_SEQ maxHp 720/1,080/1,380 → 960/1,440/1,850 (보상·회복·콤보 값은 그대로)
+   *           ③ 일반 몹 격파 점수 상향 — 칭얼 200→320 · 컨디션 300→500 · 급야근 450→700 · 고열 600→950 (명중 +10 유지 · 황금 택배 상자 2,500 유지)
+   *           ④ 필살기 게이지 충전량 약 -27~28% 하향 — MOB_HIT_ULT 0.40→0.29 · MOB_KILL_ULT 3.0→2.16 · ULT_GAIN_COMBO 3.0→2.16 · ULT_GAIN_BUFF 3.0→2.16 · ULT_GAIN_BLOCK 0.5→0.36
+   *              · 수달크림 SOOTHAL_ULT_LV [12,17,24] → [9,13,18] · #ult-hint · 로딩 팁 수달크림 문구 · 설명서(game_guide.jpg) 동기화 · 스플래시 버전 배지 v15.24
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2841,7 +2845,7 @@
           <ul class="loading-tip-ppl">
             <li class="lt-ppl-row"><img class="lt-ico" src="icon_hanwoo.png" alt="" /><span class="lt-name">우정한우</span><span class="lt-desc">피버 ×1.5~×3</span></li>
             <li class="lt-ppl-row"><img class="lt-ico" src="icon_kimchips.png" alt="" /><span class="lt-name">김칩스</span><span class="lt-desc">하트강화</span></li>
-            <li class="lt-ppl-row"><img class="lt-ico" src="icon_soothal.png" alt="" /><span class="lt-name">수달크림</span><span class="lt-desc">필살기 UP +12~24%</span></li>
+            <li class="lt-ppl-row"><img class="lt-ico" src="icon_soothal.png" alt="" /><span class="lt-name">수달크림</span><span class="lt-desc">필살기 UP +9~18%</span></li>
             <li class="lt-ppl-row"><img class="lt-ico" src="icon_mtm.png" alt="" /><span class="lt-name">맨투맨</span><span class="lt-desc">무적·변신</span></li>
             <li class="lt-ppl-row"><img class="lt-ico" src="icon_group.png" alt="" /><span class="lt-name">육진대 모임</span><span class="lt-desc">아빠합류+회복(최대 4명)</span></li>
           </ul>
@@ -2990,7 +2994,7 @@
             <span class="ult-pct" id="ult-pct">0%</span>
           </div>
           <div class="ult-track"><div class="ult-fill" id="ult-fill"></div></div>
-          <div class="ult-hint" id="ult-hint">몹 명중 +0.2% · 격파 +1.5% · 콤보 +1.5% · 버프 +1.5% · 수달크림 +12~24%</div>
+          <div class="ult-hint" id="ult-hint">몹 명중 +0.29% · 격파 +2.16% · 콤보 +2.16% · 버프 +2.16% · 수달크림 +9~18%</div>
         </div>
         <button type="button" id="btn-ult" class="ult-btn" aria-label="필살기 발동" aria-disabled="true">
           <span class="ult-btn-txt" id="ult-btn-txt">💥 0%</span>
@@ -3164,12 +3168,13 @@
   var DAD_SIZE_MULT = 0.95;
   // 적 몹 4종 — 기존 디버프 스티커 아이콘 4종이 그대로 적 몹이 된다 (HP·격파 보너스·발사하는 적 총알)
   // v15.10: 체력 35~40% 완화 — 칭얼 10(2방) · 컨디션 24(4방) · 급야근 44(7방) · 고열 68(10방) (하트 7뎀 기준, 단계 배율은 그대로)
+  // v15.24: ⚖️ 일반 몹 격파 점수 상향 — 칭얼 200→320 · 컨디션 300→500 · 급야근 450→700 · 고열 600→950 (황금 택배 상자 2,500 유지)
   // v15.18: 몹이 좀 더 나오고 총알을 쏘게 — 발사 주기 fireMin/fireMax 약 -15~-18% 단축 (피해·총알 크기는 그대로!)
   var MOB = {
-    whine:    { type: 'whine',    name: '칭얼 몹',   icon: 'icon_whine.png',    hp: 10, r: 18.6 * MOB_SIZE_MULT, bonus: 200, shot: 'pellet',  shots: 1, spread: 0,    fireMin: 1.65, fireMax: 2.15, color: '#DB2777' },
-    fatigue:  { type: 'fatigue',  name: '컨디션 몹', icon: 'icon_tired.png',    hp: 24, r: 19.5 * MOB_SIZE_MULT, bonus: 300, shot: 'ring',    shots: 2, spread: 0.20, fireMin: 2.0, fireMax: 2.5, color: '#8B5CF6' },
-    overtime: { type: 'overtime', name: '급야근 몹', icon: 'icon_overtime.png', hp: 44, r: 19.5 * MOB_SIZE_MULT, bonus: 450, shot: 'missile', shots: 1, spread: 0,    fireMin: 2.15, fireMax: 2.65, color: '#7C3AED' },
-    fever:    { type: 'fever',    name: '고열 몹',   icon: 'icon_fever.png',    hp: 68, r: 20.2 * MOB_SIZE_MULT, bonus: 600, shot: 'bomb',    shots: 3, spread: 0.30, fireMin: 2.45, fireMax: 3.1, color: '#E5484D' },
+    whine:    { type: 'whine',    name: '칭얼 몹',   icon: 'icon_whine.png',    hp: 10, r: 18.6 * MOB_SIZE_MULT, bonus: 320, shot: 'pellet',  shots: 1, spread: 0,    fireMin: 1.65, fireMax: 2.15, color: '#DB2777' },
+    fatigue:  { type: 'fatigue',  name: '컨디션 몹', icon: 'icon_tired.png',    hp: 24, r: 19.5 * MOB_SIZE_MULT, bonus: 500, shot: 'ring',    shots: 2, spread: 0.20, fireMin: 2.0, fireMax: 2.5, color: '#8B5CF6' },
+    overtime: { type: 'overtime', name: '급야근 몹', icon: 'icon_overtime.png', hp: 44, r: 19.5 * MOB_SIZE_MULT, bonus: 700, shot: 'missile', shots: 1, spread: 0,    fireMin: 2.15, fireMax: 2.65, color: '#7C3AED' },
+    fever:    { type: 'fever',    name: '고열 몹',   icon: 'icon_fever.png',    hp: 68, r: 20.2 * MOB_SIZE_MULT, bonus: 950, shot: 'bomb',    shots: 3, spread: 0.30, fireMin: 2.45, fireMax: 3.1, color: '#E5484D' },
     // v15.16: 📦 황금 택배 상자 — 레어 보너스 몹 (HP 55 고정 · 총알 0발 · 격파 +2,500점 / 피버 +5,000점 · 필살기 +4%)
     goldbox:  { type: 'goldbox',  name: '황금 택배 상자', icon: 'icon_gold_box.png', hp: 55, r: 24.5 * MOB_SIZE_MULT, bonus: 2500, shot: null,   shots: 0, spread: 0,    fireMin: 0,   fireMax: 0,   color: '#FFC83D', flatHp: true }
   };
@@ -3205,8 +3210,8 @@
   var MOB_RETREAT_SPEED = 150;                      // 체류 시간이 끝나면 위로 퇴각하는 속도(px/s × sc)
   var MOB_LIFE_MIN = 8.0, MOB_LIFE_MAX = 12.0;      // 체류 시간(초) — 지나면 위로 퇴각
   var MOB_HIT_SCORE = 10;                           // 아빠 탄이 적 몹에 명중할 때마다 +10점
-  var MOB_HIT_ULT = 0.40;                           // v15.19: 명중당 필살기 +0.4% (후반 ×1.5 = +0.6%) — 필살기 회전율 ×2 (밸런스 확정)
-  var MOB_KILL_ULT = 3.0;                           // v15.19: 적 몹 격파 시 필살기 +3% (후반 ×1.5 = +4.5%) — 필살기 회전율 ×2
+  var MOB_HIT_ULT = 0.29;                           // v15.24: 명중당 필살기 +0.29% (후반 ×1.5 = +0.435%) — v15.19 0.40 × 0.72 하향
+  var MOB_KILL_ULT = 2.16;                          // v15.24: 적 몹 격파 시 필살기 +2.16% (후반 ×1.5 = +3.24%) — v15.19 3.0 × 0.72 하향
   var MOB_FIRST_SHOT_MIN = 0.9, MOB_FIRST_SHOT_MAX = 1.3; // 등장 후 첫 발사까지
   var MOB_FIRE_WARN = 0.35;                         // 발사 0.35초 전 예고 링 반짝
   // v13: 1~2단계 기본 HP · 3~4단계 +10% · 5~6단계 +20% 소폭 상승
@@ -3406,7 +3411,7 @@
   var MEETING_HEAL_LV = [9, 12, 15];         // v15.19 육진대 모임: 동료 아빠 합류(최대 4명) + 엄마 휴식 게이지 회복 — Lv1 +9% · Lv2 +12% · Lv3 MAX +15% (전 5/7/9)
   var KIMCHIPS_HEART_LV = [10, 14, 18];      // 김칩스: 하트 10/14/18뎀 (하트 공격 강화 전용 · v15.19 5.5/6.5/8.0초)
   var KIMCHIPS_WAYS_LV = [1, 2, 3];          // 김칩스: 1발 / 2갈래 / 3갈래
-  var SOOTHAL_ULT_LV = [12, 17, 24];         // v15.15 수달크림: 필살기 게이지 즉시 UP — Lv1 +12% · Lv2 +17% · Lv3 MAX +24% (전 18/25/35 → 남발 방지 하향)
+  var SOOTHAL_ULT_LV = [9, 13, 18];          // v15.24 수달크림: 필살기 게이지 즉시 UP — Lv1 +9% · Lv2 +13% · Lv3 MAX +18% (v15.15 12/17/24 → 하향)
   var SOOTHAL_DUR_LV = [5.5, 6.5, 8.0];      // v15.19 수달크림: 레벨 유지(알약 표시) 타이머 Lv1 5.5초 · Lv2 6.5초 · Lv3 MAX 8.0초 (전 4.0 / 5.0 / 6.0)
   var SHORT_BUFF_DUR_LV = [5.5, 6.5, 8.0];   // v15.19 김칩스·맨투맨(무적) 지속 — Lv1 5.5초 · Lv2 6.5초 · Lv3 MAX 8.0초 (전 4.0 / 5.0 / 6.0)
   var PPL_CUTIN_TIME = 1.3;     // v15.2: PPL 미니 컷인 길이(초) 1.5 → 1.3 — CSS pplBandPop 1.3s(v15.13)와 완벽 동기화
@@ -3480,9 +3485,9 @@
 
   // ======================= v4: 필살기 · 보스 상수 =======================
   var ULT_MAX = 100;
-  var ULT_GAIN_BLOCK = 0.5;  // v15.14: 무적 파쇄 +0.5% (1 → 하향 · 후반 ×1.5 = +0.75%)
-  var ULT_GAIN_COMBO = 3.0;  // v15.19: 5콤보 보너스 +3% (후반 ×1.5 → +4.5%) — 필살기 회전율 ×2
-  var ULT_GAIN_BUFF = 3.0;   // v15.19: 버프 획득 +3% (후반 ×1.5 → +4.5% · 수달크림은 자체 +12/17/24%) — 필살기 회전율 ×2
+  var ULT_GAIN_BLOCK = 0.36; // v15.24: 무적 파쇄 +0.36% (v15.14 0.5 × 0.72 · 후반 ×1.5 = +0.54%)
+  var ULT_GAIN_COMBO = 2.16; // v15.24: 5콤보 보너스 +2.16% (v15.19 3.0 × 0.72 · 후반 ×1.5 → +3.24%)
+  var ULT_GAIN_BUFF = 2.16;  // v15.24: 버프 획득 +2.16% (v15.19 3.0 × 0.72 · 후반 ×1.5 → +3.24% · 수달크림은 자체 +9/13/18%)
   var ULT_GAIN_BOSS = 6;     // v15.1: 후반(4~6단계) 보스 격파 보너스 +6% (초반 0% — 기존 그대로)
   var ULT_LATE_STAGE_FROM = 3;  // v15.1: 4단계(45초~)부터 후반 — 1~3단계(0~45초)는 기존 그대로
   var ULT_LATE_MULT = 1.5;      // v15.1: 후반 필살기 충전 1.5배 (사용자 지정: 2배 아님!)
@@ -3564,17 +3569,18 @@
   // v8: 슬롯 1(25초/+8,000) · 슬롯 2(50초/+12,000) · 슬롯 3(75초/+20,000) — v14: 보스 HP 약 1.5배 상향 → v14.1: 난이도 완화로 1150 / 1700 / 2100
   // v15.16: 난이도 +1노치 상향 — 보스 HP 900/1350/1700 → 1,080/1,620/2,040 (+20%)
   // v15.18: 보스 HP -33% — 1,080/1,620/2,040 → 720/1,080/1,380
+  // v15.24: 보스 HP +33% — 720/1,080/1,380 → 960/1,440/1,850
   // 어떤 보스가 어느 슬롯에 배치되어도 난이도·보상은 이 슬롯 값으로 통일된다.
   var BOSS_SEQ = [
-    { warningAt: 24.5, enterAt: 25.0, maxHp: 720, reward: 8000, rewardText: '8,000', gaugeHeal: 8, comboBonus: 5,
+    { warningAt: 24.5, enterAt: 25.0, maxHp: 960, reward: 8000, rewardText: '8,000', gaugeHeal: 8, comboBonus: 5,
       reflectDmg: 45, ramDmg: 18, ramTick: 0.16, fireMin: 1.35, fireMax: 1.7, volley: [2, 3],
       shotSpeed: 215, spread: 0.34, lifeMax: 15,
       warnPrefix: '🚨 WARNING! ', warnPre: '', warnSuffix: ' 등장!', momFlash: false },
-    { warningAt: 49.5, enterAt: 50.0, maxHp: 1080, reward: 12000, rewardText: '12,000', gaugeHeal: 10, comboBonus: 8,
+    { warningAt: 49.5, enterAt: 50.0, maxHp: 1440, reward: 12000, rewardText: '12,000', gaugeHeal: 10, comboBonus: 8,
       reflectDmg: 52, ramDmg: 22, ramTick: 0.15, fireMin: 1.65, fireMax: 2.05, volley: [2, 3],
       shotSpeed: 220, spread: 0.42, lifeMax: 15,
       warnPrefix: '🚨 WARNING! ', warnPre: '보스 2 · ', warnSuffix: '!', momFlash: true },
-    { warningAt: 74.5, enterAt: 75.0, maxHp: 1380, reward: 20000, rewardText: '20,000', gaugeHeal: 12, comboBonus: 10,
+    { warningAt: 74.5, enterAt: 75.0, maxHp: 1850, reward: 20000, rewardText: '20,000', gaugeHeal: 12, comboBonus: 10,
       reflectDmg: 58, ramDmg: 24, ramTick: 0.14, fireMin: 1.7, fireMax: 2.1, volley: [2, 3],
       shotSpeed: 225, spread: 0.5, lifeMax: 15,
       warnPrefix: '🌙 WARNING! ', warnPre: '최종 보스 · ', warnSuffix: '!', momFlash: true }
@@ -5295,8 +5301,8 @@
   function updateUltHint() {
     if (!ultHint) return;
     ultHint.textContent = isUltLateStage()
-      ? '🔥 후반 1.5배! 몹 명중 +0.3% · 격파 +2.25% · 콤보 +2.25% · 버프 +2.25% · 보스 격파 +6% · 수달크림 +12~24%'
-      : '몹 명중 +0.2% · 격파 +1.5% · 콤보 +1.5% · 버프 +1.5% · 수달크림 +12~24%';
+      ? '🔥 후반 1.5배! 몹 명중 +0.44% · 격파 +3.24% · 콤보 +3.24% · 버프 +3.24% · 보스 격파 +6% · 수달크림 +9~18%'
+      : '몹 명중 +0.29% · 격파 +2.16% · 콤보 +2.16% · 버프 +2.16% · 수달크림 +9~18%'; // v15.24: 하향 상수와 문구 동기화
   }
 
   function showStageToast(text) {
