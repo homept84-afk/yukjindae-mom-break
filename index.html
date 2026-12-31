@@ -51,6 +51,9 @@
    *    v15.6: ① 난이도 추가 완화(초보·일반 첫 플레이어 배려) — 피격 칭얼 -7 · 컨디션 -8 · 급야근 -9 · 고열 -10 · 보스 탄막 -6 · \"엄마~!\" 놓침 -8 · 자연 피로도 4~6단계 -0.12/-0.20/-0.28%/s · 보스 HP 900/1350/1700 · 후반(4~6단계) 디버프 속도 ×0.80 · 스폰 간격 ×0.82
    *           ② 오프닝 스플래시에 파스텔 버전 배지 'v15.6' 추가(APP_VERSION 상수 하나로 관리 · '제작 : 승찬아빠 · 서울' 아래)
    *           ③ 크롬(모바일·PC·인앱 웹뷰) 조작 완벽 호환 — #field-wrap·캔버스 touch-action: none + overscroll-behavior: contain, Pointer/Touch/Mouse 이벤트를 단일 moveToClientXY(clientX, clientY)로 통합(active pointer/touch ID 추적 · setPointerCapture try/catch · window 레벨 pointermove/pointerup·mousemove/mouseup), getBoundingClientRect() 매 이벤트 실시간 좌표 변환(주소창 접힘·리사이즈·DPR·iframe 대응), PC 방향키(←→↑↓·WASD)+Space 필살기, 플레이 중에만 touchmove preventDefault
+   *    v15.7: ① 시작하기 → 2.0초 파스텔 `로딩중...` 미니 튜토리얼(#screen-loading-tip) — 스페셜 PPL 버프 5종(우정한우 회복 · 김칩스 하트강화 · 수달크림 이속↑ · 맨투맨 무적·변신 · 육진대 모임 아빠합류) + 필살기(게이지 100% → 상단 버튼 탭 / PC Space → "육.진.대~!" 전 화면 초토화!)를 실제 게임 아이콘과 함께 한눈에, 하단 `로딩중...` + 0→100% 파스텔 진행 바(2초 · 탭하면 건너뛰기), 90초 타이머는 로딩이 끝난 뒤 initGame()부터 시작(로딩 2초가 게임 시간에서 깎이지 않음) · 오디오 unlock은 시작하기 클릭 제스처 안에서 유지
+   *           ② "육.진.대~!" 필살기 아이들 음성 ult_cutin.m4a 라우드니스 재마스터(acompressor + loudnorm + alimiter → 통합 -9.5 LUFS · true peak -0.7 dBTP · 클리핑 0) + 컷인 중 BGM 덕킹 강화(25% → 12%) + <audio> volume 1.0 · AudioContext GainNode 증폭 폴백
+   *           ③ 스플래시 버전 배지 v15.7
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 디버프를 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -826,6 +829,188 @@
     color: var(--ink-mute);
     letter-spacing: 0.02em;
     opacity: 0.75;
+  }
+
+  /* ---------- v15.7: 시작하기 → 2.0초 로딩중... 미니 튜토리얼 (#screen-loading-tip) ---------- */
+  #screen-loading-tip {
+    background:
+      radial-gradient(circle at 88% 4%, rgba(255, 216, 176, 0.55) 0%, rgba(255, 216, 176, 0) 42%),
+      radial-gradient(circle at 8% 96%, rgba(205, 242, 224, 0.7) 0%, rgba(205, 242, 224, 0) 44%),
+      linear-gradient(180deg, #FFF6E6 0%, #F3F9FF 58%, #E6F3FF 100%);
+    overflow: hidden;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .loading-tip-inner {
+    width: 100%;
+    max-width: 470px;
+    min-height: 100%;
+    flex: 1 1 auto;
+    margin: 0 auto;
+    padding: max(16px, env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+  .loading-tip-card {
+    background: rgba(255, 255, 255, 0.95);
+    border: 2px solid #E3EEFF;
+    border-radius: 22px;
+    padding: 14px 15px 13px;
+    box-shadow: 0 10px 22px rgba(29, 99, 220, 0.10);
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .loading-tip.is-in .loading-tip-card {
+    -webkit-animation: loadTipCardIn 0.26s ease both;
+    animation: loadTipCardIn 0.26s ease both;
+  }
+  .loading-tip.is-in .loading-tip-ult { -webkit-animation-delay: 0.07s; animation-delay: 0.07s; }
+  .loading-tip.is-in .loading-tip-foot { -webkit-animation-delay: 0.13s; animation-delay: 0.13s; }
+  @keyframes loadTipCardIn {
+    0% { opacity: 0; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .loading-tip-title {
+    margin: 0 0 9px;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-weight: 400;
+    font-size: 19px;
+    line-height: 1.2;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .loading-tip-ppl {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .lt-ppl-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 34px;
+  }
+  .lt-ico {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    flex-shrink: 0;
+    display: block;
+  }
+  .lt-name {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .lt-desc {
+    margin-left: auto;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #2456A6;
+    background: #EAF3FF;
+    border-radius: 999px;
+    padding: 3px 10px 4px;
+    white-space: nowrap;
+  }
+  .loading-tip-ult {
+    border-color: #FFE3B8;
+    background: linear-gradient(180deg, rgba(255, 252, 243, 0.98) 0%, rgba(255, 247, 232, 0.96) 100%);
+  }
+  .loading-tip-ult-line {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--ink);
+    word-break: keep-all;
+  }
+  .loading-tip-ult-line strong { color: #D9480F; font-weight: 800; }
+  .lt-key {
+    display: inline-block;
+    padding: 1px 7px 2px;
+    border-radius: 8px;
+    background: #FFF1D6;
+    border: 1.5px solid #FFD166;
+    font-weight: 800;
+    color: #8A4B00;
+  }
+  .lt-pc { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+  .lt-kbd {
+    display: inline-block;
+    padding: 0 6px 1px;
+    border-radius: 6px;
+    background: #FFFFFF;
+    border: 1.5px solid #CBD9F2;
+    border-bottom-width: 2.5px;
+    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .loading-tip-ult-shout {
+    margin: 7px 0 0;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.25;
+    color: #C2255C;
+    letter-spacing: 0.01em;
+  }
+  .loading-tip-foot {
+    padding: 4px 6px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .loading-tip.is-in .loading-tip-foot {
+    -webkit-animation: loadTipCardIn 0.26s ease both;
+    animation: loadTipCardIn 0.26s ease both;
+    -webkit-animation-delay: 0.13s;
+    animation-delay: 0.13s;
+  }
+  .loading-tip-bar {
+    width: 100%;
+    height: 13px;
+    border-radius: 999px;
+    background: #E3EFFF;
+    border: 1.5px solid #FFFFFF;
+    box-shadow: inset 0 1px 3px rgba(29, 99, 220, 0.14), 0 2px 6px rgba(29, 99, 220, 0.08);
+    overflow: hidden;
+  }
+  .loading-tip-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FFB7D0 0%, #FFD166 48%, #7FC4FF 100%);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    will-change: transform;
+  }
+  .loading-tip-label {
+    margin: 0;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+  .loading-tip-skip {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-mute);
+    opacity: 0.78;
   }
 
   /* ---------- Game screen ---------- */
@@ -2366,9 +2551,36 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.6</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.7</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
+
+  <!-- ================= v15.7: 시작하기 → 2.0초 로딩중... 미니 튜토리얼 (#screen-loading-tip) =================
+       딱 두 가지만 한눈에: ① 스페셜 PPL 버프 5종(실제 게임 아이콘) ② 필살기 "육.진.대~!" — 하단 로딩중... + 0→100% 파스텔 진행 바(2초 · 탭하면 건너뛰기) -->
+  <section id="screen-loading-tip" class="screen loading-tip" role="button" aria-label="로딩중... 탭하면 바로 시작">
+    <div class="loading-tip-inner">
+      <div class="loading-tip-card loading-tip-ppl-card">
+        <h2 class="loading-tip-title">🟡 스페셜 PPL 버프 5종</h2>
+        <ul class="loading-tip-ppl">
+          <li class="lt-ppl-row"><img class="lt-ico" src="icon_hanwoo.png" alt="" /><span class="lt-name">우정한우</span><span class="lt-desc">회복</span></li>
+          <li class="lt-ppl-row"><img class="lt-ico" src="icon_kimchips.png" alt="" /><span class="lt-name">김칩스</span><span class="lt-desc">하트강화</span></li>
+          <li class="lt-ppl-row"><img class="lt-ico" src="icon_soothal.png" alt="" /><span class="lt-name">수달크림</span><span class="lt-desc">이속↑</span></li>
+          <li class="lt-ppl-row"><img class="lt-ico" src="icon_mtm.png" alt="" /><span class="lt-name">맨투맨</span><span class="lt-desc">무적·변신</span></li>
+          <li class="lt-ppl-row"><img class="lt-ico" src="icon_group.png" alt="" /><span class="lt-name">육진대 모임</span><span class="lt-desc">아빠합류</span></li>
+        </ul>
+      </div>
+      <div class="loading-tip-card loading-tip-ult">
+        <h2 class="loading-tip-title">💥 필살기</h2>
+        <p class="loading-tip-ult-line">게이지 <strong>100%</strong> 차면 <span class="lt-key">상단 버튼 탭</span> <span class="lt-pc">(PC: <kbd class="lt-kbd">Space</kbd>)</span></p>
+        <p class="loading-tip-ult-shout">“육.진.대~!” 전 화면 초토화!</p>
+      </div>
+      <div class="loading-tip-foot">
+        <div class="loading-tip-bar" id="loading-tip-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="loading-tip-fill" id="loading-tip-fill"></span></div>
+        <p class="loading-tip-label" id="loading-tip-label">로딩중...</p>
+        <p class="loading-tip-skip">탭하면 바로 시작!</p>
+      </div>
+    </div>
+  </section>
 
   <!-- ================= START SCREEN ================= -->
   <section id="screen-start" class="screen is-active">
@@ -2655,8 +2867,10 @@
 
   // ======================= CONSTANTS =======================
   var DURATION = 90;
-  // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.6)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.6';
+  // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.7)와 추후 업데이트 표기를 이 상수 하나로 관리
+  var APP_VERSION = 'v15.7';
+  // v15.7: 시작하기 → 2.0초 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 2초가 지난 뒤에야 initGame()의 90초 타이머가 시작된다
+  var LOADING_TIP_TIME = 2.0;
   // v15.5: 지역 7개 — 부울경 삭제 → 충청 · 전라 · 경상 추가 (기존 저장값 '부울경'은 normalizeRegion에서 '경상'으로 자동 매핑)
   var REGIONS = ['서울', '경기북부·인천', '경기남부', '강원', '충청', '전라', '경상'];
   var REGION_ALIAS = { '부울경': '경상' };
@@ -3183,6 +3397,9 @@
   var ULT_MOTION_SRCS = ['ult_cutin.webp', 'ult_cutin.gif'];
   var ultPoster = $('ult-poster');
   var ultAudio = $('ult-audio');
+  // v15.7: 필살기 "육.진.대~!" 음성 — <audio> volume 1.0 + (가능하면) AudioContext GainNode 1.5× 증폭 경로
+  var ULT_VOICE_BOOST = 1.5;
+  var ultVoiceNode = null;
   var pplCutin = $('ppl-cutin');
   var pplBand = $('ppl-band');
   var pplBadge = $('ppl-badge');
@@ -3201,6 +3418,11 @@
   var splashLogo = $('splash-logo');
   var splashCredit = $('splash-credit');
   var splashVersion = $('splash-version'); // v15.6: 스플래시 버전 배지
+  // v15.7: 2.0초 로딩중... 미니 튜토리얼 DOM
+  var loadingTipEl = $('screen-loading-tip');
+  var loadingTipFill = $('loading-tip-fill');
+  var loadingTipBar = $('loading-tip-bar');
+  var LOAD_TIP = { active: false, t: 0, lastTs: null, rafId: 0, timerId: 0 };
   var splashVisible = false;
   var splashT = 0;
   var splashTimerId = 0;
@@ -3517,11 +3739,11 @@
   //  - 4마디(16분음표 64스텝) 레트로 슈팅 루프 · 초반 1~3단계 132 BPM → 후반 4~6단계(45초~) 150 BPM 옥타브 텐션업!
   //  - v15.5: 일반 BGM 3곡 랜덤 로테이션 — 트랙1 C장조 모험(기존) · 트랙2 F장조 피크닉/슈팅 · 트랙3 G장조 질주/아케이드 · startGame마다 랜덤 1곡!
   //  - v15.5: 보스 등장(spawnBoss) 순간 웅장한 단조 보스 전용 BGM(D2-Bb1-C2-A1 저음 펄스 + 빠른 단조 아르페지오 + 쿵-쾅 팀파니)으로 자동 전환 → 보스 퇴장(clearBoss) 시 일반 BGM 복귀!
-  //  - 마스터 gain 0.10(은은하고 선명) → 효과음·실사 필살기 "육.진.대!" 음성을 묻지 않는다. 컷인 중에는 25%로 ducking 후 자연 복귀.
+  //  - 마스터 gain 0.10(은은하고 선명) → 효과음·실사 필살기 "육.진.대!" 음성을 묻지 않는다. 컷인 중에는 12%로 ducking 후 자연 복귀(v15.7: 25% → 12% 강화).
   //  - 게임 루프(update)가 0.18초 lookahead로 미리 스케줄 → startGame 자동 재생 · endGame 부드러운 정지 · 🔊 버튼 ON/OFF 연동
   var BGM_EARLY_BPM = 132, BGM_LATE_BPM = 150, BGM_LATE_STAGE_FROM = 3;
   var BOSS_BGM_BPM = 144; // v15.5: 보스 전용 BGM 템포
-  var BGM_BASE_GAIN = 0.10, BGM_DUCK_FACTOR = 0.25, BGM_LOOKAHEAD = 0.18, BGM_LEN = 64;
+  var BGM_BASE_GAIN = 0.10, BGM_DUCK_FACTOR = 0.12, BGM_LOOKAHEAD = 0.18, BGM_LEN = 64; // v15.7: 컷인 중 BGM 12%까지 덕킹
   // 멜로디(16분음표 64스텝 · 0=쉼표 · MIDI 번호) — 밝고 통통 튀는 C장조
   var BGM_MELODY = [
     76, 0, 79, 0, 81, 0, 79, 0, 76, 0, 74, 0, 76, 0, 0, 0,
@@ -4014,6 +4236,85 @@
     screens.start.classList.toggle('is-active', name === 'start');
     screens.game.classList.toggle('is-active', name === 'game');
     screens.result.classList.toggle('is-active', name === 'result');
+    if (loadingTipEl) loadingTipEl.classList.toggle('is-active', name === 'loading'); // v15.7: 2.0초 로딩중... 미니 튜토리얼
+  }
+
+  // ======================= v15.7: 시작하기 → 2.0초 로딩중... 미니 튜토리얼 (#screen-loading-tip) =======================
+  //  - 시작하기를 누르면 곧바로 게임이 아니라 2.0초 동안 스페셜 PPL 버프 5종 · 필살기 안내를 보여준 뒤 자동으로 startGame()
+  //  - 90초 타이머는 로딩이 끝나고 initGame()이 불릴 때 시작 → 로딩 2초가 게임 시간에서 깎이지 않는다!
+  //  - 탭하면 건너뛰기(즉시 startGame) · 진행 바는 0→100% 부드럽게(매 프레임 transform scaleX + setTimeout 안전 마감)
+  function updateLoadingTipUI() {
+    var p = Math.max(0, Math.min(1, (LOAD_TIP.t || 0) / LOADING_TIP_TIME));
+    if (loadingTipFill) loadingTipFill.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    if (loadingTipBar) {
+      var pc = Math.round(p * 100);
+      loadingTipBar.setAttribute('aria-valuenow', String(pc));
+      loadingTipBar.setAttribute('aria-valuetext', '로딩중... ' + pc + '%');
+    }
+  }
+  function showLoadingTip() {
+    if (LOAD_TIP.active) return;
+    LOAD_TIP.active = true;
+    LOAD_TIP.t = 0;
+    LOAD_TIP.lastTs = null;
+    if (!loadingTipEl) { LOAD_TIP.active = false; startGame(); return; } // 방어: 로딩 화면 DOM이 없으면 바로 시작
+    showScreen('loading');
+    updateLoadingTipUI();
+    loadingTipEl.classList.remove('is-in');
+    void loadingTipEl.offsetWidth;
+    loadingTipEl.classList.add('is-in');
+    if (typeof requestAnimationFrame === 'function') LOAD_TIP.rafId = requestAnimationFrame(loadingTipLoop);
+    if (typeof setTimeout === 'function') LOAD_TIP.timerId = setTimeout(finishLoadingTip, LOADING_TIP_TIME * 1000);
+  }
+  function loadingTipLoop(ts) {
+    if (!LOAD_TIP.active) return;
+    if (LOAD_TIP.lastTs === null) LOAD_TIP.lastTs = ts;
+    var dt = (ts - LOAD_TIP.lastTs) / 1000;
+    LOAD_TIP.lastTs = ts;
+    if (dt < 0) dt = 0;
+    if (dt > 0.25) dt = 0.25;
+    tickLoadingTip(dt);
+    if (LOAD_TIP.active && typeof requestAnimationFrame === 'function') LOAD_TIP.rafId = requestAnimationFrame(loadingTipLoop);
+  }
+  function tickLoadingTip(dt) {
+    if (!LOAD_TIP.active) return;
+    LOAD_TIP.t += (dt || 0);
+    updateLoadingTipUI();
+    if (LOAD_TIP.t >= LOADING_TIP_TIME) finishLoadingTip();
+  }
+  function finishLoadingTip() {
+    if (!LOAD_TIP.active) return;
+    LOAD_TIP.active = false;
+    LOAD_TIP.t = LOADING_TIP_TIME;
+    updateLoadingTipUI();
+    if (LOAD_TIP.rafId && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(LOAD_TIP.rafId); LOAD_TIP.rafId = 0; }
+    if (LOAD_TIP.timerId && typeof clearTimeout === 'function') { clearTimeout(LOAD_TIP.timerId); LOAD_TIP.timerId = 0; }
+    if (loadingTipEl) loadingTipEl.classList.remove('is-in');
+    startGame(); // 로딩이 끝난 뒤에야 initGame() → 90초 타이머 · BGM · 1단계 시작!
+  }
+  // v15.7: 시작하기 클릭 사용자 제스처 안에서 오디오 unlock — 2초 뒤 startGame의 BGM · 필살기 음성이 막히지 않게
+  function unlockAudioForStart() {
+    if (!soundOn) return;
+    try { getAC(); } catch (e) {}
+    try {
+      if (ultAudio && ultAudio.play) {
+        ultAudio.pause();
+        ultAudio.currentTime = 0;
+        ultAudio.muted = true;
+        ultAudio.volume = 1;
+        var restore = function () { try { ultAudio.pause(); ultAudio.currentTime = 0; ultAudio.muted = false; ultAudio.volume = 1; } catch (e2) {} };
+        var pu = ultAudio.play();
+        if (pu && typeof pu.then === 'function') pu.then(restore, function () { try { ultAudio.muted = false; } catch (e3) {} });
+        else restore();
+      }
+    } catch (e4) {}
+  }
+  if (loadingTipEl) {
+    loadingTipEl.addEventListener('pointerdown', function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (LOAD_TIP.active) finishLoadingTip();
+    });
+    loadingTipEl.addEventListener('click', function () { if (LOAD_TIP.active) finishLoadingTip(); });
   }
 
   // ======================= RANK / START UI =======================
@@ -4357,7 +4658,7 @@
       if (e.key === 'Enter') { e.preventDefault(); onStartPressed(); }
     });
     btnStart.addEventListener('click', onStartPressed);
-    btnRetry.addEventListener('click', onStartPressed);
+    btnRetry.addEventListener('click', onRetryPressed);
     btnHome.addEventListener('click', function () {
       renderStart();
       showScreen('start');
@@ -4365,11 +4666,21 @@
     });
   })();
 
-  function onStartPressed() {
+  function saveProfileFromStart() {
     var v = nickInput.value.trim().slice(0, 10);
     nickname = v || '열정대디';
     if (v && v !== lsGet(K.nick)) { myNick = v; lsSet(K.nick, v); }
     if (lsGet(K.region) !== myRegion) lsSet(K.region, myRegion);
+  }
+  // v15.7: 시작하기 → (사용자 제스처 안에서 오디오 unlock) → 2.0초 로딩중... 미니 튜토리얼 → 자동으로 startGame()
+  function onStartPressed() {
+    saveProfileFromStart();
+    unlockAudioForStart(); // 클릭 제스처 안에서 AudioContext resume + 필살기 음성 요소 워밍업
+    showLoadingTip();
+  }
+  // v15.7: 다시 도전하기는 이미 한 판을 마친 사람의 빠른 재도전 흐름이라 로딩 팁 없이 바로 게임 시작
+  function onRetryPressed() {
+    saveProfileFromStart();
     startGame();
   }
 
@@ -5843,8 +6154,29 @@
     if (ultPoster) ultPoster.hidden = true;
     if (ultFrame) ultFrame.classList.remove('is-poster');
     playUltMedia();
-    setBgmDuck(true); // v15.4: 실사 필살기 "육.진.대!" 컷인 재생 중 BGM은 25%로 잠시 낮춤 (자연 복귀)
+    setBgmDuck(true); // v15.4: 실사 필살기 "육.진.대!" 컷인 재생 중 BGM을 잠시 낮춤 (v15.7: 12%까지 더 낮춰 목소리가 확실히 뚫고 나온다)
     try { if (navigator.vibrate) navigator.vibrate([40, 30, 90]); } catch (e) {}
+  }
+
+  // v15.7: <audio id="ult-audio">를 Web Audio GainNode(1.5×)로 증폭해 내보내는 경로 — 컨텍스트가 running이고 API가 있을 때만 시도,
+  //  실패하면 요소를 건드리지 않고 기존 <audio volume=1.0> 단독 재생으로 폴백한다.
+  function attachUltVoiceBoost(ac) {
+    if (!ac || !ultAudio) return false;
+    if (ultVoiceNode) return ultVoiceNode.ac === ac;
+    if (ac.state !== 'running') return false; // 잠든 컨텍스트로 라우팅하면 무음 위험 → 직접 재생 유지
+    if (typeof ac.createMediaElementSource !== 'function' || typeof ac.createGain !== 'function') return false;
+    try {
+      var src = ac.createMediaElementSource(ultAudio);
+      var gain = ac.createGain();
+      gain.gain.setValueAtTime(ULT_VOICE_BOOST, ac.currentTime || 0);
+      src.connect(gain);
+      gain.connect(ac.destination);
+      ultVoiceNode = { ac: ac, src: src, gain: gain };
+      return true;
+    } catch (e) {
+      ultVoiceNode = null;
+      return false;
+    }
   }
 
   function playUltMedia() {
@@ -5860,12 +6192,17 @@
     } else {
       fallbackToPoster();
     }
-    // 원본 "육.진.대!" 음성 — 사용자 탭 제스처 안에서 <audio>로 즉시 재생 (소리 ON일 때만)
+    // v15.7: 원본 "육.진.대!" 음성 — <audio> volume 1.0 고정 + 가능하면 AudioContext GainNode 1.5× 증폭으로 폰 스피커에서도 우렁차게!
     if (soundOn && ultAudio) {
       try {
         ultAudio.pause();
         ultAudio.currentTime = 0;
         ultAudio.volume = 1;
+        ultAudio.muted = false;
+        var acU = getAC();
+        if (attachUltVoiceBoost(acU) && ultVoiceNode && ultVoiceNode.ac === acU) {
+          try { ultVoiceNode.gain.gain.setValueAtTime(ULT_VOICE_BOOST, acU.currentTime || 0); } catch (eg) {}
+        }
         var pa = ultAudio.play();
         if (pa && typeof pa.then === 'function') pa.catch(function () {});
       } catch (e3) {}
