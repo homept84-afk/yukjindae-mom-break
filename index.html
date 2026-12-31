@@ -37,6 +37,8 @@
    *           ③ 육진대 모임 1회당 동료 아빠 정확히 +1명(최대 3명 · 중복 없는 외형·무기), 만땅이면 조용히 +300점
    *           ④ 4~6단계(45~90초) 후반: 디버프 속도 ×0.82 · 스폰 간격 ×0.80(개수 약 +25%) — 많이 나오되 보고 피하는 1945 탄막 손맛
    *           ⑤ PPL 컷인 1.5초 → 1.3초(PPL_CUTIN_TIME · CSS pplBandSweep 1.3s) ⑥ 크기: 디버프 ×0.85 · 버프 ×0.95 · 아빠 ×0.95 ("엄마~!" 아이는 유지)
+   *    v15.3: ① 🧴 수달크림(25%) → '이동 속도 업' 전용! Lv1 4.0초 ×1.45 · Lv2 5.0초 ×1.65 · Lv3 MAX 6.0초 ×1.85 (점수 부스트·즉시 점수 로직 삭제, 컨디션 저하 중에도 확실히 빨라짐)
+   *           ② "엄마~!" 돌발 이벤트 아이를 파스텔 전신 SD 캐릭터 kid_run.png로 교체 (두 팔 벌린 다다다 달리기 · 좌우 틸트·통통 바운드·말풍선·반짝 링 유지)
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 디버프를 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2286,9 +2288,9 @@
           <li>🔴 디버프·탄막 피하기! 닿으면 게이지가 훅! (칭얼 -9% · 컨디션 -10% · 급야근 -11% · 고열 -13% · 보스 탄막 -8%) · 동료 퇴장 · 버프 Lv다운</li>
           <li>💢 엄마 게이지가 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 "나만 육아해?!" / "오늘도 늦어?!" / "다 두고 나갈 거야!!"를 외쳐요! 회피로는 게이지가 차지 않고, 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어드니 우정한우육가공(게이지 +8/12/16%)으로 지켜 주세요!</li>
           <li>🌀 피격체가 직선만 오지 않아요! 방향을 찍 꺾거나(turn) · 벽에 튕기거나(bounce) · 아빠를 노려 돌진하거나(dash) · S자로 휘청(scurve) 내려와요!</li>
-          <li>🟡 스페셜 PPL 5종 챙겨 먹기(합 100% · Lv3 MAX)! — 🥩 우정한우육가공(25% · 게이지 +8/12/16%) / 🍿 김칩스(25% · 4/5/6초 하트 강화: 10뎀 1발→14뎀 2갈래→18뎀 3갈래) / 🧴 수달크림(25% · +1,000/2,000/3,500점 + 3.5초 획득 점수 ×1.5/2.0/2.5) / 👕 육진대 맨투맨(10% · 4/5/6초 완전 무적+변신) / 👨‍👦‍👦 육진대 모임(15% · 동료 아빠 합류, 만땅이면 조용히 +300점) — 5종 모두 1.3초 SPECIAL PPL 컷인!</li>
+          <li>🟡 스페셜 PPL 5종 챙겨 먹기(합 100% · Lv3 MAX)! — 🥩 우정한우육가공(25% · 게이지 +8/12/16%) / 🍿 김칩스(25% · 4/5/6초 하트 강화: 10뎀 1발→14뎀 2갈래→18뎀 3갈래) / 🧴 수달크림(25% · 이동 속도 업! ×1.45/1.65/1.85 · 4/5/6초) / 👕 육진대 맨투맨(10% · 4/5/6초 완전 무적+변신) / 👨‍👦‍👦 육진대 모임(15% · 동료 아빠 합류, 만땅이면 조용히 +300점) — 5종 모두 1.3초 SPECIAL PPL 컷인!</li>
           <li>🏃 격파·회피(+1%)·콤보 보너스(+2%)·버프(+3%)로 필살기 충전 → 100%에서 실사 컷인 한 방! 4~6단계 후반엔 충전이 1.5배(격파·회피 +1.5% · 5콤보 +3% · 버프 +4.5% · 보스 격파 +6%)라 몰아칠수록 시원하게 터져요!</li>
-          <li>🏃‍♂️ <strong>"엄마~!" 달려가는 아이 돌발 이벤트</strong> — 한 판에 5번(12초·20초·40초·58초·79초) 상단에 경고 띠가 뜨고 파스텔 울보 아이가 힐링룸 문으로 다다다 천천히 달려와요! (보스가 떠 있으면 보스 퇴장 후 바로 출발!) 하트 총알로 멈추거나 아빠가 앞에서 안아 막으면 "휴~ 아빠가 막았어!" +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +3%! 문턱까지 도달하면 "엄마~!" 도착! 게이지 -12%!</li>
+          <li>🏃‍♂️ <strong>"엄마~!" 달려가는 아이 돌발 이벤트</strong> — 한 판에 5번(12초·20초·40초·58초·79초) 상단에 경고 띠가 뜨고 두 팔을 벌린 파스텔 전신 아이가 힐링룸 문으로 다다다 천천히 달려와요! (보스가 떠 있으면 보스 퇴장 후 바로 출발!) 하트 총알로 멈추거나 아빠가 앞에서 안아 막으면 "휴~ 아빠가 막았어!" +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +3%! 문턱까지 도달하면 "엄마~!" 도착! 게이지 -12%!</li>
           <li>👾 25·50·75초 랜덤 보스 3연전 (총 5종!) — 상시 자동 하트·별 총알로 정통 격파! 장난감 폭격 대장 · 거대 떼쓰기 대마왕 · 새벽 3시 불면 아기킹 · 월요일 아침 출근 대마왕 · 주말 집안일 괴수!</li>
         </ul>
       </div>
@@ -2308,17 +2310,17 @@
         </div>
         <div class="legend-row">
           <span class="legend-tag tag-event">🏃‍♂️ "엄마~!" 돌발 이벤트</span>
-          <span class="lg-pill lg-event"><img class="lg-ico" src="icon_whine.png" alt="" />달려오는 아이 — 하트 총알·몸으로 막기! (놓치면 게이지 -12%)</span>
+          <span class="lg-pill lg-event"><img class="lg-ico" src="kid_run.png" alt="" />달려오는 아이 — 하트 총알·몸으로 막기! (놓치면 게이지 -12%)</span>
         </div>
         <div class="legend-row">
           <span class="legend-tag tag-ppl">★ 스페셜 PPL 5종</span>
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_hanwoo.png" alt="" />우정한우육가공</span>
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_kimchips.png" alt="" />김칩스</span>
-          <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_soothal.png" alt="" />수달크림</span>
+          <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_soothal.png" alt="" />수달크림: 이동 속도 업!</span>
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_mtm.png" alt="" />육진대 맨투맨</span>
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_group.png" alt="" />육진대 모임</span>
         </div>
-        <p class="legend-hint">🔴 디버프·탄막에 맞으면 엄마 게이지가 훅 깎여요(칭얼 -9% · 컨디션 -10% · 급야근 -11% · 고열 -13% · 보스 탄막 -8%) + 그 디버프가 잠깐(1.8~2.5초) 발동! 맞으면 동료 아빠 1명 퇴장 + 활성 버프 1개 Lv다운! 💢 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 외쳐요! 💕 자동 하트총알로 디버프를 격파하면(내구력: 칭얼 2방·컨디션 6방·급야근 11방·고열 18방) 점수·콤보·필살기 +1% — PPL 버프 5종은 하늘에서 천천히 둥실둥실 내려와요(약 3.8~5.0초 간격)! 아빠로 쏙 받아먹기! 안 맞고 힐링룸 문을 통과해도 회피 성공(점수·콤보·필살기 +1% — 게이지 회복은 없어요!) 🌀 피격체는 방향을 꺾고(turn)·벽에 튕기고(bounce)·아빠를 노려 돌진하고(dash)·S자로 휘청(scurve) 내려와요! 🌙 4~6단계 후반엔 디버프가 ×0.82 속도로 천천히, ×0.80 간격으로 더 많이 몰려와요! 🟡 반짝이는 후광(+) 스페셜 PPL 5종은 아빠로 챙겨 먹기(우정한우육가공 25% · 김칩스 25% · 수달크림 25% · 육진대 맨투맨 10% · 육진대 모임 15% = 합 100%, Lv3 MAX)! 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어요! PPL은 시간이 지나거나 피격되면 Lv이 한 단계씩 내려가요! 💙 육진대 모임 PPL만 동료 아빠 합류(최대 3명 · 만땅이면 조용히 +300점)! 👕 육진대 맨투맨 무적(4/5/6초) 땐 분대 전원 맨투맨 변신+황금 오라! 🍿 김칩스(4/5/6초) 땐 메인 아빠 하트가 10뎀 1발 → 14뎀 2갈래 → 18뎀 3갈래로 강화! 🧴 수달크림은 즉시 +1,000/2,000/3,500점 + 3.5초 획득 점수 ×1.5/2.0/2.5! 🥩 우정한우육가공은 엄마 휴식 게이지 +8/12/16%! 💥 보스 탄막은 총알로 안 터져요 — 요리조리 피하기! 🏃‍♂️ "엄마~!" 달려가는 아이 돌발 이벤트(12초·20초·40초·58초·79초)는 하트 총알로 멈추거나 아빠가 앞에서 안아 막으면 +1,500점 · 필살기 +12% · 게이지 +3%, 힐링룸 문턱에 닿으면 "엄마~!" 도착! 게이지 -12%! 🏃 필살기 충전은 4~6단계 후반에 1.5배(격파·회피 +1.5% · 5콤보 +3% · 버프 +4.5% · 보스 격파 +6%)!</p>
+        <p class="legend-hint">🔴 디버프·탄막에 맞으면 엄마 게이지가 훅 깎여요(칭얼 -9% · 컨디션 -10% · 급야근 -11% · 고열 -13% · 보스 탄막 -8%) + 그 디버프가 잠깐(1.8~2.5초) 발동! 맞으면 동료 아빠 1명 퇴장 + 활성 버프 1개 Lv다운! 💢 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 외쳐요! 💕 자동 하트총알로 디버프를 격파하면(내구력: 칭얼 2방·컨디션 6방·급야근 11방·고열 18방) 점수·콤보·필살기 +1% — PPL 버프 5종은 하늘에서 천천히 둥실둥실 내려와요(약 3.8~5.0초 간격)! 아빠로 쏙 받아먹기! 안 맞고 힐링룸 문을 통과해도 회피 성공(점수·콤보·필살기 +1% — 게이지 회복은 없어요!) 🌀 피격체는 방향을 꺾고(turn)·벽에 튕기고(bounce)·아빠를 노려 돌진하고(dash)·S자로 휘청(scurve) 내려와요! 🌙 4~6단계 후반엔 디버프가 ×0.82 속도로 천천히, ×0.80 간격으로 더 많이 몰려와요! 🟡 반짝이는 후광(+) 스페셜 PPL 5종은 아빠로 챙겨 먹기(우정한우육가공 25% · 김칩스 25% · 수달크림 25% · 육진대 맨투맨 10% · 육진대 모임 15% = 합 100%, Lv3 MAX)! 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어요! PPL은 시간이 지나거나 피격되면 Lv이 한 단계씩 내려가요! 💙 육진대 모임 PPL만 동료 아빠 합류(최대 3명 · 만땅이면 조용히 +300점)! 👕 육진대 맨투맨 무적(4/5/6초) 땐 분대 전원 맨투맨 변신+황금 오라! 🍿 김칩스(4/5/6초) 땐 메인 아빠 하트가 10뎀 1발 → 14뎀 2갈래 → 18뎀 3갈래로 강화! 🧴 수달크림은 이동 속도 업!(4/5/6초 · ×1.45/1.65/1.85 — 컨디션 저하 중에도 확실히 빨라져요!) 🥩 우정한우육가공은 엄마 휴식 게이지 +8/12/16%! 💥 보스 탄막은 총알로 안 터져요 — 요리조리 피하기! 🏃‍♂️ "엄마~!" 달려가는 아이 돌발 이벤트(12초·20초·40초·58초·79초)는 하트 총알로 멈추거나 아빠가 앞에서 안아 막으면 +1,500점 · 필살기 +12% · 게이지 +3%, 힐링룸 문턱에 닿으면 "엄마~!" 도착! 게이지 -12%! 🏃 필살기 충전은 4~6단계 후반에 1.5배(격파·회피 +1.5% · 5콤보 +3% · 버프 +4.5% · 보스 격파 +6%)!</p>
       </div>
 
       <div class="board-card">
@@ -2619,7 +2621,7 @@
   var BUFF = {
     hanwoo:     { dur: 4, r: 19.5 * BUFF_SIZE_MULT, color: '#9B1C31', halo: '#E3A93C', name: '우정한우육가공', ppl: true },
     kimchips:   { dur: 4, r: 19.5 * BUFF_SIZE_MULT, color: '#FFB020', halo: '#FFC02E', name: '김칩스', ppl: true },
-    soothal:    { dur: 3.5, r: 18 * BUFF_SIZE_MULT, color: '#3B82F6', halo: '#3B82F6', name: '수달크림', ppl: true },
+    soothal:    { dur: 4, r: 18 * BUFF_SIZE_MULT, color: '#3B82F6', halo: '#3B82F6', name: '수달크림', ppl: true },
     sweatshirt: { dur: 4, r: 19.5 * BUFF_SIZE_MULT, color: '#FFB020', halo: '#FFC02E', name: '맨투맨', ppl: true },
     meeting:    { dur: 4, r: 19.5 * BUFF_SIZE_MULT, color: '#2B7FFF', halo: '#3B82F6', name: '육진대 모임', ppl: true },
     heart:      { dur: 0, r: 18 * BUFF_SIZE_MULT, color: '#2B7FFF', halo: '#3B82F6', name: '기부하트' }
@@ -2726,9 +2728,8 @@
   var HANWOO_HEAL_LV = [8, 12, 16];          // 우정한우육가공: 즉시 게이지 +8/12/16% (게이지 회복 전용)
   var KIMCHIPS_HEART_LV = [10, 14, 18];      // 김칩스: 하트 10/14/18뎀 (하트 공격 강화 전용 · 4/5/6초)
   var KIMCHIPS_WAYS_LV = [1, 2, 3];          // 김칩스: 1발 / 2갈래 / 3갈래
-  var SOOTHAL_SCORE_LV = [1000, 2000, 3500]; // 수달크림: 즉시 +1,000/2,000/3,500점 (점수 부스트 전용)
-  var SOOTHAL_MULT_LV = [1.5, 2.0, 2.5];     // 수달크림: 3.5초 동안 획득 점수 ×1.5/2.0/2.5
-  var SOOTHAL_DUR = 3.5;
+  var SOOTHAL_SPEED_LV = [1.45, 1.65, 1.85]; // v15.3 수달크림: 이동 속도 업 전용 — Lv1 ×1.45 · Lv2 ×1.65 · Lv3 MAX ×1.85
+  var SOOTHAL_DUR_LV = [4.0, 5.0, 6.0];      // v15.3 수달크림: 지속시간 Lv1 4.0초 · Lv2 5.0초 · Lv3 MAX 6.0초 (기존 점수 부스트·즉시 점수 로직 삭제!)
   var PPL_CUTIN_TIME = 1.3;     // v15.2: PPL 미니 컷인 길이(초) 1.5 → 1.3 — CSS pplBandSweep 1.3s와 완벽 동기화
   var PPL_AURA = { sweatshirt: '#FFC02E', kimchips: '#FFB020', soothal: '#2DD4BF', hanwoo: '#B3122E', meeting: '#2DA98C' };
   // v14: 게임 실행 스플래시 오프닝 상수
@@ -3368,15 +3369,18 @@
   var imgDad = new Image();       // v5: 기본 평상복 아빠 (집콕 홈웨어)
   var imgDadMtm = new Image();    // v5: 육진대 맨투맨 변신 아빠
   var imgKid = new Image();
-  var imgMomOk = false, imgDadOk = false, imgDadMtmOk = false, imgKidOk = false;
+  var imgKidRun = new Image();   // v15.3: "엄마~!" 달려오는 파스텔 전신 SD 아이 캐릭터 (kid_run.png)
+  var imgMomOk = false, imgDadOk = false, imgDadMtmOk = false, imgKidOk = false, imgKidRunOk = false;
   imgMom.onload = function () { imgMomOk = true; };
   imgDad.onload = function () { imgDadOk = true; };
   imgDadMtm.onload = function () { imgDadMtmOk = true; };
   imgKid.onload = function () { imgKidOk = true; };
+  imgKidRun.onload = function () { imgKidRunOk = true; };
   imgMom.src = 'mom_relax.jpg';
   imgDad.src = 'dad_casual.png';
   imgDadMtm.src = 'dad_mtm.png';
   imgKid.src = 'kid_cute.png';
+  imgKidRun.src = 'kid_run.png';
 
   // v12: 동료 아빠 4종 (서로 다른 얼굴 — dad_mate_1~4.png)
   var imgMate = {};
@@ -4482,10 +4486,11 @@
     updateMomFx(dt);
     updateMomCutin(dt); // v13: 엄마 상태 대형 중앙 컷인(70/40/20%) — 게임은 멈추지 않고 계속 흐른다
 
-    // ---- 아빠가 손가락을 부드럽게 따라감 (v14: 우정한우·김칩스 등 이동속도·데미지 부가효과 제거 — PPL 5종 각자 특색만!) ----
+    // ---- 아빠가 손가락을 부드럽게 따라감 (v15.3: 수달크림 = 이동 속도 업 전용 — ×1.45/×1.65/×1.85 · 4/5/6초) ----
     var d = G.dad;
     var rate = 13;
     if (G.debuffs.fatigue > 0) rate *= FATIGUE_SLOW;
+    if (G.buffs.soothal > 0) rate *= soothalActiveSpeedMult(); // v15.3: 컨디션 저하 중에도 확실히 빨라지는 체감!
     var k = 1 - Math.exp(-rate * dt);
     var oldX = d.x;
     d.x += (d.tx - d.x) * k;
@@ -4728,7 +4733,7 @@
     if (G.combo > G.maxCombo) G.maxCombo = G.combo;
     G.comboTimer = 2.4;
     var shotMult = it.isShot ? 1.5 : 1;
-    var pts = applyScoreBoost(Math.round(it.score * G.stage.scoreMult * comboMultNow() * shotMult) * 2);
+    var pts = Math.round(it.score * G.stage.scoreMult * comboMultNow() * shotMult) * 2;
     G.score += pts;
     burstAt(it.x, it.y, it.isShot ? '#FFD166' : it.color, 14);
     spawnImpactRing(it.x, it.y, '#FFD166');
@@ -4749,7 +4754,7 @@
   function rollComboMilestone(prev, x, y) {
     var crossed = Math.floor(G.combo / 5) > Math.floor(prev / 5);
     if (crossed && G.combo >= 5) {
-      var bonus = applyScoreBoost(Math.round(G.combo * 20 * G.stage.scoreMult));
+      var bonus = Math.round(G.combo * 20 * G.stage.scoreMult);
       G.score += bonus;
       addPopup(x, y, '회피! +' + bonus, '#E5396B', 16);
       addUlt(ultGainCombo()); // v15.1: 1~3단계 +2% · 4~6단계 +3%
@@ -4781,7 +4786,6 @@
     var near = !!it.nearMiss;
     var pts = Math.round(it.score * G.stage.scoreMult * comboMultNow() * shotMult) * (scoreX2 ? 2 : 1);
     if (near) pts = Math.round(pts * NEAR_MISS_MULT); // 니어서치 보너스 1.5배
-    pts = applyScoreBoost(pts); // v14: 수달크림 점수 부스트 (3.5초 획득 점수 배율)
     G.score += pts;
     if (DODGE_GAUGE > 0) G.gauge = Math.min(100, G.gauge + DODGE_GAUGE); // v13: 회피 게이지 회복 0% — 피격으로만 깎인다
     var fy = Math.min(G.doorY - 8 * G.sc, it.y);
@@ -4976,22 +4980,16 @@
     if (type === 'kimchips') return 4.0 + 1.0 * (lv - 1);                      // v14: 4.0 / 5.0 / 6.0초 하트 강화
     if (type === 'hanwoo') return 4.0 + 0.6 * (lv - 1);                        // 즉시 회복 후 레벨 유지 타이머
     if (type === 'meeting') return 4.0 + 0.5 * (lv - 1);                       // 레벨 유지 타이머
-    if (type === 'soothal') return SOOTHAL_DUR;                                // 3.5초 획득 점수 배율
+    if (type === 'soothal') return soothalDuration(lv);                        // v15.3: 4.0 / 5.0 / 6.0초 이동 속도 업
     return 0;
   }
   // v14: PPL 5종 고유 효과 (Lv1/2/3)
   function hanwooHeal(lv) { return HANWOO_HEAL_LV[clampLv(lv) - 1]; }            // 8 / 12 / 16 %
   function kimchipsHeartDmg(lv) { return KIMCHIPS_HEART_LV[clampLv(lv) - 1]; }   // 10 / 14 / 18 뎀
   function kimchipsWays(lv) { return KIMCHIPS_WAYS_LV[clampLv(lv) - 1]; }        // 1 / 2 / 3 갈래
-  function soothalBonus(lv) { return SOOTHAL_SCORE_LV[clampLv(lv) - 1]; }        // 1,000 / 2,000 / 3,500 점
-  function soothalMult(lv) { return SOOTHAL_MULT_LV[clampLv(lv) - 1]; }          // ×1.5 / ×2.0 / ×2.5
-  function soothalActiveMult() { return (G.buffs.soothal > 0) ? soothalMult(buffLevel('soothal')) : 1; }
-  // v14: 수달크림 점수 부스트 — 3.5초 동안 획득 점수에 배율 적용 (버프 자체 점수엔 미적용)
-  function applyScoreBoost(pts) {
-    var m = soothalActiveMult();
-    if (m <= 1) return pts;
-    return Math.round(pts * m);
-  }
+  function soothalSpeedMult(lv) { return SOOTHAL_SPEED_LV[clampLv(lv) - 1]; }  // ×1.45 / ×1.65 / ×1.85
+  function soothalDuration(lv) { return SOOTHAL_DUR_LV[clampLv(lv) - 1]; }      // 4.0 / 5.0 / 6.0초
+  function soothalActiveSpeedMult() { return (G.buffs.soothal > 0) ? soothalSpeedMult(buffLevel('soothal')) : 1; }
   // v14: 동료 아빠 합류는 오직 '육진대 모임(meeting)' PPL 전용! (최대 3명 = 메인 1 + 동료 2)
   function canRecruitDad() { return !!(G.mates && G.mates.length < DAD_MAX_COUNT - 1); }
   function recruitDad(it) {
@@ -5116,14 +5114,12 @@
       addPopup(it.x, it.y, '김칩스! 너무 맛있다.', '#B45309', 16);
       addPopup(it.x, it.y + 22, lvTag(lv) + ' · ' + kDur.toFixed(1) + '초 · 하트 ' + kDmg + '뎀 ' + kWays + (kWays === 1 ? '발' : '갈래'), '#B45309', 13);
     } else if (t === 'soothal') {
-      // 🧴 수달크림 (25%) · 점수 부스트 전용 — 즉시 +1,000 / +2,000 / +3,500점 + 3.5초 동안 획득 점수 ×1.5 / ×2.0 / ×2.5
-      var soAdd = soothalBonus(lv);
-      var soMul = soothalMult(lv);
-      G.buffs.soothal = Math.max(G.buffs.soothal, SOOTHAL_DUR);
-      G.score += soAdd;
+      // 🧴 수달크림 (25%) · 이동 속도 업 전용 — Lv1 4.0초 ×1.45 · Lv2 5.0초 ×1.65 · Lv3 MAX 6.0초 ×1.85 (점수 부스트 없음!)
+      var soDur = soothalDuration(lv);
+      var soSpd = soothalSpeedMult(lv);
+      G.buffs.soothal = Math.max(G.buffs.soothal, soDur);
       addPopup(it.x, it.y, '수달크림! 피부가 뽀송뽀송~', '#0F766E', 16);
-      addPopup(it.x, it.y + 22, lvTag(lv) + ' · +' + fmtNum(soAdd) + '점 · ' + SOOTHAL_DUR.toFixed(1) + '초 획득 ×' + soMul.toFixed(1), '#0F766E', 13);
-      updateHudScore();
+      addPopup(it.x, it.y + 22, lvTag(lv) + ' · 이동 속도 ×' + soSpd.toFixed(2) + ' · ' + soDur.toFixed(1) + '초', '#0F766E', 13);
     } else if (t === 'sweatshirt') {
       // 👕 육진대 맨투맨 (10% · 레어) · 무적+변신 전용 — 4.0 / 5.0 / 6.0초 완전 무적 + 평상복→맨투맨 변신 + 동료 황금 오라
       var sDur = buffDuration('sweatshirt', lv);
@@ -5163,7 +5159,7 @@
   var PPL_CUTIN = {
     hanwoo:     { cls: PPL_DEFS.hanwoo.cls,     img: PPL_DEFS.hanwoo.cutinImg,     dad: false, line: PPL_DEFS.hanwoo.line,     sub: '게이지 회복 전용' },
     kimchips:   { cls: PPL_DEFS.kimchips.cls,   img: PPL_DEFS.kimchips.cutinImg,   dad: false, line: PPL_DEFS.kimchips.line,   sub: '하트 공격 강화 전용' },
-    soothal:    { cls: PPL_DEFS.soothal.cls,    img: PPL_DEFS.soothal.cutinImg,    dad: false, line: PPL_DEFS.soothal.line,    sub: '점수 부스트 전용' },
+    soothal:    { cls: PPL_DEFS.soothal.cls,    img: PPL_DEFS.soothal.cutinImg,    dad: false, line: PPL_DEFS.soothal.line,    sub: '이동 속도 업 전용' },
     sweatshirt: { cls: PPL_DEFS.sweatshirt.cls, img: PPL_DEFS.sweatshirt.cutinImg, dad: true,  line: PPL_DEFS.sweatshirt.line, sub: '무적+변신 전용' },
     meeting:    { cls: PPL_DEFS.meeting.cls,    img: PPL_DEFS.meeting.cutinImg,    dad: false, line: PPL_DEFS.meeting.line,    sub: '동료 아빠 합류 전용' }
   };
@@ -5181,7 +5177,7 @@
   function pplSubText(type, lv) {
     if (type === 'hanwoo') return '게이지 회복 전용 · +' + hanwooHeal(lv) + '% · ' + lvTag(lv);
     if (type === 'kimchips') return '하트 강화 ' + kimchipsHeartDmg(lv) + '뎀 ' + kimchipsWays(lv) + (kimchipsWays(lv) === 1 ? '발' : '갈래') + ' · ' + buffDuration('kimchips', lv).toFixed(1) + '초 · ' + lvTag(lv);
-    if (type === 'soothal') return '점수 부스트 +' + fmtNum(soothalBonus(lv)) + '점 · ' + SOOTHAL_DUR.toFixed(1) + '초 획득 ×' + soothalMult(lv).toFixed(1) + ' · ' + lvTag(lv);
+    if (type === 'soothal') return '이동 속도 업 ×' + soothalSpeedMult(lv).toFixed(2) + ' · ' + soothalDuration(lv).toFixed(1) + '초 · ' + lvTag(lv);
     if (type === 'sweatshirt') return '무적+변신 전용 · ' + buffDuration('sweatshirt', lv).toFixed(1) + '초 완전 무적 · ' + lvTag(lv);
     if (type === 'meeting') return '동료 아빠 합류 전용 · 최대 3명 · ' + lvTag(lv);
     return '';
@@ -6031,7 +6027,7 @@
     G.combo += addCombo;
     if (G.combo > G.maxCombo) G.maxCombo = G.combo;
     G.comboTimer = 2.4;
-    var pts = applyScoreBoost(Math.round(it.score * G.stage.scoreMult * comboMultNow()));
+    var pts = Math.round(it.score * G.stage.scoreMult * comboMultNow());
     G.score += pts;
     burstAt(it.x, it.y, it.color, 16);
     burstAt(it.x, it.y, '#FFE08A', 6);
@@ -6937,9 +6933,9 @@
       }
       if (on) {
         any = true;
-        // v14: 수달크림은 점수 배율 활성 중이면 알약에 '×1.5/×2.0/×2.5'까지 반영
+        // v15.3: 수달크림은 이동 속도 업 활성 중이면 알약에 '· ×1.45/×1.65/×1.85'까지 반영 (예: '수달크림 Lv2 · ×1.65')
         var extra = '';
-        if (b.key === 'soothal' && G.buffs.soothal > 0) extra = ' ×' + soothalMult(lv).toFixed(1);
+        if (b.key === 'soothal' && G.buffs.soothal > 0) extra = ' · ×' + soothalSpeedMult(lv).toFixed(2);
         if (b.txt) b.txt.textContent = b.label + ' ' + lvTag(lv) + extra;
       }
     }
@@ -7484,7 +7480,7 @@
     var padX = 9 * sc, bh = 22 * sc;
     var bw = tw + padX * 2;
     var bx = Math.max(bw / 2 + 4, Math.min(G.W - bw / 2 - 4, k.x));
-    var by = k.y + bob - k.r * 1.62 - bh * 0.5;
+    var by = k.y + bob - k.r * 1.78 - bh * 0.5; // v15.3: 전신 아이 머리 위에서 꼬리가 머리끝을 살짝 가리키도록
     if (by < bh * 0.5 + 4 * sc) by = bh * 0.5 + 4 * sc; // 화면 위로 나가지 않게
     var wob = Math.sin(k.age * 11) * 0.05;               // 다다다 흔들림에 맞춘 살짝 기울기
     ctx.translate(bx, by);
@@ -7552,9 +7548,9 @@
     ctx.translate(k.x, k.y + bob);
     if (pop > 0) ctx.scale(1 + 0.14 * pop, 1 - 0.12 * pop);
     ctx.rotate(tilt);
-    var ico = imgIcon.whine; // 파스텔 울보 아이 (icon_whine.png)
-    var icoSize = r * 2.9;   // 일반 디버프(r×2.65)보다 살짝 더 큰 크기
-    if (ico && imgIconOk.whine) {
+    var ico = imgKidRun;      // v15.3: 파스텔 전신 아이 캐릭터 (kid_run.png — 두 팔 벌려 다다다 달려오는 모습)
+    var icoSize = r * 3.3;   // 전신 아이(반지름 1.65r) — 반짝 링(r+15sc)을 살짝 넘는 크기
+    if (ico && imgKidRunOk) {
       ctx.drawImage(ico, -icoSize / 2, -icoSize / 2, icoSize, icoSize);
       if (k.hitFlash > 0) {
         ctx.save();
