@@ -39,6 +39,11 @@
    *           ⑤ PPL 컷인 1.5초 → 1.3초(PPL_CUTIN_TIME · CSS pplBandSweep 1.3s) ⑥ 크기: 디버프 ×0.85 · 버프 ×0.95 · 아빠 ×0.95 ("엄마~!" 아이는 유지)
    *    v15.3: ① 🧴 수달크림(25%) → '이동 속도 업' 전용! Lv1 4.0초 ×1.45 · Lv2 5.0초 ×1.65 · Lv3 MAX 6.0초 ×1.85 (점수 부스트·즉시 점수 로직 삭제, 컨디션 저하 중에도 확실히 빨라짐)
    *           ② "엄마~!" 돌발 이벤트 아이를 파스텔 전신 SD 캐릭터 kid_run.png로 교체 (두 팔 벌린 다다다 달리기 · 좌우 틸트·통통 바운드·말풍선·반짝 링 유지)
+   *    v15.4: ① 엔딩 화면 최하단에 '📖 게임 설명서 & PPL 안내' 둥근 카드(game_guide.jpg · loading="lazy" · width 100% · radius 16px) 삽입
+   *           ② Web Audio 레트로 파스텔 슈팅 루프 BGM — 초반 1~3단계 132 BPM C장조 → 후반 4~6단계(45초~) 150 BPM 옥타브 텐션업 · gain 0.10 · 🔊 버튼으로 BGM+효과음 함께 ON/OFF · 실사 필살기 컷인 중 25% ducking 후 자연 복귀
+   *           ③ 보스 격파 순간 0.0/0.14/0.28/0.42초 4단 연쇄 폭발(중심·좌상·우하·대폭발) + 45개 별·하트·불꽃 파티클 분수 + 3겹 충격파 링 + 0.12초 하얀/황금 히트 플래시 + playBossExplode() (저음 럼블 · 3연발 노이즈 폭발 · 승리 팡파레 도-미-솔-도)
+   *           ④ 수달크림 알약은 레벨만 — '수달크림 Lv1' / 'Lv2' / 'Lv3 MAX' (배율 숫자 제거)
+   *           ⑤ "엄마~!" 아이는 총알·레이저·미사일 피격 불가 — 오직 아빠가 직접 안아 막기(원 충돌)만 성공! + 0.21초마다 ctx.scale(-1, 1) 좌우 교차 반전하는 2프레임 달리기 · 통통 점프(|sin(age×13)|×6sc)
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 디버프를 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -629,6 +634,58 @@
   }
   .btn-rank[aria-disabled="true"] { opacity: 0.92; }
   .rank-live-card #btn-retry { margin-top: 2px; }
+
+  /* ---------- v15.4: 📖 게임 설명서 & PPL 안내 (엔딩 최하단 둥근 카드) ---------- */
+  .guide-card {
+    margin-top: 6px;
+    padding: 14px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background:
+      radial-gradient(circle at 0% 0%, rgba(191, 219, 255, 0.5) 0%, rgba(191, 219, 255, 0) 46%),
+      linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 58%, #FFF9EE 100%);
+    border: 2px solid #BFDBFF;
+    border-radius: 24px;
+    box-shadow: 0 14px 30px rgba(29, 99, 220, 0.13), 0 0 0 1.5px #FFFFFF inset;
+  }
+  .guide-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .guide-card-title {
+    margin: 0;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 1.2;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .guide-card-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1.5px solid #BFDBFF;
+    background: #EAF4FF;
+    color: #235D8F;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .guide-card-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+    border: 1.5px solid #E3EEFF;
+    background: #FFFFFF;
+  }
 
   /* ---------- v14: 게임 실행 스플래시 오프닝 (#splash-screen) — 공식 육진대 파란 원형 로고 팝인 + 제작 크레딧 ---------- */
   .splash-screen {
@@ -2290,7 +2347,7 @@
           <li>🌀 피격체가 직선만 오지 않아요! 방향을 찍 꺾거나(turn) · 벽에 튕기거나(bounce) · 아빠를 노려 돌진하거나(dash) · S자로 휘청(scurve) 내려와요!</li>
           <li>🟡 스페셜 PPL 5종 챙겨 먹기(합 100% · Lv3 MAX)! — 🥩 우정한우육가공(25% · 게이지 +8/12/16%) / 🍿 김칩스(25% · 4/5/6초 하트 강화: 10뎀 1발→14뎀 2갈래→18뎀 3갈래) / 🧴 수달크림(25% · 이동 속도 업! ×1.45/1.65/1.85 · 4/5/6초) / 👕 육진대 맨투맨(10% · 4/5/6초 완전 무적+변신) / 👨‍👦‍👦 육진대 모임(15% · 동료 아빠 합류, 만땅이면 조용히 +300점) — 5종 모두 1.3초 SPECIAL PPL 컷인!</li>
           <li>🏃 격파·회피(+1%)·콤보 보너스(+2%)·버프(+3%)로 필살기 충전 → 100%에서 실사 컷인 한 방! 4~6단계 후반엔 충전이 1.5배(격파·회피 +1.5% · 5콤보 +3% · 버프 +4.5% · 보스 격파 +6%)라 몰아칠수록 시원하게 터져요!</li>
-          <li>🏃‍♂️ <strong>"엄마~!" 달려가는 아이 돌발 이벤트</strong> — 한 판에 5번(12초·20초·40초·58초·79초) 상단에 경고 띠가 뜨고 두 팔을 벌린 파스텔 전신 아이가 힐링룸 문으로 다다다 천천히 달려와요! (보스가 떠 있으면 보스 퇴장 후 바로 출발!) 하트 총알로 멈추거나 아빠가 앞에서 안아 막으면 "휴~ 아빠가 막았어!" +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +3%! 문턱까지 도달하면 "엄마~!" 도착! 게이지 -12%!</li>
+          <li>🏃‍♂️ <strong>"엄마~!" 달려가는 아이 돌발 이벤트</strong> — 한 판에 5번(12초·20초·40초·58초·79초) 상단에 경고 띠가 뜨고 두 팔을 벌린 파스텔 전신 아이가 힐링룸 문으로 다다다 천천히 달려와요! (보스가 떠 있으면 보스 퇴장 후 바로 출발!) 총알로는 못 막아요! 아빠가 직접 달려가 몸으로 안아 막으면 "휴~ 아빠가 막았어!" +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +3%! 문턱까지 도달하면 "엄마~!" 도착! 게이지 -12%!</li>
           <li>👾 25·50·75초 랜덤 보스 3연전 (총 5종!) — 상시 자동 하트·별 총알로 정통 격파! 장난감 폭격 대장 · 거대 떼쓰기 대마왕 · 새벽 3시 불면 아기킹 · 월요일 아침 출근 대마왕 · 주말 집안일 괴수!</li>
         </ul>
       </div>
@@ -2310,7 +2367,7 @@
         </div>
         <div class="legend-row">
           <span class="legend-tag tag-event">🏃‍♂️ "엄마~!" 돌발 이벤트</span>
-          <span class="lg-pill lg-event"><img class="lg-ico" src="kid_run.png" alt="" />달려오는 아이 — 하트 총알·몸으로 막기! (놓치면 게이지 -12%)</span>
+          <span class="lg-pill lg-event"><img class="lg-ico" src="kid_run.png" alt="" />달려오는 아이 — 아빠가 직접 안아 막기! (놓치면 게이지 -12%)</span>
         </div>
         <div class="legend-row">
           <span class="legend-tag tag-ppl">★ 스페셜 PPL 5종</span>
@@ -2320,7 +2377,7 @@
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_mtm.png" alt="" />육진대 맨투맨</span>
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_group.png" alt="" />육진대 모임</span>
         </div>
-        <p class="legend-hint">🔴 디버프·탄막에 맞으면 엄마 게이지가 훅 깎여요(칭얼 -9% · 컨디션 -10% · 급야근 -11% · 고열 -13% · 보스 탄막 -8%) + 그 디버프가 잠깐(1.8~2.5초) 발동! 맞으면 동료 아빠 1명 퇴장 + 활성 버프 1개 Lv다운! 💢 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 외쳐요! 💕 자동 하트총알로 디버프를 격파하면(내구력: 칭얼 2방·컨디션 6방·급야근 11방·고열 18방) 점수·콤보·필살기 +1% — PPL 버프 5종은 하늘에서 천천히 둥실둥실 내려와요(약 3.8~5.0초 간격)! 아빠로 쏙 받아먹기! 안 맞고 힐링룸 문을 통과해도 회피 성공(점수·콤보·필살기 +1% — 게이지 회복은 없어요!) 🌀 피격체는 방향을 꺾고(turn)·벽에 튕기고(bounce)·아빠를 노려 돌진하고(dash)·S자로 휘청(scurve) 내려와요! 🌙 4~6단계 후반엔 디버프가 ×0.82 속도로 천천히, ×0.80 간격으로 더 많이 몰려와요! 🟡 반짝이는 후광(+) 스페셜 PPL 5종은 아빠로 챙겨 먹기(우정한우육가공 25% · 김칩스 25% · 수달크림 25% · 육진대 맨투맨 10% · 육진대 모임 15% = 합 100%, Lv3 MAX)! 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어요! PPL은 시간이 지나거나 피격되면 Lv이 한 단계씩 내려가요! 💙 육진대 모임 PPL만 동료 아빠 합류(최대 3명 · 만땅이면 조용히 +300점)! 👕 육진대 맨투맨 무적(4/5/6초) 땐 분대 전원 맨투맨 변신+황금 오라! 🍿 김칩스(4/5/6초) 땐 메인 아빠 하트가 10뎀 1발 → 14뎀 2갈래 → 18뎀 3갈래로 강화! 🧴 수달크림은 이동 속도 업!(4/5/6초 · ×1.45/1.65/1.85 — 컨디션 저하 중에도 확실히 빨라져요!) 🥩 우정한우육가공은 엄마 휴식 게이지 +8/12/16%! 💥 보스 탄막은 총알로 안 터져요 — 요리조리 피하기! 🏃‍♂️ "엄마~!" 달려가는 아이 돌발 이벤트(12초·20초·40초·58초·79초)는 하트 총알로 멈추거나 아빠가 앞에서 안아 막으면 +1,500점 · 필살기 +12% · 게이지 +3%, 힐링룸 문턱에 닿으면 "엄마~!" 도착! 게이지 -12%! 🏃 필살기 충전은 4~6단계 후반에 1.5배(격파·회피 +1.5% · 5콤보 +3% · 버프 +4.5% · 보스 격파 +6%)!</p>
+        <p class="legend-hint">🔴 디버프·탄막에 맞으면 엄마 게이지가 훅 깎여요(칭얼 -9% · 컨디션 -10% · 급야근 -11% · 고열 -13% · 보스 탄막 -8%) + 그 디버프가 잠깐(1.8~2.5초) 발동! 맞으면 동료 아빠 1명 퇴장 + 활성 버프 1개 Lv다운! 💢 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 외쳐요! 💕 자동 하트총알로 디버프를 격파하면(내구력: 칭얼 2방·컨디션 6방·급야근 11방·고열 18방) 점수·콤보·필살기 +1% — PPL 버프 5종은 하늘에서 천천히 둥실둥실 내려와요(약 3.8~5.0초 간격)! 아빠로 쏙 받아먹기! 안 맞고 힐링룸 문을 통과해도 회피 성공(점수·콤보·필살기 +1% — 게이지 회복은 없어요!) 🌀 피격체는 방향을 꺾고(turn)·벽에 튕기고(bounce)·아빠를 노려 돌진하고(dash)·S자로 휘청(scurve) 내려와요! 🌙 4~6단계 후반엔 디버프가 ×0.82 속도로 천천히, ×0.80 간격으로 더 많이 몰려와요! 🟡 반짝이는 후광(+) 스페셜 PPL 5종은 아빠로 챙겨 먹기(우정한우육가공 25% · 김칩스 25% · 수달크림 25% · 육진대 맨투맨 10% · 육진대 모임 15% = 합 100%, Lv3 MAX)! 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어요! PPL은 시간이 지나거나 피격되면 Lv이 한 단계씩 내려가요! 💙 육진대 모임 PPL만 동료 아빠 합류(최대 3명 · 만땅이면 조용히 +300점)! 👕 육진대 맨투맨 무적(4/5/6초) 땐 분대 전원 맨투맨 변신+황금 오라! 🍿 김칩스(4/5/6초) 땐 메인 아빠 하트가 10뎀 1발 → 14뎀 2갈래 → 18뎀 3갈래로 강화! 🧴 수달크림은 이동 속도 업!(4/5/6초 · ×1.45/1.65/1.85 — 컨디션 저하 중에도 확실히 빨라져요!) 🥩 우정한우육가공은 엄마 휴식 게이지 +8/12/16%! 💥 보스 탄막은 총알로 안 터져요 — 요리조리 피하기! 🏃‍♂️ "엄마~!" 달려가는 아이 돌발 이벤트(12초·20초·40초·58초·79초)는 총알로는 못 막아요! 아빠가 직접 달려가 몸으로 안아 막으면 +1,500점 · 필살기 +12% · 게이지 +3%, 힐링룸 문턱에 닿으면 "엄마~!" 도착! 게이지 -12%! 🏃 필살기 충전은 4~6단계 후반에 1.5배(격파·회피 +1.5% · 5콤보 +3% · 버프 +4.5% · 보스 격파 +6%)!</p>
       </div>
 
       <div class="board-card">
@@ -2505,6 +2562,15 @@
         <p class="status-line" id="card-status" role="status"></p>
         <p class="share-note">결과 카드를 이미지로 저장해서 단톡방에 공유해 보세요!</p>
       </div>
+
+      <!-- ================= v15.4: 📖 게임 설명서 & PPL 안내 — 랭킹 카드·이미지 저장/처음 화면으로 아래 최하단 둥근 카드 ================= -->
+      <div class="guide-card" id="guide-card">
+        <div class="guide-card-head">
+          <h3 class="guide-card-title" id="guide-card-title">📖 게임 설명서 &amp; PPL 안내</h3>
+          <span class="guide-card-badge">한눈에 보기</span>
+        </div>
+        <img class="guide-card-img" id="guide-card-img" src="game_guide.jpg" alt="육진대: 엄마 자유시간 지키기 게임 설명서 — 게임 방법, 스페셜 PPL 버프 5종, 디버프 4종, 돌발 이벤트, 랭킹 안내" width="720" height="1356" loading="lazy" style="display:block; width:100%; border-radius:16px;" />
+      </div>
     </div>
   </section>
 
@@ -2655,12 +2721,13 @@
   //   v15.2: 한 판에 5번(12.0 / 20.0 / 40.0 / 58.0 / 79.0초) — 잦고 반갑게! 보스가 떠 있으면 대기 후 바로 출발!
   //   · 경고 띠(#kid-alert) 1.2초 → 위쪽에서 아래 힐링룸 문으로 다다다 달려옴!
   //   · v15.2: 낙하 속도 150 → 100 px/s (약 33% 천천히 — 여유롭게 보고 막는 재미!)
-  //   · 성공 (하트 총알로 멈추거나 아빠가 앞에서 안아 막음): +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +3%
+  //   · v15.4: 총알·레이저·미사일 피격 불가! 오직 아빠가 직접 달려가 몸으로 안아 막아야 성공!
+  //   · 성공 (아빠가 직접 안아 막음): +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +3%
   //   · 실패 (힐링룸 문턱 도착): 엄마 휴식 게이지 -12% + 엄마 화남 리액션
   var KID_EVENT = {
     times: [12.0, 20.0, 40.0, 58.0, 79.0],
     warn: 1.2,
-    hp: 75,          // 내구력 — 하트 7댐 × 11방 (김칩스 강화 중엔 더 빠르게 멈춤!)
+    hp: 75,          // 내구력(하위 호환) — v15.4 gameplay에선 총알이 닿지 않아 깎이지 않음
     r: 26,           // 기본 판정 반지름(px) — 일반 디버프(~16)보다 살짝 큰 크기 (v15.2: 아이 크기는 그대로 유지)
     speed: 100,      // v15.2: 아래로 달리는 속도(px/s) 150 → 100 — 360×520 화면에서 약 5.5초에 문턱 도착
     swayAmp: 24,     // 좌우 다다다 달리기 흔들림 진폭(px)
@@ -2670,6 +2737,7 @@
     gaugeHeal: 3,    // 성공 보너스 엄마 휴식 게이지 +3%
     gaugePenalty: 12 // 실패 시 게이지 -12%
   };
+  var KID_RUN_FRAME = 0.21; // v15.4: 다다다 달리기 2프레임 좌우 반전 간격(초) — 0.20~0.22초마다 ctx.scale(-1, 1)
   var KID_BUBBLE_TEXT = '엄마~!';
   var KID_ALERT_TEXT = '🚨 "엄마~!" 아이가 달려온다! 막아라!';
   // v13: 엄마 상태 대형 중앙 컷인(#mom-cutin) — 70%/40%/20% 임계치 돌파 시 1.15초 경고 밴드 (한 판에 단계별 1회 · 쿨다운 8초)
@@ -3355,7 +3423,149 @@
     soundOn = !soundOn;
     lsSet(K.sound, soundOn ? '1' : '0');
     updateSoundUI();
-    if (soundOn) playClick();
+    if (soundOn) {
+      playClick();
+      if (G.running) startBgm(); // v15.4: 게임 중 🔊 버튼을 다시 켜면 BGM도 함께 재개
+    } else {
+      stopBgm(); // v15.4: 🔊 버튼 하나로 BGM + 효과음 함께 OFF
+    }
+  }
+
+  // ======================= v15.4: 신나는 파스텔 오락실 루프 BGM (Web Audio · 외부 mp3 없음) =======================
+  //  - 4마디(16분음표 64스텝) C장조 레트로 슈팅 루프 · 초반 1~3단계 132 BPM → 후반 4~6단계(45초~) 150 BPM 옥타브 텐션업!
+  //  - 마스터 gain 0.10(은은하고 선명) → 효과음·실사 필살기 "육.진.대!" 음성을 묻지 않는다. 컷인 중에는 25%로 ducking 후 자연 복귀.
+  //  - 게임 루프(update)가 0.18초 lookahead로 미리 스케줄 → startGame 자동 재생 · endGame 부드러운 정지 · 🔊 버튼 ON/OFF 연동
+  var BGM_EARLY_BPM = 132, BGM_LATE_BPM = 150, BGM_LATE_STAGE_FROM = 3;
+  var BGM_BASE_GAIN = 0.10, BGM_DUCK_FACTOR = 0.25, BGM_LOOKAHEAD = 0.18, BGM_LEN = 64;
+  // 멜로디(16분음표 64스텝 · 0=쉼표 · MIDI 번호) — 밝고 통통 튀는 C장조
+  var BGM_MELODY = [
+    76, 0, 79, 0, 81, 0, 79, 0, 76, 0, 74, 0, 76, 0, 0, 0,
+    79, 0, 76, 0, 72, 0, 74, 0, 76, 0, 79, 0, 81, 0, 0, 0,
+    81, 0, 79, 0, 76, 0, 79, 0, 81, 0, 84, 0, 83, 0, 81, 0,
+    79, 0, 76, 0, 74, 0, 76, 0, 79, 0, 84, 0, 84, 0, 0, 0
+  ];
+  // 베이스(16분음표 64스텝) — C · Am · F · G 경쾌한 통통 베이스
+  var BGM_BASS = [
+    48, 0, 48, 0, 43, 0, 48, 0, 48, 0, 52, 0, 43, 0, 0, 0,
+    45, 0, 45, 0, 52, 0, 45, 0, 45, 0, 48, 0, 52, 0, 0, 0,
+    41, 0, 41, 0, 48, 0, 41, 0, 41, 0, 45, 0, 48, 0, 0, 0,
+    43, 0, 43, 0, 50, 0, 43, 0, 43, 0, 47, 0, 50, 0, 0, 0
+  ];
+  var BGM = { on: false, duck: false, step: 0, nextTime: 0, ac: null, master: null };
+
+  function bgmHz(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+  function bgmIsLate() { return (G.stageIndex || 0) >= BGM_LATE_STAGE_FROM; } // 4~6단계(45초~) 후반 텐션업
+  function bgmBpm() { return bgmIsLate() ? BGM_LATE_BPM : BGM_EARLY_BPM; }
+  function bgmStepDur() { return 60 / bgmBpm() / 4; } // 16분음표 1스텝 길이(초)
+
+  function bgmRampTo(target, tc) {
+    if (!BGM.master || !BGM.ac) return;
+    try {
+      var g = BGM.master.gain, t = BGM.ac.currentTime || 0;
+      if (g.cancelScheduledValues) g.cancelScheduledValues(t);
+      if (g.setTargetAtTime) g.setTargetAtTime(target, t, tc);
+      else g.setValueAtTime(target, t);
+    } catch (e) {}
+  }
+  function bgmApplyGain() {
+    if (!BGM.on) return;
+    bgmRampTo(BGM.duck ? BGM_BASE_GAIN * BGM_DUCK_FACTOR : BGM_BASE_GAIN, BGM.duck ? 0.05 : 0.22);
+  }
+  function setBgmDuck(on) {
+    var want = !!on;
+    if (BGM.duck === want) return;
+    BGM.duck = want;
+    bgmApplyGain();
+  }
+
+  function bgmTone(ac, dest, freq, t0, dur, type, vol) {
+    try {
+      var osc = ac.createOscillator();
+      var g = ac.createGain();
+      osc.type = type || 'triangle';
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g);
+      g.connect(dest);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.03);
+    } catch (e) {}
+  }
+  function bgmHat(ac, dest, t0, vol) {
+    try {
+      var osc = ac.createOscillator();
+      var g = ac.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(7400, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.028);
+      osc.connect(g);
+      g.connect(dest);
+      osc.start(t0);
+      osc.stop(t0 + 0.04);
+    } catch (e) {}
+  }
+  function bgmPlayStep(step, t0, sd) {
+    var ac = BGM.ac, dest = BGM.master;
+    if (!ac || !dest) return;
+    var late = bgmIsLate();
+    var s = ((step % BGM_LEN) + BGM_LEN) % BGM_LEN;
+    var m = BGM_MELODY[s];
+    if (m > 0) {
+      bgmTone(ac, dest, bgmHz(m), t0, sd * 1.7, 'triangle', 0.5);
+      if (late) bgmTone(ac, dest, bgmHz(m + 12), t0, sd * 1.0, 'square', 0.16); // 후반: 옥타브 텐션!
+    }
+    var b = BGM_BASS[s];
+    if (b > 0) {
+      bgmTone(ac, dest, bgmHz(b), t0, sd * 2.6, 'triangle', 0.7);
+      if (late) bgmTone(ac, dest, bgmHz(b + 12), t0 + sd * 0.5, sd * 0.9, 'square', 0.2);
+    }
+    if ((s & 1) === 0 || late) bgmHat(ac, dest, t0, (s % 4 === 2) ? 0.26 : 0.15);
+    if (late && s % 8 === 4) bgmTone(ac, dest, bgmHz(84), t0, sd * 0.8, 'triangle', 0.26); // 통통 튀는 옥타브 스타카토
+  }
+  function bgmSchedule() {
+    if (!BGM.on || !BGM.ac || !BGM.master) return;
+    var ac = BGM.ac;
+    var now = ac.currentTime || 0;
+    if (BGM.nextTime < now) BGM.nextTime = now + 0.04;
+    var guard = 0;
+    while (BGM.nextTime < now + BGM_LOOKAHEAD && guard < 8) {
+      var sd = bgmStepDur();
+      bgmPlayStep(BGM.step, BGM.nextTime, sd);
+      BGM.step = (BGM.step + 1) % BGM_LEN;
+      BGM.nextTime += sd;
+      guard++;
+    }
+  }
+  function startBgm() {
+    if (!soundOn) return;
+    var ac = getAC();
+    if (!ac) return;
+    if (!BGM.master || BGM.ac !== ac) {
+      try {
+        var g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, ac.currentTime || 0);
+        g.connect(ac.destination);
+        BGM.master = g;
+        BGM.ac = ac;
+      } catch (e) { BGM.master = null; BGM.ac = null; return; }
+    }
+    BGM.on = true;
+    BGM.duck = false;
+    BGM.step = 0;
+    BGM.nextTime = (ac.currentTime || 0) + 0.05;
+    bgmRampTo(BGM_BASE_GAIN, 0.3); // 부드럽게 페이드인
+    bgmSchedule();
+  }
+  function stopBgm(immediate) {
+    BGM.on = false;
+    BGM.duck = false;
+    if (!BGM.master || !BGM.ac) return;
+    if (immediate) bgmRampTo(0.0001, 0.001);
+    else bgmRampTo(0.0001, 0.07); // 엔딩/일시정지: 부드럽게 페이드아웃
   }
   (function bindSoundButtons() {
     var btns = document.querySelectorAll('[data-sound]');
@@ -3547,6 +3757,9 @@
     bannerTimer: 0,
     dadPop: 0,
     pplT: 0,
+    // v15.4: 보스 격파 4단 연쇄 폭발 큐 · 하얀/황금 히트 플래시
+    bossBlasts: [],
+    bossFlash: 0,
     // v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 상태
     kid: null,
     kidSpawned: KID_EVENT.times.map(function () { return false; }),
@@ -4086,6 +4299,10 @@
     G.bannerTimer = 0;
     G.dadPop = 0;
     G.pplT = 0;
+    // v15.4: 보스 격파 연쇄 폭발 큐·히트 플래시 초기화 + 이전 판 BGM 정지
+    G.bossBlasts = [];
+    G.bossFlash = 0;
+    stopBgm();
     // v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 초기화
     G.kid = null;
     G.kidSpawned = KID_EVENT.times.map(function () { return false; });
@@ -4136,6 +4353,7 @@
     showScreen('game');
     initGame();
     playStart();
+    startBgm(); // v15.4: 게임 시작과 함께 신나는 파스텔 오락실 BGM 자동 재생 (첫 터치 제스처 안에서 AudioContext unlock)
     if (splashVisible) hideSplash();
     rafId = requestAnimationFrame(loop);
   }
@@ -4340,6 +4558,8 @@
 
   // ======================= UPDATE =======================
   function update(dt) {
+    // v15.4: BGM을 0.18초 lookahead로 미리 스케줄 (필살기 히트스톱 중에도 음악은 계속 흐른다 — ducking 25%)
+    if (BGM.on) bgmSchedule();
     // ---- v4: 필살기 실사 컷인 중에는 게임 일시정지(히트스톱) ----
     if (G.ultActive) {
       updateUltSequence(dt);
@@ -4803,7 +5023,7 @@
 
   // ======================= v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 =======================
   //   · v15.2: 12.0 / 20.0 / 40.0 / 58.0 / 79.0초 — 상단 경고 띠 1.2초와 함께 위쪽에서 다다다 천천히(100px/s) 달려 내려온다
-  //   · 하트 총알로 HP(75)를 깎아 멈추거나, 아빠가 앞에서 몸으로 안아 막으면 성공!
+  //   · v15.4: 총알·레이저·미사일 피격 불가! 아이는 깔끔하게 통과하며, 아빠가 앞에서 몸으로 안아 막으면(via='hug') 성공!
   //   · 성공: +1,500점 · G.ult = Math.min(100, G.ult + 12) · 게이지 +3% · 하트 폭발!
   //   · 실패(힐링룸 문턱 도착): 게이지 -12% · 엄마 화남 리액션!
   function showKidAlert() {
@@ -4850,7 +5070,7 @@
     var sc = G.sc;
     return Math.max(86 * sc, Math.min(G.doorY - 74 * sc, k.y - k.r * 1.5));
   }
-  // 성공 — 하트 총알로 멈춤(via='shot') 또는 아빠가 앞에서 안아 막음(via='hug')
+  // 성공 — v15.4: 아빠가 앞에서 몸으로 안아 막음(via='hug')이 유일한 성공 경로 (총알·레이저·미사일 피격 불가!)
   function kidResolvedSuccess(k, via) {
     if (!k || k.resolved) return;
     k.resolved = true;
@@ -4904,7 +5124,7 @@
     updateGaugeUI();
     updateMomState(false);
   }
-  // 하트 총알·미사일·레이저가 아이를 맞으면 HP 차감 → 0이면 성공!
+  // v15.4: 총알·레이저·미사일은 아이를 맞히지 못한다 — 이 함수는 더 이상 발사체에서 호출되지 않는 하위 호환용
   function damageKid(dmg, hx, hy) {
     var k = G.kid;
     if (!k || k.resolved) return false;
@@ -5297,6 +5517,18 @@
 
   function updateFx(dt) {
     var i;
+    // v15.4: 보스 격파 히트 플래시 감쇠 + 4단 연쇄 폭발 큐(0.14 · 0.28 · 0.42초)
+    if (G.bossFlash > 0) G.bossFlash = Math.max(0, G.bossFlash - dt);
+    if (G.bossBlasts && G.bossBlasts.length) {
+      for (i = G.bossBlasts.length - 1; i >= 0; i--) {
+        var bb = G.bossBlasts[i];
+        bb.t -= dt;
+        if (bb.t <= 0) {
+          G.bossBlasts.splice(i, 1);
+          fireBossBlast(bb.x, bb.y, bb.s);
+        }
+      }
+    }
     for (i = G.particles.length - 1; i >= 0; i--) {
       var p = G.particles[i];
       p.life += dt;
@@ -5408,6 +5640,7 @@
     if (ultPoster) ultPoster.hidden = true;
     if (ultFrame) ultFrame.classList.remove('is-poster');
     playUltMedia();
+    setBgmDuck(true); // v15.4: 실사 필살기 "육.진.대!" 컷인 재생 중 BGM은 25%로 잠시 낮춤 (자연 복귀)
     try { if (navigator.vibrate) navigator.vibrate([40, 30, 90]); } catch (e) {}
   }
 
@@ -5476,6 +5709,7 @@
     if (!G.running || !G.ultActive || G.ultImpacted) return;
     hideUltCutin();
     stopUltMedia();
+    setBgmDuck(false); // v15.4: 컷인 스킵 → BGM 볼륨 자연 복귀
     G.ultT = ULT_CUTIN;
     G.ultImpacted = true;
     applyUltImpact();
@@ -5497,6 +5731,7 @@
         G.ultT = ULT_CUTIN;
         hideUltCutin();
         stopUltMedia();
+        setBgmDuck(false); // v15.4: 컷인 종료 → BGM을 원래 볼륨으로 자연 복귀
         applyUltImpact();
       }
     }
@@ -6118,10 +6353,7 @@
       burstAt(o.x + (Math.random() - 0.5) * o.r, o.y, '#7EE7FF', 2);
       damageObstacle(o, LASER_OBSTACLE_TICK);
     }
-    // v15.1: 레이저 빔도 달려가는 아이를 막아 준다 (경로상 다단 데미지)
-    if (G.kid && !G.kid.resolved && G.kid.y <= lz.y0 + 4 * sc && Math.abs(G.kid.x - lz.x) <= G.kid.r * 0.85 + lz.halfW) {
-      damageKid(LASER_OBSTACLE_TICK, G.kid.x + (Math.random() - 0.5) * G.kid.r, G.kid.y);
-    }
+    // v15.4: 레이저 빔도 달려가는 아이를 맞히지 못한다 (총알 피격 불가 — 오직 아빠가 몸으로 안아 막기!)
     // 보스 관통 다단 데미지
     if (b && (b.state === 'fight' || b.state === 'enter')) {
       if (Math.abs(b.x - lz.x) <= b.w * 0.44 && b.y <= lz.y0 + b.h * 0.3) {
@@ -6192,17 +6424,7 @@
         return;
       }
     }
-    // v15.1: 미사일이 "엄마~!" 달려가는 아이에게 직격하면 HP 차감
-    if (G.kid && !G.kid.resolved) {
-      var khx = s.x - G.kid.x, khy = s.y - G.kid.y;
-      var khr2 = G.kid.r * 0.9 + 7 * sc;
-      if (khx * khx + khy * khy <= khr2 * khr2) {
-        G.autoShots.splice(idx, 1);
-        missileExplode(s.x, s.y, null);
-        damageKid(s.dmg, s.x, s.y);
-        return;
-      }
-    }
+    // v15.4: 미사일은 달려가는 아이를 맞히지 못한다 (총알 피격 불가 — 오직 아빠가 몸으로 안아 막기!)
     if (s.y < -24 || s.y > G.H + 24 || s.x < -24 || s.x > G.W + 24 || s.t > 2.5) {
       G.autoShots.splice(idx, 1);
     }
@@ -6251,16 +6473,7 @@
           continue;
         }
       }
-      // v15.1: "엄마~!" 달려가는 아이 — 하트·별 총알을 맞으면 HP가 깎이고 0이면 멈춥니다!
-      if (G.kid && !G.kid.resolved) {
-        var kdx = s.x - G.kid.x, kdy = s.y - G.kid.y;
-        var khr = G.kid.r * 0.9 + AUTO_SHOT_HIT_R * sc;
-        if (kdx * kdx + kdy * kdy <= khr * khr) {
-          G.autoShots.splice(i, 1);
-          damageKid((typeof s.dmg === 'number') ? s.dmg : heartShotDamage(), s.x, s.y);
-          continue;
-        }
-      }
+      // v15.4: "엄마~!" 달려가는 아이 — 하트·별 총알은 아이를 맞히지 못하고 깔끔하게 통과! (오직 아빠가 몸으로 안아 막기)
       // 일반 디버프 피격체 명중 (보스 탄막 isShot 은 제외)
       var hitNode = null;
       for (j = 0; j < G.items.length; j++) {
@@ -6672,6 +6885,10 @@
     G.comboTimer = Math.max(G.comboTimer, 3.2);
     G.shake = Math.max(G.shake, 1.7);
     bossExplosion(b, def);
+    // v15.4: 보스 HP 0 → 격파 순간! 45개 별·하트·불꽃 파티클 분수 + 3겹 대형 충격파 링 + 화면 전체 강한 쉐이크 + 4단 연쇄 폭발
+    G.shake = Math.max(G.shake, 2.4);
+    bossDefeatFountain(b.x, b.y + b.h * 0.1);
+    bossChainBlasts(b);
     // v7: 격파 대사 말풍선
     if (def.say && def.say.defeat) sayBossLine(b, def.say.defeat, 1.3);
     // 남아 있던 보스 탄막도 폭발과 함께 정리
@@ -6688,13 +6905,146 @@
     var bossUltBonus = ultGainBoss();
     if (bossUltBonus > 0) addUlt(bossUltBonus);
     addPopup(G.W / 2, Math.min(G.H * 0.70, b.y + b.h * 0.66), '엄마 휴식 +' + def.gaugeHeal + '% · 콤보 +' + def.comboBonus + '!' + (bossUltBonus > 0 ? (' · 필살기 +' + bossUltBonus + '%') : ''), '#1D63DC', 16);
-    playBossDown();
+    playBossExplode(); // v15.4: 묵직한 저음 럼블 + 3연발 노이즈 폭발 + 짧은 승리 팡파레(도-미-솔-도)
     try { if (navigator.vibrate) navigator.vibrate([30, 40, 80]); } catch (e) {}
     updateHudScore();
     updateComboUI(true);
     updateGaugeUI();
     updateMomState(false);
     updateBossBarUI();
+  }
+
+  // ======================= v15.4: 보스 격파 4단 연쇄 폭발 + 묵직한 폭발음 =======================
+  //  0.0s 중심 → 0.14s 좌상 → 0.28s 우하 → 0.42s 대폭발! (연쇄 플래시 · 강한 쉐이크 · 0.12초 히트 플래시 · 3겹 충격파 링 · 45개 파티클 분수)
+  function bossDefeatFountain(cx, cy) {
+    var sc = G.sc || 1;
+    var cols = ['#FFD166', '#FFF3B0', '#FF8FB1', '#FF9F43', '#FFE08A', '#7FBEFF', '#C8A8FF', '#FFB3C7'];
+    var shapes = ['star', 'heart', 'flame'];
+    var maxR = Math.max(G.W, G.H);
+    for (var i = 0; i < 45; i++) {
+      var a = (Math.PI * 2 * i) / 45 + Math.random() * 0.28;
+      var sp = (90 + Math.random() * 230) * sc;
+      G.particles.push({
+        x: cx + (Math.random() - 0.5) * 18 * sc,
+        y: cy + (Math.random() - 0.5) * 18 * sc,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 95 * sc,
+        life: 0,
+        max: 0.6 + Math.random() * 0.45,
+        color: cols[i % cols.length],
+        shape: shapes[i % 3],
+        size: (5 + Math.random() * 6) * sc
+      });
+    }
+    G.rings.push({ x: cx, y: cy, color: '#FFF3B0', life: 0, max: 0.62, r0: 18 * sc, r1: maxR * 0.66, big: true });
+    G.rings.push({ x: cx, y: cy, color: '#FFD166', life: -0.05, max: 0.66, r0: 16 * sc, r1: maxR * 0.52, big: true });
+    G.rings.push({ x: cx, y: cy, color: '#FF8FB1', life: -0.1, max: 0.70, r0: 14 * sc, r1: maxR * 0.38, big: true });
+  }
+  function fireBossBlast(x, y, radiusScale) {
+    var sc = G.sc || 1;
+    var s = radiusScale || 1;
+    var maxR = Math.max(G.W, G.H);
+    var n = Math.round(12 * s);
+    var shapes = ['star', 'heart', 'flame'];
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = (70 + Math.random() * 180) * s * sc;
+      G.particles.push({
+        x: x, y: y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 50 * sc,
+        life: 0,
+        max: 0.45 + Math.random() * 0.35,
+        color: (i % 2 === 0) ? '#FFD166' : ((i % 3 === 0) ? '#FF8FB1' : '#FFF3B0'),
+        shape: shapes[i % 3],
+        size: (5.5 + Math.random() * 5) * sc * s
+      });
+    }
+    G.rings.push({ x: x, y: y, color: '#FFFFFF', life: 0, max: 0.42, r0: 12 * sc * s, r1: maxR * 0.34 * s, big: true });
+    G.rings.push({ x: x, y: y, color: '#FFD166', life: -0.04, max: 0.46, r0: 10 * sc * s, r1: maxR * 0.24 * s, big: true });
+    G.bossFlash = Math.max(G.bossFlash || 0, 0.12); // 하얀/황금 0.12초 히트 플래시
+    G.shake = Math.max(G.shake || 0, 1.9 * s);
+  }
+  function bossChainBlasts(b) {
+    var sc = G.sc || 1;
+    var cx = b.x, cy = b.y + b.h * 0.1;
+    var w = b.w || 70 * sc, h = b.h || 70 * sc;
+    var cl = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
+    var stages = [
+      { d: 0.00, x: cx, y: cy, s: 1.00 }, // 중심
+      { d: 0.14, x: cl(cx - w * 0.78, 28 * sc, G.W - 28 * sc), y: cl(cy - h * 0.30, 60 * sc, G.H - 40 * sc), s: 0.86 }, // 좌상
+      { d: 0.28, x: cl(cx + w * 0.82, 28 * sc, G.W - 28 * sc), y: cl(cy + h * 0.50, 60 * sc, G.H - 40 * sc), s: 0.92 }, // 우하
+      { d: 0.42, x: cx, y: cy, s: 1.48 } // 대폭발!
+    ];
+    G.bossBlasts = [];
+    for (var i = 0; i < stages.length; i++) {
+      if (stages[i].d <= 0) fireBossBlast(stages[i].x, stages[i].y, stages[i].s);
+      else G.bossBlasts.push({ t: stages[i].d, x: stages[i].x, y: stages[i].y, s: stages[i].s });
+    }
+  }
+
+  // v15.4: 묵직한 저음 럼블 "쿠구구궁~" + 3연발 노이즈 폭발 "콰앙! 쾅! 콰아아앙!" + 경쾌한 짧은 승리 팡파레(도-미-솔-도!)
+  var noiseBuf = null, noiseBufAc = null;
+  function getNoiseBuffer(ac) {
+    if (noiseBuf && noiseBufAc === ac) return noiseBuf;
+    if (!ac || typeof ac.createBuffer !== 'function') return null;
+    try {
+      var sr = ac.sampleRate || 44100;
+      var len = Math.floor(sr * 1.1);
+      var buf = ac.createBuffer(1, len, sr);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      noiseBuf = buf;
+      noiseBufAc = ac;
+      return buf;
+    } catch (e) { return null; }
+  }
+  function noiseBurst(at, dur, vol, f0, f1) {
+    var ac = getAC();
+    if (!ac || typeof ac.createBufferSource !== 'function') return;
+    try {
+      var buf = getNoiseBuffer(ac);
+      if (!buf) return;
+      var src = ac.createBufferSource();
+      src.buffer = buf;
+      var g = ac.createGain();
+      var t0 = (ac.currentTime || 0) + at;
+      if (typeof ac.createBiquadFilter === 'function') {
+        var flt = ac.createBiquadFilter();
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(f0 || 1600, t0);
+        if (flt.frequency.exponentialRampToValueAtTime) flt.frequency.exponentialRampToValueAtTime(Math.max(60, f1 || 180), t0 + dur);
+        src.connect(flt);
+        flt.connect(g);
+      } else {
+        src.connect(g);
+      }
+      g.connect(ac.destination);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.2), t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      if (src.start) src.start(t0, Math.random() * 0.2, dur + 0.05);
+      if (src.stop) src.stop(t0 + dur + 0.06);
+    } catch (e) {}
+  }
+  function playBossExplode() {
+    if (!soundOn) return;
+    // 묵직한 저음 럼블 "쿠구구궁~"
+    beep(120, 1.15, 'sawtooth', 0.20, 0, 34);
+    beep(62, 1.05, 'square', 0.12, 0.04, 28);
+    beep(180, 0.5, 'triangle', 0.12, 0, 60);
+    beep(92, 0.9, 'sawtooth', 0.10, 0.22, 40);
+    // 3연발 노이즈 폭발 "콰앙! 쾅! 콰아아앙!"
+    noiseBurst(0.00, 0.34, 0.26, 2200, 200);
+    noiseBurst(0.14, 0.26, 0.22, 2600, 300);
+    noiseBurst(0.42, 0.62, 0.30, 3000, 120);
+    beep(140, 0.5, 'sawtooth', 0.16, 0.42, 30);
+    // 경쾌한 짧은 승리 팡파레 도-미-솔-도!
+    var fan = [523.25, 659.25, 783.99, 1046.5];
+    for (var i = 0; i < fan.length; i++) {
+      beep(fan[i], i === 3 ? 0.34 : 0.13, 'triangle', 0.14, 0.66 + i * 0.095);
+      beep(fan[i] * 2, 0.09, 'sine', 0.05, 0.66 + i * 0.095 + 0.01);
+    }
   }
 
   function startBossRetreat() {
@@ -6933,10 +7283,8 @@
       }
       if (on) {
         any = true;
-        // v15.3: 수달크림은 이동 속도 업 활성 중이면 알약에 '· ×1.45/×1.65/×1.85'까지 반영 (예: '수달크림 Lv2 · ×1.65')
-        var extra = '';
-        if (b.key === 'soothal' && G.buffs.soothal > 0) extra = ' · ×' + soothalSpeedMult(lv).toFixed(2);
-        if (b.txt) b.txt.textContent = b.label + ' ' + lvTag(lv) + extra;
+        // v15.4: ☠️ 알약은 오직 레벨만 — '수달크림 Lv1' / '수달크림 Lv2' / '수달크림 Lv3 MAX' (배율 숫자 제거!)
+        if (b.txt) b.txt.textContent = b.label + ' ' + lvTag(lv);
       }
     }
     buffLvStrip.classList.toggle('is-open', any);
@@ -7063,6 +7411,17 @@
     drawFx(ctx, sc);
     ctx.restore();
     drawUltFx(ctx, W, H, sc);
+    // v15.4: 보스 격파 하얀/황금 0.12초 히트 플래시 (화면 전체 플래시 + 황금 테두리 글로우)
+    if (G.bossFlash > 0) {
+      var bf = Math.min(1, G.bossFlash / 0.12);
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,250,224,' + (0.82 * bf).toFixed(3) + ')';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(255,209,102,' + (0.95 * bf).toFixed(3) + ')';
+      ctx.lineWidth = 16 * sc;
+      ctx.strokeRect(0, 0, W, H);
+      ctx.restore();
+    }
   }
 
   // ======================= v9: 스테이지별 랜덤 스크롤 배경 (6종·미러 타일링·크로스페이드) =======================
@@ -7521,9 +7880,11 @@
     var k = G.kid;
     if (!k || k.resolved) return;
     var r = k.r;
-    // 다다다 달리기: 좌우로 몸을 살짝 기울이고 + 통통 튀는 둥실 바운드
-    var tilt = Math.sin(k.age * 13 + k.phase) * 0.15;
-    var hop = Math.abs(Math.sin(k.age * 12 + k.phase)) * 4.5 * sc;
+    // v15.4: 진짜 다다다 뛰어오는 2프레임 달리기 — 0.21초마다 ctx.scale(-1, 1) 좌우 교차 반전(발 교차 착시)
+    //        + 통통 점프 바운드(|sin(age×13)|×6sc) + 살짝 기울기
+    var runFlip = (Math.floor(k.age / KID_RUN_FRAME) % 2 === 0) ? 1 : -1;
+    var tilt = Math.sin(k.age * 13 + k.phase) * 0.12;
+    var hop = Math.abs(Math.sin(k.age * 13 + k.phase)) * 6 * sc;
     var bob = -hop;
     drawKidAura(ctx, k, sc);
     // 달리기 속도선 (양옆 짧은 핑크 스트리크)
@@ -7548,17 +7909,12 @@
     ctx.translate(k.x, k.y + bob);
     if (pop > 0) ctx.scale(1 + 0.14 * pop, 1 - 0.12 * pop);
     ctx.rotate(tilt);
+    ctx.scale(runFlip, 1); // v15.4: 0.21초마다 좌우 교차 반전 — 2프레임 달리기!
     var ico = imgKidRun;      // v15.3: 파스텔 전신 아이 캐릭터 (kid_run.png — 두 팔 벌려 다다다 달려오는 모습)
     var icoSize = r * 3.3;   // 전신 아이(반지름 1.65r) — 반짝 링(r+15sc)을 살짝 넘는 크기
     if (ico && imgKidRunOk) {
       ctx.drawImage(ico, -icoSize / 2, -icoSize / 2, icoSize, icoSize);
-      if (k.hitFlash > 0) {
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = Math.min(0.85, (k.hitFlash / 0.16) * 0.8);
-        ctx.drawImage(ico, -icoSize / 2, -icoSize / 2, icoSize, icoSize);
-        ctx.restore();
-      }
+      // v15.4: 총알 피격 불가 → 흰 hitFlash 덧씌움 제거 (아이는 늘 깔끔한 파스텔 그대로 통과!)
     } else {
       // 이미지 로드 전 폴백: 파스텔 울보 얼굴을 직접 그린다
       ctx.fillStyle = '#FFE3EC';
@@ -9285,6 +9641,9 @@
     if (!G.running) return;
     G.running = false;
     cancelAnimationFrame(rafId);
+    stopBgm(); // v15.4: 엔딩 → BGM 부드럽게 정지
+    G.bossBlasts = [];
+    G.bossFlash = 0;
 
     var finalGauge = Math.round(Math.max(0, Math.min(100, G.gauge)));
     var mins = Math.max(1, Math.round(finalGauge * 0.25 + G.blocked * 0.35 + G.maxCombo * 0.3));
