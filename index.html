@@ -31,7 +31,7 @@
    *           ③ 옛 보물 장식(황금 오라·반짝 별·미니 배지) — v15.2에서 완전 제거!
    *    v15: 엔딩 화면 개편 — ① 텍스트 공유 버튼·안내 삭제
    *         ② 결과 카드 이미지 바로 아래 최상단에 '🏆 단톡방 실시간 TOP 10 랭킹' 카드 (TOP 10 목록 → 닉네임·지역 입력 → 랭킹 등록 → 다시 도전하기)
-   *         ③ 구글 시트 Apps Script 실시간 연동 슬롯 var RANKING_API_URL = ''; (빈 문자열이면 localStorage 내 기기 TOP 10 폴백, URL을 넣으면 GET/POST text/plain으로 즉시 실시간 연동)
+   *         ③ 구글 시트 Apps Script 실시간 연동 슬롯 var RANKING_API_URL (v15.12에서 실시간 웹 앱 URL 연결 완료 · 빈 문자열이면 localStorage 내 기기 TOP 10 폴백)
    *    v15.2: ① 옛 보물 장식(황금 오라·반짝 별 2개·미니 배지) 싹 제거 — 모든 디버프는 연한 파스텔 1겹 테두리로 통일
    *           ② PPL 버프 5종은 하늘에서 천천히 둥실둥실 독립 드롭(약 4.0~5.0초 간격 · 105~125px/s · 살짝 좌우 스웨이) — 디버프 격파 드롭은 제거!
    *           ③ 육진대 모임 1회당 동료 아빠 정확히 +1명(최대 3명 · 중복 없는 외형·무기), 만땅이면 조용히 +300점
@@ -87,6 +87,11 @@
    *           ⑤ 중간 스킵 불가 2곳 — ① 3초 로딩 팁(#screen-loading-tip) 탭/클릭 건너뛰기 제거(3.0초 끝까지 본 뒤 startGame · 하단 '잠시 후 자동으로 시작됩니다...') ② 필살기 "육.진.대~!" 실사 컷인 탭/클릭/스페이스 중간 스킵 완전 제거(끝까지 재생)
    *           ⑥ PPL 버프 드랍 비율 변경(합 100%) — 우정한우 20% · 김칩스 25% · 수달크림 20% · 육진대 모임 20% · 맨투맨 15% (시작 화면·범례·설명서 이미지 동기화)
    *           ⑦ 스플래시 버전 배지 v15.11
+   *    v15.12: ① 🏆 구글 시트 Apps Script 실시간 TOP 10 랭킹 연동 완료 — RANKING_API_URL에 /exec 웹 앱 URL 연결
+   *              (GET ?action=list → 실시간 TOP 10 · POST JSON Content-Type: text/plain;charset=utf-8 → CORS preflight 없이 랭킹 등록 · 필드 nickname/region/score/blocked/maxCombo/title)
+   *           ② 엔딩 랭킹 카드 동기화 상태 배지 — ⏳ 연결 중… → ● 실시간 연동 / ⚠ 실시간 연결 끊김(내 기기 기록 폴백) · 빈 목록 전용 안내
+   *           ③ 네트워크 실패·오프라인·웹뷰 CORS 차단 시에도 게임·결과 카드·내 기기 최고 기록은 그대로 유지(우아한 폴백)
+   *           ④ 설명서(game_guide.jpg) 하단 문구 '실시간 TOP 10 랭킹 연동 완료! 지금 도전하세요!' 동기화 · 스플래시 버전 배지 v15.12
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2557,7 +2562,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.11</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.12</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -2818,9 +2823,9 @@
       <div class="rank-live-card" id="live-rank-card">
         <div class="rank-live-head">
           <h3 class="rank-live-title" id="live-rank-title">🏆 단톡방 실시간 TOP 10 랭킹</h3>
-          <span class="rank-live-badge" id="live-rank-badge">추후 업데이트 예정</span>
+          <span class="rank-live-badge is-live" id="live-rank-badge">● 실시간 연동</span>
         </div>
-        <p class="rank-live-note" id="live-rank-note" role="status">🏆 단톡방 실시간 랭킹 — 추후 업데이트 예정! (지금은 내 기기 최고 기록)</p>
+        <p class="rank-live-note" id="live-rank-note" role="status">🏆 실시간 TOP 10 랭킹을 불러오는 중…</p>
         <ol id="rank-list-result" class="rank-list rank-list-live"></ol>
         <div class="rank-live-form">
           <div class="rank-live-inputs">
@@ -2864,12 +2869,13 @@
   // (https://script.google.com/macros/s/.../exec)을 아래 빈 문자열에 넣으면 즉시 연결됩니다!
   //  - 빈 문자열('')이면: localStorage 내 기기 TOP 10 폴백 + "추후 업데이트 예정" 안내
   //  - URL을 넣으면: GET(?action=list) TOP 10 조회 · POST(JSON, Content-Type: text/plain → CORS preflight 없음) 랭킹 등록
-  var RANKING_API_URL = '';
+  // v15.12: 사용자가 배포한 구글 시트 Apps Script 웹 앱(/exec) 실시간 TOP 10 랭킹 URL 연결 완료!
+  var RANKING_API_URL = 'https://script.google.com/macros/s/AKfycbyDhgizZ9WqyPa6yWLnNBgr66ioCAPxZ-shm89DozrDnGVybN0lvnGRcrCaHWztXX6mbg/exec';
 
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.11';
+  var APP_VERSION = 'v15.12';
   // v15.8: 시작하기 → 3.0초 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 3초가 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   var LOADING_TIP_TIME = 3.0;
   // v15.5: 지역 7개 — 부울경 삭제 → 충청 · 전라 · 경상 추가 (기존 저장값 '부울경'은 normalizeRegion에서 '경상'으로 자동 매핑)
@@ -3466,7 +3472,8 @@
   var rankRegistered = false;
   var liveNoteText = '';
   var RANKING_OFF_NOTE = '🏆 단톡방 실시간 랭킹 — 추후 업데이트 예정! (지금은 내 기기 최고 기록)';
-  var RANKING_LIVE_NOTE = '단톡방 대디들의 실시간 TOP 10 랭킹이에요!';
+  var RANKING_LIVE_NOTE = '🏆 실시간 TOP 10 랭킹 — 단톡방 대디들의 최고 기록이에요!';
+  var RANKING_EMPTY_LIVE_NOTE = '🏆 실시간 TOP 10 랭킹 — 아직 등록된 기록이 없어요! 첫 번째 육진대 대디가 되어 보세요!';
 
   function loadRanks() {
     var arr = [];
@@ -4438,17 +4445,27 @@
     btnRegisterRank.removeAttribute('aria-disabled');
   }
 
+  // v15.12: 랭킹 카드 동기화 상태 배지 — 연결 전/중/완료/실패를 한눈에
+  function liveRankStatus() {
+    if (!isLiveRanking()) return { text: '추후 업데이트 예정', live: false };
+    if (liveRankError) return { text: '⚠ 실시간 연결 끊김', live: false };
+    if (liveTop === null) return { text: '⏳ 연결 중…', live: false };
+    return { text: '● 실시간 연동', live: true };
+  }
+
   function renderResultRank() {
     var live = isLiveRanking();
     if (liveRankBadge) {
-      liveRankBadge.textContent = live ? '● 실시간 연동' : '추후 업데이트 예정';
-      liveRankBadge.classList.toggle('is-live', live);
+      var st = liveRankStatus();
+      liveRankBadge.textContent = st.text;
+      liveRankBadge.classList.toggle('is-live', st.live);
     }
     var note;
     if (!live) note = RANKING_OFF_NOTE;
     else if (liveRankBusy) note = '🏅 실시간 랭킹에 등록하는 중…';
     else if (liveNoteText) note = liveNoteText;
-    else if (liveTop === null) note = '실시간 랭킹을 불러오는 중…';
+    else if (liveTop === null) note = '🏆 실시간 TOP 10 랭킹을 불러오는 중…';
+    else if (!liveTop.length) note = RANKING_EMPTY_LIVE_NOTE;
     else note = RANKING_LIVE_NOTE;
     if (liveRankNote) {
       liveRankNote.textContent = note;
