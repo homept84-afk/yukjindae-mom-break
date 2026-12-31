@@ -68,7 +68,13 @@
    *           ⑥ 시작하기 → 로딩중... 미니 튜토리얼 3.0초(2.0 → 3.0, 진행 바 3초 · 탭하면 건너뛰기 · 90초 타이머는 로딩 뒤 시작) · 시작 화면 범례(쏘고 격파! 적 몹 4종 / 피하기! 적 총알 4종)·
    *              설명서(game_guide.jpg)도 적 몹·적 총알로 갱신 · PPL 버프 5종(둥근 사진 스티커)·"엄마~!" 아이 이벤트·보스 3연전·필살기 음성 증폭·크롬 조작 개선은 그대로 유지.
    *           ⑦ 스플래시 버전 배지 v15.8
-   *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 총알을 격파하고, 보스도 정통으로 격파한다.
+   *    v15.9: ① 적 몹 4종 주변의 빨강/보라 점선 테두리 링(적대 링·발사 예고 흰 링·흰 받침 원판)을 완전 제거 — 깔끔한 스티커 캐릭터만 떠다니며 총을 쏜다 (피격 시 흰 플래시·흔들림 타격감은 유지, 상시 원형 테두리 0건)
+   *           ② 적 몹·보스가 쏘는 적 총알을 클래식 아케이드 탄알 1종으로 통일 — 테두리·글로우·트레일·링 없는 레드(#FF2D3F) 원형 + 중앙 흰 하이라이트 점.
+   *              몹별 차이는 모양이 아니라 발사 패턴/속도/개수(단발 · 2갈래 · 느린 추적 · 3갈래)와 피격 데미지(-7/-8/-9/-10% · 보스 -6%)만 남긴다. 시작 화면 범례·설명서도 '적 총알 (피하기!)' 1종으로 정리.
+   *           ③ 배경음악·필살기 "육.진.대~!" 소리를 v15.6의 잘 들리던 방식으로 100% 원복 — Web Audio 경유 라우팅 삭제, <audio> 네이티브 직접 재생(volume 1.0 · muted false),
+   *              ult_cutin.m4a 원본 복원, 컷인 중 BGM 덕킹 0.25(25%) 원복. 시작하기 클릭 제스처 안에서는 AudioContext만 미리 열어 3초 로딩 뒤 BGM이 막히지 않게 유지.
+   *           ④ 스플래시 버전 배지 v15.9
+   *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
    *    아빠·행동(버튼)·점수에만 아껴 쓴다.
@@ -2509,7 +2515,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.8</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.9</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -2577,7 +2583,7 @@
           <li>🌱 워밍업 → 🚀 본격 출격 → 🚨 비상사태 → ⚡ 저녁 전쟁 → 🔥 주말 오후 피크타임 → 👑 파이널 올인 러시</li>
           <li>💕 자동 하트총알로 적 몹 격파! 적 몹에 맞힐 때마다 +10점 · 필살기 +0.3%, 격파하면 보너스 +200~600점 · 필살기 +2% — PPL 버프 5종은 하늘에서 천천히 둥실둥실 내려와요! (적 몹 내구력: 칭얼 2방 · 컨디션 6방 · 급야근 11방 · 고열 18방)</li>
           <li>💙 육진대 모임(돗자리 사진) PPL을 먹으면 개성 다른 동료 아빠가 최대 2명 합류(총 3명)! 동료 합류 시 레이저·미사일·산탄 랜덤 지원! 다른 4종 PPL엔 동료 합류 없음! 버프 레벨은 Lv3 MAX까지!</li>
-          <li>🔴 적 총알 피하기! 닿으면 게이지가 훅! (칭얼 소형 총알 -7% · 컨디션 에너지 링 -8% · 급야근 미사일 -9% · 고열 화염탄 -10% · 보스 탄막 -6%) · 동료 퇴장 · 버프 Lv다운 — 지속 상태이상 없이 즉시 게이지만 깎여요!</li>
+          <li>🔴 적 총알 (피하기!) — 적 몹·보스가 쏘는 심플한 레드 총알 1종! 닿으면 게이지가 훅! (칭얼 몹 단발 -7% · 컨디션 몹 2갈래 -8% · 급야근 몹 느린 추적 -9% · 고열 몹 3갈래 -10% · 보스 탄막 -6%) · 동료 퇴장 · 버프 Lv다운 — 지속 상태이상 없이 즉시 게이지만 깎여요!</li>
           <li>💢 엄마 게이지가 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 "나만 육아해?!" / "오늘도 늦어?!" / "다 두고 나갈 거야!!"를 외쳐요! 회피로는 게이지가 차지 않고, 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어드니 우정한우육가공(게이지 +8/12/16%)으로 지켜 주세요!</li>
           <li>🌀 디버프 적 몹 4종은 화면 위·중단(y 16~48%)에 등장해 천천히 좌우/물결/호버링하며 총을 쏘고, 8~12초 지나면 위로 퇴각해요! 동시 등장 1~3기(보스전 2기) — 쏴서 격파할 적 몹과 피해야 할 적 총알은 완전히 달라요!</li>
           <li>🟡 스페셜 PPL 5종 챙겨 먹기(합 100% · Lv3 MAX)! — 🥩 우정한우육가공(25% · 게이지 +8/12/16%) / 🍿 김칩스(25% · 4/5/6초 하트 강화: 10뎀 1발→14뎀 2갈래→18뎀 3갈래) / 🧴 수달크림(25% · 이동 속도 업! ×1.45/1.65/1.85 · 4/5/6초) / 👕 육진대 맨투맨(10% · 4/5/6초 완전 무적+변신) / 👨‍👦‍👦 육진대 모임(15% · 동료 아빠 합류, 만땅이면 조용히 +300점) — 5종 모두 1.3초 SPECIAL PPL 컷인!</li>
@@ -2601,11 +2607,7 @@
         </div>
         <div class="legend-row">
           <span class="legend-tag tag-enemy">🔴 피하기! 적 몹·보스가 쏘는 적 총알 (맞으면 게이지↓)</span>
-          <span class="lg-pill lg-enemy"><svg class="lg-bullet-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22.5 C5.5 17.2 5 9 12 1.8 C19 9 18.5 17.2 12 22.5 Z" fill="#FF2D3F" stroke="#FFFFFF" stroke-width="1.4"/><circle cx="12" cy="15.2" r="3.4" fill="#FFFFFF"/></svg>소형 총알 -7%</span>
-          <span class="lg-pill lg-enemy"><svg class="lg-bullet-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="#FF8A1F" stroke-width="3.6"/><path d="M12 3.6 A8.4 8.4 0 0 1 20.4 12" fill="none" stroke="#FFF3C4" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="#B34A00" stroke-width="1.2"/><circle cx="12" cy="12" r="3.1" fill="#FFFFFF"/></svg>에너지 링 -8%</span>
-          <span class="lg-pill lg-enemy"><svg class="lg-bullet-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 6 L12 0.8 L14.8 6 Z" fill="#FFB03A"/><path d="M6.8 11.5 L2.2 18.5 L7.2 16.2 Z M17.2 11.5 L21.8 18.5 L16.8 16.2 Z" fill="#7A0018"/><path d="M12 23 L7 14.2 L7 5.4 L17 5.4 L17 14.2 Z" fill="#E01E4B" stroke="#FFFFFF" stroke-width="1.3"/><circle cx="12" cy="13" r="2.7" fill="#FFFFFF"/></svg>미사일 -9%</span>
-          <span class="lg-pill lg-enemy"><svg class="lg-bullet-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="22.8,12.0 18.7,14.8 19.6,19.6 14.8,18.7 12.0,22.8 9.2,18.7 4.4,19.6 5.3,14.8 1.2,12.0 5.3,9.2 4.4,4.4 9.2,5.3 12.0,1.2 14.8,5.3 19.6,4.4 18.7,9.2" fill="#FF2DD4"/><circle cx="12" cy="12" r="6.9" fill="#7B2CBF" stroke="#FFFFFF" stroke-width="1.3"/><circle cx="12" cy="12" r="2.9" fill="#FFFFFF"/></svg>화염 폭탄 -10%</span>
-          <span class="lg-pill lg-enemy">💥 보스 탄막 -6%</span>
+          <span class="lg-pill lg-enemy"><svg class="lg-bullet-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#FF2D3F"/><circle cx="12" cy="12" r="3.3" fill="#FFFFFF"/></svg>적 총알 (피하기!) · 몹별 -7~-10% · 보스 -6%</span>
         </div>
         <div class="legend-row">
           <span class="legend-tag tag-event">🏃‍♂️ "엄마~!" 돌발 이벤트</span>
@@ -2619,7 +2621,7 @@
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_mtm.png" alt="" />육진대 맨투맨</span>
           <span class="lg-pill lg-buff"><img class="lg-ico" src="icon_group.png" alt="" />육진대 모임</span>
         </div>
-        <p class="legend-hint">🎯 쏘고 격파! 디버프 적 몹 4종 — 화면 위·중단(y 16~48%)에 등장해 천천히 좌우/물결/호버링하며 총을 쏘고 8~12초 뒤 위로 퇴각! 아빠 탄이 맞힐 때마다 +10점 · 필살기 +0.3%, 격파 시 보너스 +200~600점 · 필살기 +2%(4~6단계 후반 ×1.5) + 콤보 +1! (내구력: 칭얼 몹 2방 · 컨디션 몹 6방 · 급야근 몹 11방 · 고열 몹 18방 · 동시 등장 1~3기, 보스전 2기) 🔴 적 총알 피하기! — 칭얼 몹 = 소형 총알(느리고 단발 · -7%) / 컨디션 몹 = 오렌지 에너지 링(2갈래 · -8%) / 급야근 몹 = 크림슨 미니 미사일(느린 추적 · -9%) / 고열 몹 = 마젠타 화염탄(3갈래 · -10%) / 보스 탄막 -6% — 맞으면 지속 상태이상 없이 즉시 게이지만 깎여요! 맞으면 동료 아빠 1명 퇴장 + 활성 버프 1개 Lv다운! 💢 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 외쳐요! 💕 PPL 버프 5종은 하늘에서 천천히 둥실둥실 내려와요(약 3.8~5.0초 간격)! 아빠로 쏙 받아먹기! 🌙 4~6단계 후반엔 적 몹 발사 간격 ×0.82로 더 자주, 적 총알은 ×0.80 속도로 천천히 날아와요! 🟡 반짝이는 후광(+) 스페셜 PPL 5종은 아빠로 챙겨 먹기(우정한우육가공 25% · 김칩스 25% · 수달크림 25% · 육진대 맨투맨 10% · 육진대 모임 15% = 합 100%, Lv3 MAX)! 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어요! PPL은 시간이 지나거나 피격되면 Lv이 한 단계씩 내려가요! 💙 육진대 모임 PPL만 동료 아빠 합류(최대 3명 · 만땅이면 조용히 +300점)! 👕 육진대 맨투맨 무적(4/5/6초) 땐 분대 전원 맨투맨 변신+황금 오라! 🍿 김칩스(4/5/6초) 땐 메인 아빠 하트가 10뎀 1발 → 14뎀 2갈래 → 18뎀 3갈래로 강화! 🧴 수달크림은 이동 속도 업!(4/5/6초 · ×1.45/1.65/1.85) 🥩 우정한우육가공은 엄마 휴식 게이지 +8/12/16%! 💥 보스 탄막은 총알로 안 터져요 — 요리조리 피하기! 🏃‍♂️ "엄마~!" 달려가는 아이 돌발 이벤트(12초·20초·40초·58초·79초)는 총알로는 못 막아요! 아빠가 직접 달려가 몸으로 안아 막으면 +1,500점 · 필살기 +12% · 게이지 +3%, 힐링룸 문턱에 닿으면 "엄마~!" 도착! 게이지 -8%!</p>
+        <p class="legend-hint">🎯 쏘고 격파! 디버프 적 몹 4종 — 화면 위·중단(y 16~48%)에 등장해 천천히 좌우/물결/호버링하며 총을 쏘고 8~12초 뒤 위로 퇴각! 아빠 탄이 맞힐 때마다 +10점 · 필살기 +0.3%, 격파 시 보너스 +200~600점 · 필살기 +2%(4~6단계 후반 ×1.5) + 콤보 +1! (내구력: 칭얼 몹 2방 · 컨디션 몹 6방 · 급야근 몹 11방 · 고열 몹 18방 · 동시 등장 1~3기, 보스전 2기) 🔴 적 총알 (피하기!) — 적 몹·보스가 쏘는 심플한 레드 총알 1종! 모양은 모두 같고 발사 패턴만 달라요 — 칭얼 몹 = 단발(-7%) / 컨디션 몹 = 2갈래(-8%) / 급야근 몹 = 느린 추적(-9%) / 고열 몹 = 3갈래(-10%) / 보스 탄막 -6% — 맞으면 지속 상태이상 없이 즉시 게이지만 깎여요! 맞으면 동료 아빠 1명 퇴장 + 활성 버프 1개 Lv다운! 💢 70%·40%·20% 아래로 떨어지면 엄마가 화면 중앙 사각 경고 카드로 외쳐요! 💕 PPL 버프 5종은 하늘에서 천천히 둥실둥실 내려와요(약 3.8~5.0초 간격)! 아빠로 쏙 받아먹기! 🌙 4~6단계 후반엔 적 몹 발사 간격 ×0.82로 더 자주, 적 총알은 ×0.80 속도로 천천히 날아와요! 🟡 반짝이는 후광(+) 스페셜 PPL 5종은 아빠로 챙겨 먹기(우정한우육가공 25% · 김칩스 25% · 수달크림 25% · 육진대 맨투맨 10% · 육진대 모임 15% = 합 100%, Lv3 MAX)! 4~6단계에선 엄마가 지쳐 게이지가 서서히 줄어요! PPL은 시간이 지나거나 피격되면 Lv이 한 단계씩 내려가요! 💙 육진대 모임 PPL만 동료 아빠 합류(최대 3명 · 만땅이면 조용히 +300점)! 👕 육진대 맨투맨 무적(4/5/6초) 땐 분대 전원 맨투맨 변신+황금 오라! 🍿 김칩스(4/5/6초) 땐 메인 아빠 하트가 10뎀 1발 → 14뎀 2갈래 → 18뎀 3갈래로 강화! 🧴 수달크림은 이동 속도 업!(4/5/6초 · ×1.45/1.65/1.85) 🥩 우정한우육가공은 엄마 휴식 게이지 +8/12/16%! 💥 보스 탄막은 총알로 안 터져요 — 요리조리 피하기! 🏃‍♂️ "엄마~!" 달려가는 아이 돌발 이벤트(12초·20초·40초·58초·79초)는 총알로는 못 막아요! 아빠가 직접 달려가 몸으로 안아 막으면 +1,500점 · 필살기 +12% · 게이지 +3%, 힐링룸 문턱에 닿으면 "엄마~!" 도착! 게이지 -8%!</p>
       </div>
 
       <div class="board-card">
@@ -2805,7 +2807,7 @@
           <h3 class="guide-card-title" id="guide-card-title">📖 게임 설명서 &amp; PPL 안내</h3>
           <span class="guide-card-badge">한눈에 보기</span>
         </div>
-        <img class="guide-card-img" id="guide-card-img" src="game_guide.jpg" alt="육진대: 엄마 자유시간 지키기 게임 설명서 — 게임 방법, 스페셜 PPL 버프 5종, 적 몹 4종, 적 총알 4종, 돌발 이벤트, 랭킹 안내" width="720" height="1356" loading="lazy" style="display:block; width:100%; border-radius:16px;" />
+        <img class="guide-card-img" id="guide-card-img" src="game_guide.jpg" alt="육진대: 엄마 자유시간 지키기 게임 설명서 — 게임 방법, 스페셜 PPL 버프 5종, 적 몹 4종, 적 총알 (피하기!), 돌발 이벤트, 랭킹 안내" width="720" height="1356" loading="lazy" style="display:block; width:100%; border-radius:16px;" />
       </div>
     </div>
   </section>
@@ -2826,8 +2828,8 @@
 
   // ======================= CONSTANTS =======================
   var DURATION = 90;
-  // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.8)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.8';
+  // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.9)와 추후 업데이트 표기를 이 상수 하나로 관리
+  var APP_VERSION = 'v15.9';
   // v15.8: 시작하기 → 3.0초 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 3초가 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   var LOADING_TIP_TIME = 3.0;
   // v15.5: 지역 7개 — 부울경 삭제 → 충청 · 전라 · 경상 추가 (기존 저장값 '부울경'은 normalizeRegion에서 '경상'으로 자동 매핑)
@@ -2850,7 +2852,7 @@
   // v15.8: 1945 정통 슈팅 룰 — 디버프 4종이 「적 몹(Enemy Mob)」으로 변신!
   //   · 쏴야 할 것 = 적 몹 4종: 화면 상단~중단(y 16~48%)에 등장해 천천히 좌우/물결/호버링하며 적 총알을 쏜다.
   //       아빠 탄을 맞힐 때마다 +10점 & 필살기 +0.3% · 격파 시 보너스 +200~600점 & 필살기 +2%(후반 ×1.5)!
-  //   · 피해야 할 것 = 적 몹·보스가 쏘는 적 총알 4종(순수 Canvas 고대비: 레드 소형탄·오렌지 에너지 링·크림슨 미사일·마젠타 화염탄 + 흰 코어).
+  //   · 피해야 할 것 = 적 몹·보스가 쏘는 적 총알 1종(레드 원형 + 흰 점 — 클래식 아케이드 탄알).
   //       맞으면 엄마 휴식 게이지만 -7/-8/-9/-10% (보스 탄막 -6%) — 상태이상 절대 0건!
   //   · 먹어야 할 것 = 하늘에서 천천히 내려오는 PPL 버프 5종(둥근 실사 사진 스티커 + 금빛 링)
   //   · 안아 막을 것 = "엄마~!" 달려오는 전신 아이
@@ -2866,12 +2868,13 @@
     overtime: { type: 'overtime', name: '급야근 몹', icon: 'icon_overtime.png', hp: 72,  r: 19.5 * MOB_SIZE_MULT, bonus: 450, shot: 'missile', shots: 1, spread: 0,    fireMin: 2.6, fireMax: 3.2, color: '#7C3AED' },
     fever:    { type: 'fever',    name: '고열 몹',   icon: 'icon_fever.png',    hp: 120, r: 20.2 * MOB_SIZE_MULT, bonus: 600, shot: 'bomb',    shots: 3, spread: 0.30, fireMin: 3.0, fireMax: 3.8, color: '#E5484D' }
   };
-  // 적 총알 4종 — 맞으면 게이지 -7/-8/-9/-10% (순수 상태이상 0건) · 기본 탄속 · 무적 파쇄 점수
+  // v15.9: 적 총알 데이터 — 모양은 모두 같은 클래식 탄알 1종, 여기서는 피격 데미지·탄속·판정 크기만 몹별로 유지한다
+  //   맞으면 게이지 -7/-8/-9/-10% (순수 상태이상 0건) · 보스 탄막 -6%
   var BULLET = {
-    pellet:  { type: 'pellet',  name: '소형 총알', dmg: 7,  speed: 195, r: 18.6 * BULLET_SIZE_MULT, score: 60,  color: '#FF2D3F' },
-    ring:    { type: 'ring',    name: '에너지 링', dmg: 8,  speed: 160, r: 19.5 * BULLET_SIZE_MULT, score: 80,  color: '#FF8A1F' },
-    missile: { type: 'missile', name: '미사일',    dmg: 9,  speed: 180, r: 19.5 * BULLET_SIZE_MULT, score: 90,  color: '#E01E4B' },
-    bomb:    { type: 'bomb',    name: '화염 폭탄', dmg: 10, speed: 145, r: 20.2 * BULLET_SIZE_MULT, score: 110, color: '#D424C8' }
+    pellet:  { type: 'pellet',  name: '적 총알', dmg: 7,  speed: 195, r: 18.6 * BULLET_SIZE_MULT, score: 60,  color: '#FF2D3F' },
+    ring:    { type: 'ring',    name: '적 총알', dmg: 8,  speed: 160, r: 19.5 * BULLET_SIZE_MULT, score: 80,  color: '#FF2D3F' },
+    missile: { type: 'missile', name: '적 총알', dmg: 9,  speed: 180, r: 19.5 * BULLET_SIZE_MULT, score: 90,  color: '#FF2D3F' },
+    bomb:    { type: 'bomb',    name: '적 총알', dmg: 10, speed: 145, r: 20.2 * BULLET_SIZE_MULT, score: 110, color: '#FF2D3F' }
   };
   // v15.8: 적 몹 운용 — 동시 활성 1~3기(보스전 2기) · 화면 상단~중단 배회 · 8~12초 체류 후 위로 퇴각
   var MOB_SPAWN_MIN = 1.6, MOB_SPAWN_MAX = 2.4;    // 적 몹 등장 간격(초) — 스테이지가 오를수록 짧아진다
@@ -2973,13 +2976,9 @@
     sweatshirt: { key: 'sweatshirt', name: '육진대 맨투맨', weight: 10, icon: 'icon_mtm.png',     cutinImg: 'dad_mtm.png',       aura: '#FFC02E', cls: 'ppl-mtm',      dad: true,  line: '육진대 맨투맨 변신!' },
     meeting:    { key: 'meeting',    name: '육진대 모임',   weight: 15, icon: 'icon_group.png',   cutinImg: 'icon_group.png',    aura: '#2DA98C', cls: 'ppl-meeting',  dad: false, line: '육진대 모임! 아빠들 모여라~' }
   };
-  // v15.8: 적 탄막 4종 색 — 쨍한 레드·오렌지·크림슨·마젠타 후광+다크바이올렛, 모두 흰색 코어 + 짧은 트레일/글로우 (순수 Canvas 드로잉)
-  var BULLET_TONES = {
-    pellet:  { core: '#FFFFFF', body: '#FF2D3F', deep: '#A1001A', glow: '#FF3347', trail: '#FF6B6B' },
-    ring:    { core: '#FFFFFF', body: '#FF8A1F', deep: '#B34A00', glow: '#FFA53A', trail: '#FFD08A' },
-    missile: { core: '#FFFFFF', body: '#E01E4B', deep: '#7A0018', glow: '#FF3355', trail: '#FFB03A' },
-    bomb:    { core: '#FFFFFF', body: '#7B2CBF', deep: '#33065E', glow: '#FF2DD4', trail: '#FF7AD9' }
-  };
+  // v15.9: 적 총알 1종 — 테두리·글로우·트레일·링 없이 레드 원형 + 중앙 흰 하이라이트 점 (클래식 아케이드 탄알)
+  var ENEMY_BULLET_COLOR = '#FF2D3F';
+  var ENEMY_BULLET_CORE = '#FFFFFF';
   // v15.8: 디버프 상태이상(시야 안개·느려짐·폭주·가짜 말풍선·흔들림) 완전 삭제 — 적 탄막에 맞으면 즉시 게이지만 깎인다!
   // v13: 후반부 약한 자연 피로도(%/s) — 4단계 -0.35 · 5단계 -0.6 · 6단계 -0.85
   // v14.1: 난이도 완화 — 4단계 -0.2 · 5단계 -0.35 · 6단계 -0.5 (방치는 여전히 탈락!)
@@ -3371,9 +3370,7 @@
   var ULT_MOTION_SRCS = ['ult_cutin.webp', 'ult_cutin.gif'];
   var ultPoster = $('ult-poster');
   var ultAudio = $('ult-audio');
-  // v15.7: 필살기 "육.진.대~!" 음성 — <audio> volume 1.0 + (가능하면) AudioContext GainNode 1.5× 증폭 경로
-  var ULT_VOICE_BOOST = 1.5;
-  var ultVoiceNode = null;
+  // v15.9: 필살기 "육.진.대~!" 음성 — v15.6과 동일한 순수 <audio> 네이티브 직접 재생 (volume 1.0 · muted false)
   var pplCutin = $('ppl-cutin');
   var pplBand = $('ppl-band');
   var pplBadge = $('ppl-badge');
@@ -3708,11 +3705,11 @@
   //  - 4마디(16분음표 64스텝) 레트로 슈팅 루프 · 초반 1~3단계 132 BPM → 후반 4~6단계(45초~) 150 BPM 옥타브 텐션업!
   //  - v15.5: 일반 BGM 3곡 랜덤 로테이션 — 트랙1 C장조 모험(기존) · 트랙2 F장조 피크닉/슈팅 · 트랙3 G장조 질주/아케이드 · startGame마다 랜덤 1곡!
   //  - v15.5: 보스 등장(spawnBoss) 순간 웅장한 단조 보스 전용 BGM(D2-Bb1-C2-A1 저음 펄스 + 빠른 단조 아르페지오 + 쿵-쾅 팀파니)으로 자동 전환 → 보스 퇴장(clearBoss) 시 일반 BGM 복귀!
-  //  - 마스터 gain 0.10(은은하고 선명) → 효과음·실사 필살기 "육.진.대!" 음성을 묻지 않는다. 컷인 중에는 12%로 ducking 후 자연 복귀(v15.7: 25% → 12% 강화).
+  //  - 마스터 gain 0.10(은은하고 선명) → 효과음·실사 필살기 "육.진.대!" 음성을 묻지 않는다. 컷인 중에는 25%로 ducking 후 자연 복귀(v15.9: v15.6 값 그대로 원복).
   //  - 게임 루프(update)가 0.18초 lookahead로 미리 스케줄 → startGame 자동 재생 · endGame 부드러운 정지 · 🔊 버튼 ON/OFF 연동
   var BGM_EARLY_BPM = 132, BGM_LATE_BPM = 150, BGM_LATE_STAGE_FROM = 3;
   var BOSS_BGM_BPM = 144; // v15.5: 보스 전용 BGM 템포
-  var BGM_BASE_GAIN = 0.10, BGM_DUCK_FACTOR = 0.12, BGM_LOOKAHEAD = 0.18, BGM_LEN = 64; // v15.7: 컷인 중 BGM 12%까지 덕킹
+  var BGM_BASE_GAIN = 0.10, BGM_DUCK_FACTOR = 0.25, BGM_LOOKAHEAD = 0.18, BGM_LEN = 64; // v15.9: v15.6과 동일 — 컷인 중 BGM 25%로 덕킹
   // 멜로디(16분음표 64스텝 · 0=쉼표 · MIDI 번호) — 밝고 통통 튀는 C장조
   var BGM_MELODY = [
     76, 0, 79, 0, 81, 0, 79, 0, 76, 0, 74, 0, 76, 0, 0, 0,
@@ -4011,7 +4008,7 @@
   })();
 
   // v15.8: 아이콘 지도 — PPL 버프 5종(둥근 실사 사진 스티커) + 하트 + 적 몹 4종(디버프 스티커가 적 몹으로 변신!)
-  //   적 총알 4종은 스티커 없이 순수 Canvas 드로잉(drawEnemyBullet)으로 직접 그린다.
+  //   적 총알 1종(레드 원형 + 흰 점)은 스티커 없이 순수 Canvas 드로잉(drawEnemyBullet)으로 직접 그린다.
   var ICON_SRC = {
     hanwoo: PPL_DEFS.hanwoo.icon,
     kimchips: PPL_DEFS.kimchips.icon,
@@ -4260,22 +4257,12 @@
     if (loadingTipEl) loadingTipEl.classList.remove('is-in');
     startGame(); // 로딩이 끝난 뒤에야 initGame() → 90초 타이머 · BGM · 1단계 시작!
   }
-  // v15.7: 시작하기 클릭 사용자 제스처 안에서 오디오 unlock — 2초 뒤 startGame의 BGM · 필살기 음성이 막히지 않게
+  // v15.9: 시작하기 클릭 사용자 제스처 안에서 AudioContext만 미리 생성/resume — 3초 로딩 뒤 startGame의 BGM이
+  //   자동재생 정책에 막히지 않게 한다. v15.6과 동일한 직접 재생(Web Audio BGM · <audio> 네이티브)만 쓰며
+  //   <audio> 워밍업이나 MediaElementSource 라우팅은 하지 않는다 (필살기 음성은 탭/Space 제스처에서 직접 재생).
   function unlockAudioForStart() {
     if (!soundOn) return;
     try { getAC(); } catch (e) {}
-    try {
-      if (ultAudio && ultAudio.play) {
-        ultAudio.pause();
-        ultAudio.currentTime = 0;
-        ultAudio.muted = true;
-        ultAudio.volume = 1;
-        var restore = function () { try { ultAudio.pause(); ultAudio.currentTime = 0; ultAudio.muted = false; ultAudio.volume = 1; } catch (e2) {} };
-        var pu = ultAudio.play();
-        if (pu && typeof pu.then === 'function') pu.then(restore, function () { try { ultAudio.muted = false; } catch (e3) {} });
-        else restore();
-      }
-    } catch (e4) {}
   }
   if (loadingTipEl) {
     loadingTipEl.addEventListener('pointerdown', function (e) {
@@ -4976,7 +4963,7 @@
     return spawnMob(tp || undefined);
   }
 
-  // 적 몹이 쏘는 적 총알 (보스 탄막도 같은 함수 사용) — 순수 Canvas 고대비 총알 4종
+  // 적 몹이 쏘는 적 총알 (보스 탄막도 같은 함수 사용) — v15.9: 모든 적 총알이 같은 클래식 탄알 1종
   function makeEnemyShot(type, x, y, ang, dmgOverride) {
     var bd = BULLET[type] || BULLET.pellet;
     var sc = G.sc;
@@ -6071,29 +6058,8 @@
     if (ultPoster) ultPoster.hidden = true;
     if (ultFrame) ultFrame.classList.remove('is-poster');
     playUltMedia();
-    setBgmDuck(true); // v15.4: 실사 필살기 "육.진.대!" 컷인 재생 중 BGM을 잠시 낮춤 (v15.7: 12%까지 더 낮춰 목소리가 확실히 뚫고 나온다)
+    setBgmDuck(true); // v15.4/v15.9: 실사 필살기 "육.진.대!" 컷인 재생 중 BGM을 25%로 잠시 낮춤 (v15.6과 동일 · 자연 복귀)
     try { if (navigator.vibrate) navigator.vibrate([40, 30, 90]); } catch (e) {}
-  }
-
-  // v15.7: <audio id="ult-audio">를 Web Audio GainNode(1.5×)로 증폭해 내보내는 경로 — 컨텍스트가 running이고 API가 있을 때만 시도,
-  //  실패하면 요소를 건드리지 않고 기존 <audio volume=1.0> 단독 재생으로 폴백한다.
-  function attachUltVoiceBoost(ac) {
-    if (!ac || !ultAudio) return false;
-    if (ultVoiceNode) return ultVoiceNode.ac === ac;
-    if (ac.state !== 'running') return false; // 잠든 컨텍스트로 라우팅하면 무음 위험 → 직접 재생 유지
-    if (typeof ac.createMediaElementSource !== 'function' || typeof ac.createGain !== 'function') return false;
-    try {
-      var src = ac.createMediaElementSource(ultAudio);
-      var gain = ac.createGain();
-      gain.gain.setValueAtTime(ULT_VOICE_BOOST, ac.currentTime || 0);
-      src.connect(gain);
-      gain.connect(ac.destination);
-      ultVoiceNode = { ac: ac, src: src, gain: gain };
-      return true;
-    } catch (e) {
-      ultVoiceNode = null;
-      return false;
-    }
   }
 
   function playUltMedia() {
@@ -6109,17 +6075,13 @@
     } else {
       fallbackToPoster();
     }
-    // v15.7: 원본 "육.진.대!" 음성 — <audio> volume 1.0 고정 + 가능하면 AudioContext GainNode 1.5× 증폭으로 폰 스피커에서도 우렁차게!
+    // v15.9: 원본 "육.진.대!" 음성 — v15.6과 동일하게 <audio> 네이티브 직접 재생 (volume 1.0 · muted false)
     if (soundOn && ultAudio) {
       try {
         ultAudio.pause();
         ultAudio.currentTime = 0;
         ultAudio.volume = 1;
         ultAudio.muted = false;
-        var acU = getAC();
-        if (attachUltVoiceBoost(acU) && ultVoiceNode && ultVoiceNode.ac === acU) {
-          try { ultVoiceNode.gain.gain.setValueAtTime(ULT_VOICE_BOOST, acU.currentTime || 0); } catch (eg) {}
-        }
         var pa = ultAudio.play();
         if (pa && typeof pa.then === 'function') pa.catch(function () {});
       } catch (e3) {}
@@ -8390,7 +8352,6 @@
     var bob = Math.sin(it.age * 5 + it.phase) * 2.5 * sc;
     ctx.save();
     if (it.isBuff) drawBuffRing(ctx, it, sc);
-    if (it.isMob) drawMobRing(ctx, it, sc);
     var grow = it.size;
     var isCharge = false; // v15.8: 적 몹은 돌진·급발진 없음 (위/중단 배회하며 총만 쏜다)
     if (isCharge) {
@@ -8451,7 +8412,7 @@
         }
       }
     } else if (it.isShot) {
-      // v15.8: 적 총알 4종 — 순수 Canvas 드로잉(뾰족·기하학적·발광 + 흰 코어) — PPL 사진 스티커와 0.1초 만에 구분!
+      // v15.9: 적 총알 1종 — 테두리·글로우 없는 심플한 레드 원형 + 흰 점 (PPL 사진 스티커와 한눈에 구분!)
       drawEnemyBullet(ctx, it, sc, bob);
     } else {
       // v15.8: 적 몹 4종 — 디버프 스티커 아이콘이 그대로 적 몹으로! (쏴야 할 대상 · 위/중단 배회)
@@ -8480,11 +8441,8 @@
       } else {
         ctx.save();
         ctx.translate(it.x + shakeX, it.y + bob);
-        ctx.fillStyle = '#FFE3EC';
-        ctx.beginPath(); ctx.arc(0, 0, it.r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = it.color || '#DB2777';
-        ctx.lineWidth = 2.4 * sc;
-        ctx.stroke();
+        ctx.fillStyle = it.color || '#DB2777';
+        ctx.beginPath(); ctx.arc(0, 0, it.r * 0.95, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
       // 체력 미니 바 (맞은 뒤에만 — 남은 HP를 보여 격파 손맛 UP)
@@ -8748,259 +8706,24 @@
     ctx.restore();
   }
 
-  // ======================= v15.8: 적 총알·탄막 4종 Canvas 드로잉 (디버프 스티커·링 완전 삭제!) =======================
-  //   순수 Canvas — 0.1초 만에 "피하고 쏴야 하는 적 공격!"으로 인식되는 고대비 디자인:
-  //   ① 소형 총알(Red Pellet)   : 쨍한 레드 물방울 탄 + 위로 짧은 빨간 트레일 + 흰 코어
-  //   ② 에너지 링(Orange Ring)  : 빙글빙글 도는 오렌지 이중 링 + 흰 코어
-  //   ③ 미사일(Crimson Missile) : 꼬리 불꽃을 달고 내려오는 크림슨 미니 미사일 + 흰 코어 (날아가는 방향으로 기울임)
-  //   ④ 화염 폭탄(Magenta Bomb) : 마젠타 후광이 뿜어지는 대형 다크바이올렛 폭탄 + 회전 가시 + 흰 코어
-  //   PPL 버프 5종(둥근 실사 사진 스티커 + 금빛 링 + '+')과 색·형태·광택이 완전히 달라 한눈에 구분된다.
-  // v15.8: 적 몹 링 — 쏴야 할 대상임을 한눈에: 진홍/보라 점선 적대 링 + 발사 0.35초 전 밝아지는 예고 (PPL 버프의 금빛 원형 링과 색·형태가 다르다)
-  var MOB_RING_TONES = {
-    whine:    { glow: '#FF5C8A', ring: '#E0447A' },
-    fatigue:  { glow: '#8B5CF6', ring: '#7C5CE0' },
-    overtime: { glow: '#7C3AED', ring: '#6D28D9' },
-    fever:    { glow: '#FF5252', ring: '#E5484D' }
-  };
-  function drawMobRing(ctx, it, sc) {
-    var tone = MOB_RING_TONES[it.type] || MOB_RING_TONES.whine;
-    var R = it.r + 8 * sc;
-    var t = it.age;
-    var pulse = 0.5 + 0.5 * Math.sin(t * 5.2);
-    var fade = it.state === 'retreat' ? Math.max(0.25, Math.min(1, (it.y + it.r * 2) / (it.r * 4))) : 1;
-    ctx.save();
-    ctx.translate(it.x, it.y);
-    ctx.globalAlpha = fade;
-    // 1) 부드러운 붉은/보라 글로우 (발사 예고 땐 더 밝게)
-    var ga = 0.2 + 0.1 * pulse + (it.fireWarn ? 0.25 : 0);
-    var g = ctx.createRadialGradient(0, 0, R * 0.35, 0, 0, R + 14 * sc);
-    g.addColorStop(0, hexToRgba(tone.glow, 0));
-    g.addColorStop(0.55, hexToRgba(tone.ring, ga));
-    g.addColorStop(1, hexToRgba(tone.glow, 0));
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(0, 0, R + 14 * sc, 0, Math.PI * 2); ctx.fill();
-    // 2) 점선 적대 링 (발사 예고 땐 굵고 밝게)
-    ctx.strokeStyle = hexToRgba(tone.ring, it.fireWarn ? 0.95 : 0.7);
-    ctx.lineWidth = (it.fireWarn ? 2.6 : 1.9) * sc;
-    if (it.fireWarn) { ctx.shadowColor = tone.glow; ctx.shadowBlur = 10 * sc; }
-    ctx.setLineDash([5 * sc, 4.5 * sc]);
-    ctx.lineDashOffset = -t * (it.fireWarn ? 34 : 14);
-    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.shadowBlur = 0;
-    // 3) 발사 예고 0.35초 전 — 흰 링이 바깥으로 퍼지며 예고
-    if (it.fireWarn) {
-      var k = 1 - Math.max(0, Math.min(1, it.fireT / MOB_FIRE_WARN));
-      ctx.strokeStyle = hexToRgba('#FFFFFF', 0.85 * (1 - k));
-      ctx.lineWidth = 2.4 * sc;
-      ctx.beginPath(); ctx.arc(0, 0, R + (4 + 10 * k) * sc, 0, Math.PI * 2); ctx.stroke();
-    }
-    // 4) 흰 받침 원판 (스티커가 또렷하게)
-    ctx.beginPath(); ctx.arc(0, 0, it.r * 0.98, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.94)';
-    ctx.fill();
-    ctx.strokeStyle = hexToRgba(tone.ring, 0.55);
-    ctx.lineWidth = 1.5 * sc;
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function bulletAimAngle(it) {
-    var vx = it.vx || 0;
-    var vy = (it.isShot && it.vy) ? it.vy : it.speed;
-    if (it.pattern === 'dash' && it.dashFired && it.vy) vy = it.vy;
-    if (it.pattern === 'turn' && it.turned) vy = it.speed * 0.82;
-    var ang = Math.atan2(vx, Math.max(1, vy));
-    return Math.max(-0.85, Math.min(0.85, ang));
-  }
-
+  // ======================= v15.9: 적 총알 1종 — 클래식 아케이드 탄알 =======================
+  //   테두리·글로우·트레일·링 없이, 레드(#FF2D3F) 원형 + 중앙 흰 하이라이트 점 하나뿐인 1945 스타일 탄알.
+  //   적 몹 4종·보스가 쏘는 모든 탄이 같은 모양이며, 차이는 발사 패턴/속도/개수/피격 데미지로만 난다.
   function drawEnemyBullet(ctx, it, sc, bob) {
     bob = bob || 0;
-    var tone = BULLET_TONES[it.type] || BULLET_TONES.pellet;
     var r = it.r;
-    var t = it.age;
-    var ph = it.phase || 0;
     ctx.save();
     ctx.translate(it.x, it.y + bob);
-    if (it.type === 'pellet') {
-      // ① 소형 총알 (Red Pellet) — 빠른 물방울 탄
-      var pg = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 2.0);
-      pg.addColorStop(0, hexToRgba(tone.glow, 0.55));
-      pg.addColorStop(0.55, hexToRgba(tone.glow, 0.22));
-      pg.addColorStop(1, hexToRgba(tone.glow, 0));
-      ctx.fillStyle = pg;
-      ctx.beginPath(); ctx.arc(0, 0, r * 2.0, 0, Math.PI * 2); ctx.fill();
-      // 위로 짧은 빨간 트레일
-      var tg = ctx.createLinearGradient(0, -r * 2.4, 0, -r * 0.2);
-      tg.addColorStop(0, hexToRgba(tone.trail, 0));
-      tg.addColorStop(1, hexToRgba(tone.trail, 0.85));
-      ctx.strokeStyle = tg;
-      ctx.lineWidth = r * 0.62;
-      ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(0, -r * 2.3); ctx.lineTo(0, -r * 0.35); ctx.stroke();
-      // 레드 물방울 몸통 (아래 둥근 머리 + 위 뾰족 꼬리)
-      ctx.shadowColor = tone.glow;
-      ctx.shadowBlur = 12 * sc;
-      ctx.fillStyle = tone.body;
-      ctx.beginPath();
-      ctx.moveTo(0, r * 1.15);
-      ctx.bezierCurveTo(r * 0.98, r * 0.6, r * 0.9, -r * 0.25, 0, -r * 1.35);
-      ctx.bezierCurveTo(-r * 0.9, -r * 0.25, -r * 0.98, r * 0.6, 0, r * 1.15);
-      ctx.closePath();
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = Math.max(1.2, r * 0.1);
-      ctx.stroke();
-      // 흰 코어
-      ctx.fillStyle = tone.core;
-      ctx.beginPath(); ctx.arc(0, r * 0.22, r * 0.36, 0, Math.PI * 2); ctx.fill();
-    } else if (it.type === 'ring') {
-      // ② 에너지 링 (Orange Ring) — 빙글빙글 도는 오렌지 이중 링
-      var spin = t * 5.2 + ph;
-      var rg = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, r * 2.1);
-      rg.addColorStop(0, hexToRgba(tone.glow, 0.5));
-      rg.addColorStop(0.6, hexToRgba(tone.glow, 0.2));
-      rg.addColorStop(1, hexToRgba(tone.glow, 0));
-      ctx.fillStyle = rg;
-      ctx.beginPath(); ctx.arc(0, 0, r * 2.1, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowColor = tone.glow;
-      ctx.shadowBlur = 14 * sc;
-      ctx.strokeStyle = tone.body;
-      ctx.lineWidth = r * 0.34;
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.98, 0, Math.PI * 2); ctx.stroke();
-      // 회전하는 밝은 아크 4개 (빙글빙글)
-      ctx.rotate(spin);
-      ctx.strokeStyle = '#FFF3C4';
-      ctx.lineWidth = r * 0.2;
-      ctx.lineCap = 'round';
-      for (var qi = 0; qi < 4; qi++) {
-        var qa = qi * Math.PI / 2;
-        ctx.beginPath(); ctx.arc(0, 0, r * 0.98, qa, qa + 0.5); ctx.stroke();
-      }
-      ctx.rotate(-spin);
-      ctx.shadowBlur = 0;
-      // 안쪽 얇은 링 + 흰 코어
-      ctx.strokeStyle = tone.deep;
-      ctx.lineWidth = r * 0.12;
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.54, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = tone.core;
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2); ctx.fill();
-    } else if (it.type === 'missile') {
-      // ③ 미사일 (Crimson Missile) — 꼬리 불꽃 달고 내려오는 미니 미사일
-      var ang = bulletAimAngle(it);
-      var flick = 0.72 + 0.28 * Math.sin(t * 42 + ph);
-      ctx.rotate(ang);
-      // 꼬리 불꽃 (진행 반대쪽 = 위쪽)
-      var fg = ctx.createLinearGradient(0, -r * 0.4, 0, -r * 2.6);
-      fg.addColorStop(0, '#FFF3B0');
-      fg.addColorStop(0.35, '#FFB03A');
-      fg.addColorStop(1, hexToRgba('#FF3355', 0));
-      ctx.fillStyle = fg;
-      ctx.beginPath();
-      ctx.moveTo(-r * 0.46, -r * 0.45);
-      ctx.lineTo(0, -r * (2.35 + flick * 0.5));
-      ctx.lineTo(r * 0.46, -r * 0.45);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.9)';
-      ctx.beginPath();
-      ctx.moveTo(-r * 0.18, -r * 0.5);
-      ctx.lineTo(0, -r * (1.45 + flick * 0.4));
-      ctx.lineTo(r * 0.18, -r * 0.5);
-      ctx.closePath();
-      ctx.fill();
-      // 후광
-      var mg = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.9);
-      mg.addColorStop(0, hexToRgba(tone.glow, 0.45));
-      mg.addColorStop(0.6, hexToRgba(tone.glow, 0.16));
-      mg.addColorStop(1, hexToRgba(tone.glow, 0));
-      ctx.fillStyle = mg;
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2); ctx.fill();
-      // 좌우 날개 핀
-      ctx.fillStyle = tone.deep;
-      ctx.beginPath();
-      ctx.moveTo(-r * 0.46, -r * 0.2); ctx.lineTo(-r * 1.05, -r * 0.95); ctx.lineTo(-r * 0.46, -r * 0.7); ctx.closePath(); ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(r * 0.46, -r * 0.2); ctx.lineTo(r * 1.05, -r * 0.95); ctx.lineTo(r * 0.46, -r * 0.7); ctx.closePath(); ctx.fill();
-      // 뾰족한 로켓 몸통 (코가 아래)
-      ctx.shadowColor = tone.glow;
-      ctx.shadowBlur = 10 * sc;
-      var bg = ctx.createLinearGradient(-r * 0.55, 0, r * 0.55, 0);
-      bg.addColorStop(0, tone.deep);
-      bg.addColorStop(0.5, tone.body);
-      bg.addColorStop(1, '#FF7A8E');
-      ctx.fillStyle = bg;
-      ctx.beginPath();
-      ctx.moveTo(0, r * 1.42);
-      ctx.lineTo(r * 0.52, r * 0.3);
-      ctx.lineTo(r * 0.52, -r * 0.6);
-      ctx.lineTo(-r * 0.52, -r * 0.6);
-      ctx.lineTo(-r * 0.52, r * 0.3);
-      ctx.closePath();
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = Math.max(1.1, r * 0.09);
-      ctx.stroke();
-      // 흰 코어 (로켓 창문)
-      ctx.fillStyle = tone.core;
-      ctx.beginPath(); ctx.arc(0, r * 0.18, r * 0.34, 0, Math.PI * 2); ctx.fill();
-    } else {
-      // ④ 화염 폭탄 (Magenta Bomb) — 마젠타 후광이 뿜어지는 대형 다크바이올렛 폭탄
-      var pulse = 0.5 + 0.5 * Math.sin(t * 6.5 + ph);
-      var hg = ctx.createRadialGradient(0, 0, r * 0.25, 0, 0, r * 2.5);
-      hg.addColorStop(0, hexToRgba(tone.glow, 0.62 + 0.2 * pulse));
-      hg.addColorStop(0.45, hexToRgba(tone.glow, 0.34 + 0.12 * pulse));
-      hg.addColorStop(1, hexToRgba(tone.glow, 0));
-      ctx.fillStyle = hg;
-      ctx.beginPath(); ctx.arc(0, 0, r * 2.5, 0, Math.PI * 2); ctx.fill();
-      // 8각 가시 — 천천히 회전
-      ctx.save();
-      ctx.rotate(t * 1.8 + ph);
-      ctx.fillStyle = tone.glow;
-      ctx.shadowColor = tone.glow;
-      ctx.shadowBlur = 14 * sc;
-      ctx.beginPath();
-      for (var spk = 0; spk < 16; spk++) {
-        var sa = (Math.PI * 2 * spk) / 16;
-        var sr = (spk % 2 === 0) ? r * 1.5 : r * 1.0;
-        var sx = Math.cos(sa) * sr, sy = Math.sin(sa) * sr;
-        if (spk === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-      ctx.shadowBlur = 0;
-      // 다크바이올렛 본체
-      var bgr = ctx.createRadialGradient(-r * 0.28, -r * 0.3, r * 0.1, 0, 0, r * 1.02);
-      bgr.addColorStop(0, '#A855F7');
-      bgr.addColorStop(0.55, tone.body);
-      bgr.addColorStop(1, tone.deep);
-      ctx.fillStyle = bgr;
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.98, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = Math.max(1.3, r * 0.1);
-      ctx.stroke();
-      // 회전하는 흰 마법진 점선 링
-      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-      ctx.lineWidth = r * 0.09;
-      ctx.setLineDash([r * 0.42, r * 0.3]);
-      ctx.lineDashOffset = -t * 26;
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.7, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
-      // 흰 코어 (맥동)
-      ctx.fillStyle = tone.core;
-      ctx.beginPath(); ctx.arc(0, 0, r * (0.34 + 0.05 * pulse), 0, Math.PI * 2); ctx.fill();
-    }
-    // 맞은 순간 흰 섬광 (짧게)
-    if (it.hitFlash > 0) {
-      var hf = Math.min(1, it.hitFlash / 0.16);
-      ctx.globalAlpha = 0.85 * hf;
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.05, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1;
-    }
+    // 레드 원형 몸통 — 테두리·그림자 없음
+    ctx.fillStyle = ENEMY_BULLET_COLOR;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2);
+    ctx.fill();
+    // 중앙 흰 하이라이트 점
+    ctx.fillStyle = ENEMY_BULLET_CORE;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.30, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 
