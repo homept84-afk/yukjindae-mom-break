@@ -201,6 +201,13 @@
    *           ① renderRankList에서 blocked 기반 '회 몹 격파' 서브텍스트 분기 삭제(mins > 0 로컬 기록의 'N분'만 유지 · 없으면 rank-mins 요소 자체를 만들지 않아 점수가 행 세로 중앙 정렬) · POST blocked: G.mobKills 수집·결과 카드 '몹 격파 N회'는 그대로
    *           ② 보스 3마리 전부 동일 값으로 통일 — BOSS_SEQ maxHp 2500 / reward 12000 / rewardText '12,000' / gaugeHeal 0 (처치 시 엄마 휴식 게이지 회복 완전 삭제 · 팝업에서 '엄마 휴식 +N%' 문구도 gaugeHeal > 0일 때만 표시)
    *           · 스플래시 버전 배지 v15.28
+   *    v15.29: 🧍 아빠 커졌다(+30%) + 👆 터치 드래그 손가락 위로 띄우기 + 🕹️ 좌하단 반투명 가상 조이스틱!
+   *           ① 아빠 그리기 크기만 ×1.30 (DAD_DRAW_BOOST · 88*DAD_DRAW_SCALE*1.30*G.sc) — 피격 판정 G.dadHitR = 27*DAD_DRAW_SCALE*G.sc 그대로(난이도 상승 0) · 동료 아빠는 ×1.18(DAD_SUB_BOOST)
+   *           ② 터치 입력(pointerType 'touch' · touch 이벤트)만 moveToClientXY에서 p.y - 48*G.sc (TOUCH_LIFT_Y) — 손가락 위로 아빠가 떠서 안 가려진다 · PC 마우스 오프셋 0
+   *           ③ #field-wrap 좌하단(14px/18px) 반투명 원형 조이스틱(#joy-base 88px · #joy-knob 38px · opacity 0.44 → 드래그 0.82) — 플레이 중에만 표시(컷인·로딩·엔딩 숨김), 데드존 0.08 · JOY_SPEED 500*G.sc px/s로 d.tx/d.ty 이동, 손 떼면 중앙 복귀·정지
+   *           ④ 조이스틱 바깥 터치 드래그(-48px) · PC 방향키/WASD · Space · 마우스 드래그는 그대로 공존
+   *           ⑤ PPL 버프 컷인 표시 시간 1.3초 → 1.0초 (PPL_CUTIN_TIME 1.0 · CSS pplBandPop 1.0s) · 배경·테두리만 반투명 rgba 0.70~0.78 (뒤의 적 총알·아빠가 비침 · 글씨·아이콘은 opacity 1 + 고대비 text-shadow로 선명하게)
+   *           · 스플래시 버전 배지 v15.29
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2353,7 +2360,7 @@
     to { box-shadow: 0 6px 18px rgba(255, 143, 177, 0.72), 0 0 0 6px rgba(255, 143, 177, 0.5); }
   }
 
-  /* ---------- v5: PPL 특수버프 미니 컷인 (v15.2: 1.3초 · 게임 일시정지 없음 · v15.11: 필드 중앙 중간 황금 크기 대각 밴드 · v15.13: 사진+문구에 딱 맞는 콤팩트 폭 + 제자리 파스텔 페이드/팝) ---------- */
+  /* ---------- v5: PPL 특수버프 미니 컷인 (v15.29: 1.0초 · 배경만 반투명 rgba 0.70~0.78 · 글씨 선명 · 게임 일시정지 없음 · v15.11: 필드 중앙 중간 황금 크기 대각 밴드 · v15.13: 사진+문구에 딱 맞는 콤팩트 폭 + 제자리 파스텔 페이드/팝) ---------- */
   .ppl-cutin {
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
@@ -2378,8 +2385,8 @@
     align-items: center;
     gap: 8px;
     padding: 8px 13px 8px 10px;
-    border-top: 3px solid #FFFFFF;
-    border-bottom: 3px solid #FFFFFF;
+    border-top: 3px solid rgba(255, 255, 255, 0.72);
+    border-bottom: 3px solid rgba(255, 255, 255, 0.72);
     border-radius: 16px;
     box-shadow: 0 8px 22px rgba(15, 25, 55, 0.34), 0 -1px 0 rgba(255, 255, 255, 0.4) inset, 0 1px 0 rgba(255, 255, 255, 0.4) inset;
     transform: rotate(-3deg);
@@ -2388,8 +2395,8 @@
     will-change: transform, opacity;
   }
   .ppl-cutin.is-show .ppl-band {
-    -webkit-animation: pplBandPop 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation: pplBandPop 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    -webkit-animation: pplBandPop 1.0s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: pplBandPop 1.0s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   /* v15.13: 화면을 가로지르는 스윕·과한 scale 튕김 제거 — 제자리에서 은은한 파스텔 페이드/팝(transform·opacity만 · GPU 친화) */
   @keyframes pplBandPop {
@@ -2399,17 +2406,18 @@
     86% { opacity: 1; transform: translate3d(0, 0, 0) rotate(-3deg) scale(1); }
     100% { opacity: 0; transform: translate3d(0, -6px, 0) rotate(-3deg) scale(0.985); }
   }
-  .ppl-band.ppl-kimchips { background: linear-gradient(100deg, #FFB020 0%, #FF8A00 44%, #FFD166 78%, #FFF3B0 100%); color: #5A2B00; }
-  .ppl-band.ppl-soothal { background: linear-gradient(100deg, #FFB7C9 0%, #FFD9E4 36%, #B9F5E4 72%, #E6FFFA 100%); color: #5B2A45; }
-  .ppl-band.ppl-mtm { background: linear-gradient(100deg, #16224A 0%, #23356F 48%, #3B4E92 78%, #FFD166 100%); color: #FFFFFF; }
-  .ppl-band.ppl-hanwoo { background: linear-gradient(100deg, #3A0A17 0%, #6E1226 38%, #A61F38 64%, #E3A93C 100%); color: #FFFFFF; }
+  /* v15.29: 배경·테두리만 반투명(rgba 0.70~0.72) — 뒤의 적 총알·아빠가 비치고, 글씨·아이콘은 opacity 1 + 고대비 text-shadow로 선명하게 */
+  .ppl-band.ppl-kimchips { background: linear-gradient(100deg, rgba(255,176,32,0.70) 0%, rgba(255,138,0,0.70) 44%, rgba(255,209,102,0.70) 78%, rgba(255,243,176,0.70) 100%); color: #4A2200; }
+  .ppl-band.ppl-soothal { background: linear-gradient(100deg, rgba(255,183,201,0.70) 0%, rgba(255,217,228,0.70) 36%, rgba(185,245,228,0.70) 72%, rgba(230,255,250,0.70) 100%); color: #4A1D38; }
+  .ppl-band.ppl-mtm { background: linear-gradient(100deg, rgba(22,34,74,0.74) 0%, rgba(35,53,111,0.72) 48%, rgba(59,78,146,0.72) 78%, rgba(255,209,102,0.78) 100%); color: #FFFFFF; }
+  .ppl-band.ppl-hanwoo { background: linear-gradient(100deg, rgba(58,10,23,0.76) 0%, rgba(110,18,38,0.74) 38%, rgba(166,31,56,0.72) 64%, rgba(227,169,60,0.78) 100%); color: #FFFFFF; }
   .ppl-band.ppl-hanwoo .ppl-badge { background: #FFD166; color: #5A1018; }
-  .ppl-band.ppl-hanwoo .ppl-line { color: #FFE9A8; font-size: clamp(12.4px, 3.45vw, 14px); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45); }
-  .ppl-band.ppl-hanwoo .ppl-sub { color: #FFF4D6; opacity: 0.96; }
+  .ppl-band.ppl-hanwoo .ppl-line { color: #FFF3C4; font-size: clamp(12.4px, 3.45vw, 14px); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), 0 0 6px rgba(0, 0, 0, 0.55); }
+  .ppl-band.ppl-hanwoo .ppl-sub { color: #FFFFFF; opacity: 1; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); }
   /* v14: 육진대 모임 — 돗자리 사진 스티커와 어울리는 민트·스카이 가로 밴드 */
-  .ppl-band.ppl-meeting { background: linear-gradient(100deg, #34C6A3 0%, #7EE0C3 34%, #9BD4FF 68%, #FFF3B0 100%); color: #0F3D3A; }
-  .ppl-band.ppl-meeting .ppl-line { color: #0B3B4A; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6); }
-  .ppl-band.ppl-meeting .ppl-sub { color: #124A57; opacity: 0.95; }
+  .ppl-band.ppl-meeting { background: linear-gradient(100deg, rgba(52,198,163,0.70) 0%, rgba(126,224,195,0.70) 34%, rgba(155,212,255,0.70) 68%, rgba(255,243,176,0.70) 100%); color: #0F3D3A; }
+  .ppl-band.ppl-meeting .ppl-line { color: #062F3D; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 6px rgba(255, 255, 255, 0.7); }
+  .ppl-band.ppl-meeting .ppl-sub { color: #0C3F4C; opacity: 1; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75); }
   /* v15.13: 무한 스트라이프 이동 애니메이션 제거(매 프레임 페인트 유발) — 은은한 정적 광택만 남김 */
   .ppl-speed {
     position: absolute;
@@ -2451,8 +2459,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.86);
-    border: 2px solid #FFFFFF;
+    background: rgba(255, 255, 255, 0.84);
+    border: 2px solid rgba(255, 255, 255, 0.9);
     border-radius: 50%;
     box-shadow: 0 3px 8px rgba(15, 25, 55, 0.22);
   }
@@ -2482,18 +2490,19 @@
     line-height: 1.1;
     letter-spacing: -0.01em;
     white-space: nowrap;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 6px rgba(255, 255, 255, 0.75);
   }
-  .ppl-band.ppl-mtm .ppl-line { color: #FFE9A8; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); }
+  .ppl-band.ppl-mtm .ppl-line { color: #FFF3C4; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5), 0 0 6px rgba(0, 0, 0, 0.55); }
   .ppl-sub {
     font-family: 'Pretendard', sans-serif;
     font-weight: 800;
     font-size: clamp(9.8px, 2.7vw, 11px);
     letter-spacing: -0.01em;
     white-space: nowrap;
-    opacity: 0.92;
+    opacity: 1;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
   }
-  .ppl-band.ppl-mtm .ppl-sub { color: #FFFFFF; opacity: 0.95; }
+  .ppl-band.ppl-mtm .ppl-sub { color: #FFFFFF; opacity: 1; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); }
 
   /* ---------- v14: 엄마 경고 컷인 (#mom-cutin) — v15.11: 필드 중앙 중간 황금 크기 가로 슬림 경고 카드 ----------
      PPL 버프 컷인(.ppl-band: 살짝 기운 대각 밴드)과 구분되는 연출:
@@ -2861,6 +2870,46 @@
     box-shadow: 0 3px 8px rgba(245, 163, 0, 0.16);
     white-space: nowrap;
   }
+
+  /* ---------- v15.29: 좌하단 반투명 가상 조이스틱 (게임 플레이 중에만 표시 · 터치 드래그와 동시 지원) ---------- */
+  .joy-base {
+    position: absolute;
+    left: 14px;
+    bottom: 26px; /* v15.29: 힐링룸 문 띠(하단 약 23px) 바로 위 — 문을 가리지 않게 */
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 38%, rgba(255,255,255,0.86) 0%, rgba(191,219,255,0.62) 58%, rgba(147,197,253,0.50) 100%);
+    border: 2.5px solid rgba(29,99,220,0.52);
+    box-shadow: 0 4px 14px rgba(29,99,220,0.22), inset 0 0 10px rgba(255,255,255,0.60);
+    opacity: 0.44;
+    transition: opacity 0.16s ease;
+    z-index: 9; /* 컷인(15·18·20)보다 아래, 필드 위에는 보인다 */
+    display: none;
+    pointer-events: none;
+    touch-action: none;
+    -ms-touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+  }
+  .joy-base.is-on { display: block; pointer-events: auto; }
+  .joy-base.is-drag { opacity: 0.82; }
+  .joy-knob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 38px;
+    height: 38px;
+    margin: -19px 0 0 -19px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, #FFFFFF 0%, #FFF1C2 34%, #FFD166 68%, #FFB020 100%);
+    border: 2px solid rgba(255,255,255,0.95);
+    box-shadow: 0 0 0 1.5px rgba(29,99,220,0.30), 0 3px 8px rgba(29,99,220,0.25), inset 0 -2px 4px rgba(217,119,6,0.22);
+    pointer-events: none;
+    will-change: transform;
+  }
 </style>
 </head>
 <body>
@@ -2873,7 +2922,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.28</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.29</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3056,6 +3105,8 @@
 
       <div class="field-wrap" id="field-wrap">
         <canvas id="game-canvas"></canvas>
+        <!-- v15.29: 좌하단 반투명 가상 조이스틱 — 플레이 중에만 표시(오프닝·로딩·엔딩·필살기 컷인 중 숨김) · 조이스틱 밖 터치 드래그는 기존 1:1 드래그 -->
+        <div class="joy-base" id="joy-base" aria-hidden="true"><div class="joy-knob" id="joy-knob"></div></div>
         <!-- v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 경고 띠 (1.2초 · 포인터 통과) -->
         <div class="kid-alert" id="kid-alert" hidden aria-hidden="true"><span id="kid-alert-text">🚨 "엄마~!" 아이가 달려온다! 막아라!</span></div>
         <!-- v14: 엄마 경고 컷인 — v15.11: 필드 가운데에 뜨는 중간 황금 크기 가로 슬림 경고 카드 (1.15초, 게임 일시정지 X, pointer-events: none) -->
@@ -3072,7 +3123,7 @@
             </div>
           </div>
         </div>
-        <!-- v5: PPL 특수버프 미니 컷인 (v15.2: 1.3초, 게임 흐름 유지 · v15.11: 필드 중앙 중간 크기 대각 밴드 · pointer-events: none) -->
+        <!-- v5: PPL 특수버프 미니 컷인 (v15.29: 1.0초 · 배경 반투명 rgba 0.70~0.78 · 텍스트 선명 · 게임 흐름 유지 · v15.11: 필드 중앙 중간 크기 대각 밴드 · pointer-events: none) -->
         <div class="ppl-cutin" id="ppl-cutin" hidden aria-hidden="true">
           <div class="ppl-band" id="ppl-band">
             <div class="ppl-speed" aria-hidden="true"></div>
@@ -3175,7 +3226,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.28';
+  var APP_VERSION = 'v15.29';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -3443,7 +3494,10 @@
   // v12: 〈육진대 1945 × 라스트 워〉 아빠 분대 — '육진대 모임' PPL을 먹으면 동료 아빠가 최대 3명(총 4명) 합류!
   var DAD_MAX_COUNT = 4;        // v15.16: 메인 1명 + 동료 최대 3명 (meeting 3단계니까 최대 4명 · dad_mate_1~4 중 중복 없는 3명)
   var DAD_DRAW_SCALE = 0.78 * DAD_SIZE_MULT; // v15.2: 아빠 ×0.95(-5%) — 0.78 → 0.741 (아이콘·히트박스 함께 축소)
-  var DAD_SUB_SCALE = 0.78 * DAD_SIZE_MULT;  // v15.2: 동료 아빠도 메인과 같은 비율로 ×0.95(-5%)
+  // v15.29: 아빠 그리기 크기만 ×1.30 확대 — 피격 판정(G.dadHitR = 27 * DAD_DRAW_SCALE * G.sc)은 그대로! (커져도 난이도 상승 0)
+  var DAD_DRAW_BOOST = 1.30;                 // 메인 아빠 drawImage 크기 배율 (h·w만 적용 · hitR 미적용)
+  var DAD_SUB_BOOST = 1.18;                  // 동료 아빠 그리기 +18% — 4인 대열 과밀 방지용 균형값
+  var DAD_SUB_SCALE = DAD_DRAW_SCALE * (DAD_SUB_BOOST / DAD_DRAW_BOOST); // v15.29: d.w(+30% 포함) 대비 동료 배율 → 실제 동료 크기 +18%
   var DAD_FULL_BONUS = 300;     // 이미 4명(나 + 동료 3명) 만땅일 때 버프 획득 보너스 점수
   // v15.19: 🥚 이스터에그 — '육.친.대!! 아빠 스크럼(인간 방패!)' : 모든 5종 PPL 버프 획득 시 2% 확률 · 4.0초(좌·우 입장 0.45초 + 배리어 3.55초)
   var SCRUM_CHANCE = 0.05;      // v15.23: 발동 확률 2% → 5% (v15.21에서 10% → 2% · 모든 5종 PPL 버프 획득 시마다 굴림)
@@ -3489,7 +3543,7 @@
   var SOOTHAL_DUR_LV = [4.0, 5.0, 6.0];      // v15.27 수달크림: 레벨 유지(알약 표시) 타이머 Lv1 4.0초 · Lv2 5.0초 · Lv3 MAX 6.0초 (v15.19 5.5/6.5/8.0 → -20~25% 하향)
   var SHORT_BUFF_DUR_LV = [4.0, 5.0, 6.0];   // v15.27 김칩스·맨투맨(무적) 지속 — Lv1 4.0초 · Lv2 5.0초 · Lv3 MAX 6.0초 (v15.19 5.5/6.5/8.0 → -20~25% 하향)
   var MEETING_DUR_LV = [5.5, 6.8, 8.0];      // v15.27 육진대 모임 유지 시간 — Lv1 5.5초 · Lv2 6.8초 · Lv3 MAX 8.0초 (v15.19 7.5/9.0/10.5 → -20~25% 하향)
-  var PPL_CUTIN_TIME = 1.3;     // v15.2: PPL 미니 컷인 길이(초) 1.5 → 1.3 — CSS pplBandPop 1.3s(v15.13)와 완벽 동기화
+  var PPL_CUTIN_TIME = 1.0;     // v15.29: PPL 미니 컷인 길이(초) 1.3 → 1.0 — CSS pplBandPop 1.0s와 완벽 동기화 (v15.2 1.5 → 1.3 → 1.0)
   var PPL_AURA = { sweatshirt: '#FFC02E', kimchips: '#FFB020', soothal: '#2DD4BF', hanwoo: '#B3122E', meeting: '#2DA98C' };
   // v14: 게임 실행 스플래시 오프닝 상수
   var SPLASH_TIME = 1.7;        // 약 1.7초 표시 후 부드럽게 페이드아웃 (탭하면 즉시 스킵)
@@ -3835,6 +3889,9 @@
   var ultHint = $('ult-hint');
   var wrap = $('field-wrap');
   var canvas = $('game-canvas');
+  // v15.29: 좌하단 반투명 가상 조이스틱
+  var joyBase = $('joy-base');
+  var joyKnob = $('joy-knob');
   var chipEls = [];
   (function initChipEls() {
     for (var ci = 0; ci < CHIP_DEFS.length; ci++) {
@@ -5225,9 +5282,9 @@
     G.H = H;
     G.sc = Math.max(0.82, Math.min(1.3, W / 380));
     if (!G.dad) G.dad = { x: W / 2, y: H * DAD_BASE_Y, tx: W / 2, ty: H * DAD_BASE_Y, vx: 0, w: 0, h: 0 };
-    G.dad.h = 88 * DAD_DRAW_SCALE * G.sc;
+    G.dad.h = 88 * DAD_DRAW_SCALE * DAD_DRAW_BOOST * G.sc; // v15.29: 그리기만 ×1.30 (피격 판정은 아래 dadHitR 그대로)
     G.dad.w = G.dad.h * (321 / 420);
-    G.dadHitR = 27 * DAD_DRAW_SCALE * G.sc;
+    G.dadHitR = 27 * DAD_DRAW_SCALE * G.sc; // v15.29: 피격 판정 유지 — DAD_DRAW_BOOST 미적용
     // v11: 엄마의 힐링룸 방어선은 맨 아래 — 아빠 바로 뒤(화면 하단) 슬림 띠
     G.doorY = G.H - DOOR_BOTTOM_H * G.sc;
   }
@@ -5269,6 +5326,7 @@
     G.dad = null;
     fitCanvas();
     G.running = true;
+    updateJoyVisibility(); // v15.29: 새 판 시작 → 플레이 중이므로 조이스틱 표시
     G.lastTs = 0;
     G.elapsed = 0;
     G.duration = DURATION;
@@ -5698,6 +5756,7 @@
   function update(dt) {
     // v15.4: BGM을 0.18초 lookahead로 미리 스케줄 (필살기 히트스톱 중에도 음악은 계속 흐른다 — ducking 25%)
     if (BGM.on) bgmSchedule();
+    updateJoyVisibility(); // v15.29: 조이스틱은 플레이 중에만(컷인·엔딩·로딩엔 숨김)
     // ---- v4: 필살기 실사 컷인 중에는 게임 일시정지(히트스톱) ----
     if (G.ultActive) {
       updateUltSequence(dt);
@@ -5872,6 +5931,7 @@
     updateMomCutin(dt); // v13: 엄마 상태 대형 중앙 컷인(70/40/20%) — 게임은 멈추지 않고 계속 흐른다
 
     updateKeyboardInput(dt); // v15.6: PC 방향키(←→↑↓ · WASD)로도 아빠를 움직인다
+    updateJoystickInput(dt); // v15.29: 좌하단 가상 조이스틱 — 방향·강도대로 아빠 목표(tx·ty)를 500*G.sc px/s로 이동
     // ---- 아빠가 손가락을 부드럽게 따라감 (v15.14: 수달크림 이동 속도 업 삭제 — 필살기 게이지 UP 전용!) ----
     var d = G.dad;
     var rate = 13; // v15.8: 컨디션 저하(느려짐) 삭제 — v15.14: 수달크림 이속 업도 삭제 → 항상 일정한 손맛
@@ -7136,6 +7196,7 @@
     G.ultActive = true;
     G.ultT = 0;
     G.ultImpacted = false;
+    updateJoyVisibility(); // v15.29: 필살기 컷인 시작 → 조이스틱 숨김(잡고 있던 입력도 중립 복귀)
     G.comboTimer = Math.max(G.comboTimer, 1.2);
     hideBossBanner();
     G.bannerTimer = 0;
@@ -9356,8 +9417,11 @@
     source: '',          // 'pointer' | 'touch' | 'mouse' | 'key'
     keys: {},            // 눌린 방향키 상태
     lastTouchTime: -99999,
+    lastLiftPx: 0,       // v15.29: 마지막 moveToClientXY에 적용된 Y 오프셋(px) — 터치 -48*G.sc · 마우스 0
     captureErrors: 0
   };
+  // v15.29: 터치 드래그 시 아빠를 손가락 위로 띄우는 Y 오프셋(px × G.sc) — 손가락에 아빠가 가리지 않는다 · PC 마우스는 0
+  var TOUCH_LIFT_Y = 48;
   var KEY_MOVE_SPEED = 560; // v15.6: PC 방향키·WASD 아빠 이동 속도(px/s · G.sc 반영)
   var INPUT_KEY_DIRS = {
     ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
@@ -9395,12 +9459,15 @@
     d.ty = Math.min(dadMaxY(), Math.max(G.H * DAD_MIN_Y, y));
   }
   // v15.6: 모든 포인터·터치·마우스 좌표가 도착하는 단일 입구
-  function moveToClientXY(clientX, clientY) {
+  // v15.29: isTouch=true(터치 이벤트·pointerType 'touch')일 때만 p.y - 48*G.sc — PC 마우스는 오프셋 0
+  function moveToClientXY(clientX, clientY, isTouch) {
     if (!G.running || !G.dad) return false;
     if (typeof clientX !== 'number' || typeof clientY !== 'number') return false;
     if (isNaN(clientX) || isNaN(clientY)) return false;
     var p = fieldPointFromClient(clientX, clientY);
-    setDadTarget(p.x, p.y);
+    var lift = isTouch ? TOUCH_LIFT_Y * G.sc : 0;
+    INPUT.lastLiftPx = lift;
+    setDadTarget(p.x, p.y - lift);
     return true;
   }
   function safeSetPointerCapture(el, id) {
@@ -9421,6 +9488,7 @@
     INPUT.mouseDown = false;
     INPUT.source = '';
     INPUT.keys = {};
+    joyRelease(); // v15.29: 판 시작·종료·창 이탈 시 조이스틱도 중립 복귀
     if (canvas && canvas.classList) canvas.classList.remove('is-dragging');
   }
   // ---- Pointer Events (모바일 크롬·데스크톱 크롬·iOS Safari·Pickle 웹뷰) ----
@@ -9433,21 +9501,22 @@
     if (canvas && canvas.classList) canvas.classList.add('is-dragging');
     // 캡처 실패(iframe·인앱 웹뷰 등)해도 window 리스너가 계속 추적한다
     if (!safeSetPointerCapture(wrap, e.pointerId)) safeSetPointerCapture(canvas, e.pointerId);
-    moveToClientXY(e.clientX, e.clientY);
+    moveToClientXY(e.clientX, e.clientY, e.pointerType === 'touch'); // v15.29: 터치만 -48px 띄우기
   }
   function onPointerMove(e) {
     if (!e || !G.running) return;
+    if (JOY.active && JOY.pointerId !== null && e.pointerId === JOY.pointerId) return; // v15.29: 조이스틱 포인터는 조이스틱만 추적
     var isMouse = (e.pointerType === 'mouse' || e.pointerType === undefined);
     if (INPUT.pointerId !== null) {
       if (e.pointerId !== undefined && e.pointerId !== INPUT.pointerId) return;
-      moveToClientXY(e.clientX, e.clientY);
+      moveToClientXY(e.clientX, e.clientY, e.pointerType === 'touch'); // v15.29: 터치 포인터만 -48px
       if (!isMouse && e.cancelable && e.preventDefault) e.preventDefault();
       return;
     }
     if (!isMouse) return; // 터치·펜은 누른 동안(pointerId 활성)만
     if (nowMs() - INPUT.lastTouchTime < 800) return; // 터치 후 따라오는 에뮬레이션 마우스 무시
-    // PC 크롬: 클릭 없이도 필드 위에서 마우스를 움직이면 아빠가 부드럽게 따라온다
-    moveToClientXY(e.clientX, e.clientY);
+    // PC 크롬: 클릭 없이도 필드 위에서 마우스를 움직이면 아빠가 부드럽게 따라온다 (마우스 오프셋 0)
+    moveToClientXY(e.clientX, e.clientY, false);
   }
   function onPointerUp(e) {
     if (!e) return;
@@ -9481,7 +9550,7 @@
     INPUT.lastTouchTime = nowMs();
     INPUT.source = 'touch';
     if (e.cancelable && e.preventDefault) e.preventDefault();
-    moveToClientXY(t.clientX, t.clientY);
+    moveToClientXY(t.clientX, t.clientY, true); // v15.29: 터치 이벤트는 항상 -48px 띄우기
   }
   function onTouchMove(e) {
     if (!e || !G.running) return;
@@ -9490,7 +9559,7 @@
     var t = findTouch(e.changedTouches, INPUT.touchId) || findTouch(e.touches, INPUT.touchId) || (e.touches && e.touches[0]);
     if (!t) return;
     INPUT.lastTouchTime = nowMs();
-    moveToClientXY(t.clientX, t.clientY);
+    moveToClientXY(t.clientX, t.clientY, true);
   }
   function onTouchEnd(e) {
     if (!e) return;
@@ -9500,7 +9569,7 @@
     if (rest && (t || INPUT.touchId !== null)) {
       // 다른 손가락이 남아 있으면 그 손가락을 이어서 추적
       INPUT.touchId = (rest.identifier !== undefined) ? rest.identifier : 0;
-      moveToClientXY(rest.clientX, rest.clientY);
+      moveToClientXY(rest.clientX, rest.clientY, true);
     } else {
       INPUT.touchId = null;
     }
@@ -9515,13 +9584,13 @@
     INPUT.source = 'mouse';
     if (canvas && canvas.classList) canvas.classList.add('is-dragging');
     if (e.cancelable && e.preventDefault) e.preventDefault();
-    moveToClientXY(e.clientX, e.clientY);
+    moveToClientXY(e.clientX, e.clientY, false); // v15.29: PC 마우스는 오프셋 0
   }
   function onMouseMove(e) {
     if (!e || !G.running || !INPUT.mouseDown) return;
     if (nowMs() - INPUT.lastTouchTime < 800) return;
     if (e.cancelable && e.preventDefault) e.preventDefault();
-    moveToClientXY(e.clientX, e.clientY);
+    moveToClientXY(e.clientX, e.clientY, false);
   }
   function onMouseUp(e) {
     if (!INPUT.mouseDown) return;
@@ -9568,6 +9637,136 @@
     d.tx = Math.min(G.W - mx, Math.max(mx, d.tx + (kx / len) * step));
     d.ty = Math.min(dadMaxY(), Math.max(G.H * DAD_MIN_Y, d.ty + (ky / len) * step));
   }
+  // ======================= v15.29: 좌하단 반투명 가상 조이스틱 =======================
+  //  · #field-wrap 왼쪽 아래(#joy-base 88px · #joy-knob 38px) — 게임 플레이 중에만 표시(오프닝·로딩·엔딩·필살기 컷인 중 숨김)
+  //  · 조이스틱에서 시작한 포인터/터치는 stopPropagation으로 일반 드래그와 분리해 그 포인터만 추적
+  //  · 데드존 0.08 · 정규화 [-1,1] · 아빠 목표(d.tx, d.ty)를 JOY_SPEED 500*G.sc px/s로 부드럽게 이동 · 손 떼면 중앙 복귀·정지
+  //  · 조이스틱 밖 터치 드래그(위로 -48px) · PC 방향키/WASD · Space · 마우스 드래그와 동시 공존
+  var JOY_DEADZONE = 0.08;
+  var JOY_SPEED = 500;        // px/s × G.sc
+  var JOY_KNOB_TRAVEL = 25;   // (베이스 88 - 노브 38) / 2 px
+  var JOY = {
+    active: false,            // 조이스틱을 잡고 있는가
+    pointerId: null,          // 조이스틱 Pointer Events id
+    touchId: null,            // 조이스틱 Touch identifier
+    mouseDown: false,         // Pointer Events 미지원 환경의 마우스 폴백
+    dx: 0, dy: 0,             // 정규화 방향·강도 [-1, 1]
+    mag: 0,                   // 중심에서의 정규화 거리 0~1
+    visible: false            // 지금 화면에 표시 중인가
+  };
+  function joySetKnob(nx, ny) {
+    if (joyKnob) joyKnob.style.transform = 'translate(' + (nx * JOY_KNOB_TRAVEL).toFixed(2) + 'px,' + (ny * JOY_KNOB_TRAVEL).toFixed(2) + 'px)';
+  }
+  function joyUpdateFromClient(clientX, clientY) {
+    if (!joyBase) return;
+    var r = joyBase.getBoundingClientRect();
+    var rad = (r.width / 2) || 44;
+    var vx = clientX - (r.left + r.width / 2);
+    var vy = clientY - (r.top + r.height / 2);
+    var len = Math.sqrt(vx * vx + vy * vy);
+    var n = Math.min(1, len / rad);
+    if (n < JOY_DEADZONE || len <= 0) { JOY.dx = 0; JOY.dy = 0; JOY.mag = 0; joySetKnob(0, 0); return; }
+    var ux = vx / len, uy = vy / len;
+    JOY.dx = ux * n; JOY.dy = uy * n; JOY.mag = n;
+    joySetKnob(ux * n, uy * n);
+  }
+  function joyStart(clientX, clientY) {
+    if (!G.running || !joyBase) return;
+    JOY.active = true;
+    if (joyBase.classList) joyBase.classList.add('is-drag');
+    joyUpdateFromClient(clientX, clientY);
+  }
+  function joyRelease() {
+    JOY.active = false;
+    JOY.pointerId = null;
+    JOY.touchId = null;
+    JOY.mouseDown = false;
+    JOY.dx = 0; JOY.dy = 0; JOY.mag = 0;
+    if (joyBase && joyBase.classList) joyBase.classList.remove('is-drag');
+    joySetKnob(0, 0);
+  }
+  function joyPointerMatches(e) {
+    if (!JOY.active) return false;
+    if (JOY.pointerId !== null && e && e.pointerId !== undefined && e.pointerId !== JOY.pointerId) return false;
+    return true;
+  }
+  function onJoyPointerDown(e) {
+    if (!e || !G.running || !joyBase) return;
+    if (e.pointerType === 'mouse' && typeof e.button === 'number' && e.button !== 0) return;
+    if (e.stopPropagation) e.stopPropagation(); // 일반 드래그로 번지지 않게 분리
+    if (e.cancelable && e.preventDefault) e.preventDefault();
+    JOY.pointerId = (e.pointerId !== undefined) ? e.pointerId : 0;
+    JOY.touchId = null;
+    JOY.mouseDown = false;
+    if (e.pointerType === 'touch') INPUT.lastTouchTime = nowMs();
+    safeSetPointerCapture(joyBase, JOY.pointerId);
+    joyStart(e.clientX, e.clientY);
+  }
+  function onJoyPointerMove(e) {
+    if (!e || !joyPointerMatches(e)) return;
+    if (e.pointerId === undefined && JOY.pointerId !== null) return;
+    if (e.cancelable && e.preventDefault) e.preventDefault();
+    joyUpdateFromClient(e.clientX, e.clientY);
+  }
+  function onJoyPointerUp(e) {
+    if (!JOY.active) return;
+    if (JOY.pointerId !== null && e && e.pointerId !== undefined && e.pointerId !== JOY.pointerId) return;
+    safeReleasePointerCapture(joyBase, JOY.pointerId);
+    joyRelease();
+  }
+  function onJoyTouchStart(e) {
+    if (!e || !G.running || !joyBase) return;
+    if (e.stopPropagation) e.stopPropagation();
+    if (e.cancelable && e.preventDefault) e.preventDefault();
+    var t = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]);
+    if (!t) return;
+    JOY.touchId = (t.identifier !== undefined) ? t.identifier : 0;
+    INPUT.lastTouchTime = nowMs();
+    joyStart(t.clientX, t.clientY);
+  }
+  function onJoyTouchMove(e) {
+    if (!e || !JOY.active || JOY.touchId === null) return;
+    var t = findTouch(e.changedTouches, JOY.touchId) || findTouch(e.touches, JOY.touchId);
+    if (!t) return;
+    if (e.stopPropagation) e.stopPropagation();
+    if (e.cancelable && e.preventDefault) e.preventDefault();
+    joyUpdateFromClient(t.clientX, t.clientY);
+  }
+  function onJoyTouchEnd(e) {
+    if (!e || JOY.touchId === null) return;
+    var t = findTouch(e.changedTouches, JOY.touchId);
+    if (!t) return;
+    JOY.touchId = null;
+    if (JOY.pointerId === null) joyRelease();
+  }
+  function onJoyMouseDown(e) {
+    if (!e || !G.running || !joyBase) return;
+    if (typeof e.button === 'number' && e.button !== 0) return;
+    if (INPUT.pointerId !== null) return;
+    if (e.stopPropagation) e.stopPropagation();
+    if (e.cancelable && e.preventDefault) e.preventDefault();
+    JOY.mouseDown = true;
+    joyStart(e.clientX, e.clientY);
+  }
+  function updateJoystickInput(dt) {
+    if (!G.running || !G.dad) return;
+    if (!JOY.active || (JOY.dx === 0 && JOY.dy === 0)) return;
+    var d = G.dad;
+    var step = JOY_SPEED * G.sc * dt;
+    var mx = dadSquadExtent();
+    d.tx = Math.min(G.W - mx, Math.max(mx, d.tx + JOY.dx * step));
+    d.ty = Math.min(dadMaxY(), Math.max(G.H * DAD_MIN_Y, d.ty + JOY.dy * step));
+  }
+  // 플레이 중에만 표시 — 오프닝·로딩·엔딩·필살기 컷인 중엔 숨김(숨길 땐 잡고 있던 조이스틱도 중립 복귀)
+  function updateJoyVisibility() {
+    if (!joyBase) return;
+    var cutinOn = !!(ultCutin && !ultCutin.hidden);
+    var show = !!(G.running && screens && screens.game && screens.game.classList.contains('is-active') && !cutinOn);
+    if (show === JOY.visible) return;
+    JOY.visible = show;
+    if (joyBase.classList) joyBase.classList.toggle('is-on', show);
+    if (!show) joyRelease();
+  }
   // ---- 리스너 등록: #field-wrap + window(캔버스 밖으로 나가도 끊기지 않게) ----
   if (wrap) {
     wrap.addEventListener('pointerdown', onPointerDown);
@@ -9581,20 +9780,44 @@
     wrap.addEventListener('touchcancel', onTouchEnd);
     wrap.addEventListener('mousedown', onMouseDown);
   }
+  // v15.29: 조이스틱 전용 리스너 (조이스틱에서 시작한 포인터/터치만 추적)
+  if (joyBase) {
+    joyBase.addEventListener('pointerdown', onJoyPointerDown);
+    joyBase.addEventListener('touchstart', onJoyTouchStart, { passive: false });
+    joyBase.addEventListener('touchmove', onJoyTouchMove, { passive: false });
+    joyBase.addEventListener('touchend', onJoyTouchEnd);
+    joyBase.addEventListener('touchcancel', onJoyTouchEnd);
+    joyBase.addEventListener('mousedown', onJoyMouseDown);
+  }
   window.addEventListener('pointermove', function (e) {
+    if (JOY.active && JOY.pointerId !== null && e && e.pointerId === JOY.pointerId) { onJoyPointerMove(e); return; }
     if (INPUT.pointerId === null || !e || e.pointerId !== INPUT.pointerId) return;
     if (!G.running) return;
-    moveToClientXY(e.clientX, e.clientY);
+    moveToClientXY(e.clientX, e.clientY, e.pointerType === 'touch');
+  }, { passive: false });
+  window.addEventListener('pointerup', function (e) {
+    onJoyPointerUp(e);
+    onPointerUp(e);
   });
-  window.addEventListener('pointerup', onPointerUp);
-  window.addEventListener('pointercancel', onPointerCancel);
+  window.addEventListener('pointercancel', function (e) {
+    onJoyPointerUp(e);
+    onPointerCancel(e);
+  });
   window.addEventListener('mousemove', onMouseMove);
-  window.addEventListener('mouseup', onMouseUp);
+  window.addEventListener('mousemove', function (e) {
+    if (!JOY.active || !JOY.mouseDown || !e) return;
+    if (e.cancelable && e.preventDefault) e.preventDefault();
+    joyUpdateFromClient(e.clientX, e.clientY);
+  });
+  window.addEventListener('mouseup', function () {
+    if (JOY.mouseDown) joyRelease();
+    onMouseUp();
+  });
   window.addEventListener('touchmove', function (e) {
     if (!G.running || INPUT.touchId === null) return;
     if (e.cancelable && e.preventDefault) e.preventDefault();
     var t = findTouch(e.touches, INPUT.touchId);
-    if (t) { INPUT.lastTouchTime = nowMs(); moveToClientXY(t.clientX, t.clientY); }
+    if (t) { INPUT.lastTouchTime = nowMs(); moveToClientXY(t.clientX, t.clientY, true); }
   }, { passive: false });
   window.addEventListener('touchend', onTouchEnd);
   window.addEventListener('touchcancel', onTouchEnd);
@@ -12202,6 +12425,7 @@
     fillResultScreen(data);
     playEnd(reason === 'time');
     showScreen('result');
+    updateJoyVisibility(); // v15.29: 엔딩 화면 — 조이스틱 숨김
   }
 
   // v15: 엔딩 화면 — 결과 카드 바로 아래 최상단 '🏆 단톡방 실시간 TOP 10 랭킹' 카드
