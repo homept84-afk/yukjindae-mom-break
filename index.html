@@ -314,6 +314,12 @@
    *    v15.48: 🍿 김칩스 하트 데미지 상향!
    *           ① KIMCHIPS_HEART_LV [14,14,18]→[16,16,20] (Lv1 16뎀 1발 · Lv2 16뎀 2갈래=32 · Lv3 20뎀 3갈래=60)
    *           ② 그 외 게임 로직/수치(AUTO_SHOT_DMG 14 · v15.46 피격/보스 HP · v15.45 몹 밀도 · v15.44 미니 배지·스피커 제거 · v15.42 파이널 컷인/프리즈/보스 +5% 회복 · 모임 1명 남기기 · 회복 [4,5,7] · 설명서 등) 전부 그대로 · 스플래시 버전 배지 v15.48
+   *    v15.49: 📳 손맛 진동 4곳 추가 (진동 API · 기존 7곳 그대로 유지 → 총 11곳)!
+   *           ① 피격 handleHit — 진동 60 (0.06초 묵직한 한 방!)
+   *           ② 파이널 올인 러시 컷인 진입(75초) showLastSpurtCutin — 진동 [50, 30, 100] (투둥! 박력 있는 진입!)
+   *           ③ PPL 버프 획득 applyBuff — 진동 20 (0.02초 기분 좋은 톡!)
+   *           ④ 일반 몹 격파 destroyObstacleByShot — 진동 15 (0.015초 아주 가벼운 타격감!)
+   *           ⑤ 그 외 게임 로직/수치(v15.48 김칩스 [16,16,20] · AUTO_SHOT_DMG 14 · v15.46 피격/보스 HP · v15.45 몹 밀도 · v15.44 미니 배지·스피커 제거 · v15.42 파이널 컷인/프리즈/보스 +5% 회복 · 모임 1명 남기기 · 회복 [4,5,7] · 설명서 등) 전부 그대로 · 스플래시 버전 배지 v15.49
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -3257,7 +3263,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.48</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.49</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3569,7 +3575,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.48';
+  var APP_VERSION = 'v15.49';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -6622,6 +6628,7 @@
     G.hitInv = HIT_IFRAME_TIME;
     G.flashDoor = 0.5;
     G.shake = Math.max(G.shake, 1.15);
+    try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {} // v15.49: 피격 손맛 진동 — 0.06초 묵직한 한 방!
     addPopup(it.x, Math.max(84 * G.sc, Math.min(G.doorY - 46 * G.sc, it.y - 2)), '피격! -' + it.gaugeMiss + '%', '#D7263D', 18);
     // v15.27: 동료 아빠 2방 견디기 — 누적 2방째에 마지막 1명 퇴장(1방째는 '버팀!' 팝업만), 메인 아빠는 항상 유지
     if (G.mates && G.mates.length > 0) {
@@ -7414,6 +7421,7 @@
       updateMomState(false);
     }
     burstAt(it.x, it.y, BUFF[t] ? BUFF[t].halo : '#FFD866', 14);
+    try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) {} // v15.49: PPL 버프 획득 손맛 진동 — 0.02초 기분 좋은 톡!
     if (isPplBuff(t)) playPpl(t); else playItem(t);
     if (t !== 'soothal') addUlt(ultGainBuff()); // v15.14: 1~3단계 +1.5% · 4~6단계 +2.25% (수달크림은 자체 +12/17/24%!)
     if (isPplBuff(t)) showPplCutin(t);
@@ -8615,6 +8623,7 @@
     burstAt(it.x, it.y, '#FFE08A', 8);
     spawnImpactRing(it.x, it.y, '#FFE08A');
     G.shake = Math.max(G.shake, 0.28);
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {} // v15.49: 일반 몹 격파 손맛 진동 — 0.015초 아주 가벼운 타격감!
     addUlt(ultGainMobKill()); // v15.11: 격파 +3% (4~6단계 후반 ×1.5 = +4.5%)
     addPopup(it.x, Math.max(84 * G.sc, it.y - 12 * G.sc), '💥 ' + ((def && def.name) || '적 몹') + ' 격파! +' + pts, '#E5396B', 16);
     rollComboMilestone(prev, it.x, Math.max(84 * G.sc, it.y - 40 * G.sc));
@@ -9740,6 +9749,7 @@
     }
     G.spurtCutinT = SPURT_CUTIN_TIME;
     G.spurtFreezeT = SPURT_FREEZE_TIME; // v15.42: 1.0초 히트스톱 — 컷인 동안 게임 진행 정지 (update 상단 프리즈 분기)
+    try { if (navigator.vibrate) navigator.vibrate([50, 30, 100]); } catch (e) {} // v15.49: 파이널 올인 러시 컷인 진입 손맛 진동 — 투둥! 박력 있는 진입!
     // v15.42: 짧은 상승 팡파르 비프 (도-미-솔-도→미 · 음소거 시 beep→getAC가 null이라 자동 무음)
     beep(523, 0.08, 'triangle', 0.08, 0);
     beep(659, 0.08, 'triangle', 0.08, 0.075);
