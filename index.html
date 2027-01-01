@@ -345,6 +345,11 @@
    *           ② 두 버튼(.loading-tip-badge)에 2.6초 주기 쉬머 스윕(::after 대각선 흰 하이라이트 · z-index -1로 글자 뒤 통과 → 가독성 100%) + 버튼 색에 맞는 은은한 글로우 펄스(민트 / 카톡 노랑) · animation-delay 0s / 1.3s로 번갈아 반짝
    *           ③ 360px에서도 '로딩 중… 99%' + '육진대 바로가기' + '육진대 카톡방' 모두 1줄 유지되도록 버튼 글자·패딩·간격 미세 조정 — 다른 로직/수치/UI 전부 불변 · 스플래시 버전 배지 v15.53
    *           ④ 클릭 유도 손가락 오버레이(.tip-tap) — 흰 장갑 포인터 SVG + 빨간 동심원 탭 링(#ff3b30 · border 2.5px) · 두 버튼 우하단을 2.2초씩 번갈아 '톡! 톡!' 탭(4.4초 주기 · cafe 0s / kakao 2.2s) · pointer-events none으로 버튼 클릭 방해 0 · 독 overflow visible, 쉬머는 버튼 overflow hidden 안에서만
+   *    v15.54: 🛒 로딩 PPL '미니두두 × 육진대 맨투맨' 구매 링크 연결!
+   *           ① LOADING_PPL_BUY[3].buyUrl = https://m.smartstore.naver.com/mini-doudou/products/13920270273 (fbclid 추적 파라미터 제거한 깔끔한 원본 주소) — 슬라이드 #3 loading_ppl_3.jpg(미니두두 × 육진대 커플 맨투맨)에서만 '🛒 구경하기 / 바로 구매하기' 클릭 시 target="_blank" rel="noopener"로 새 창 열림
+   *           ② 다른 PPL 슬라이드(1·2·4·5)는 buyUrl: '' 그대로 유지 → 클릭 시 '🔗 구매 링크 준비 중이에요!' 토스트 · 슬라이드 0(핵심 팁 카드)은 버튼 숨김 그대로
+   *           ③ 클릭 유도 손가락(.tip-tap) 구매 버튼 연동 — 구매 버튼이 보이는 PPL 슬라이드(1~5)는 #loading-tip.has-buy로 🛒 구매 → 육진대 바로가기 → 육진대 카톡방 3곳 순환(tipTapShow3 5.1s · 슬롯당 1.7s · delay 0 / 1.7 / 3.4s · pointer-events none으로 클릭 통과) · 슬라이드 0(핵심 팁 카드)은 구매 버튼과 함께 구매 손가락 자동 숨김 → 기존 cafe ↔ kakao 2곳 순환(tipTapShow 4.4s · 2.2s씩) 그대로
+   *           ④ 다른 로직/수치/UI 전부 불변 · 스플래시 버전 배지 v15.54
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -1518,6 +1523,19 @@
     animation: tipTapShow 4.4s linear infinite;
   }
   .tip-tap-kakao { right: -6px; animation-delay: 2.2s; }
+  /* v15.54: 구매 버튼(#loading-buy-btn) 위 클릭 유도 손가락 — PPL 슬라이드(1~5)에서만 표시 · 구매 버튼 오른쪽을 '톡!' */
+  .tip-tap-buy { right: -2px; bottom: -7px; }
+  /* v15.54: 구매 버튼이 보이는 슬라이드(1~5)는 3곳 순환 — 🛒 구매 → 육진대 바로가기 → 육진대 카톡방 (각 1.7초 · 총 5.1초 주기) */
+  .loading-tip.has-buy .tip-tap { animation-name: tipTapShow3; animation-duration: 5.1s; }
+  .loading-tip.has-buy .tip-tap-buy { animation-delay: 0s; }
+  .loading-tip.has-buy .tip-tap-cafe { animation-delay: 1.7s; }
+  .loading-tip.has-buy .tip-tap-kakao { animation-delay: 3.4s; }
+  @keyframes tipTapShow3 {
+    0% { opacity: 0; transform: translateY(-3px) scale(0.92); }
+    2.35% { opacity: 1; transform: translateY(0) scale(1); }
+    30.4% { opacity: 1; transform: translateY(0) scale(1); }
+    33.33%, 100% { opacity: 0; transform: translateY(2px) scale(0.96); }
+  }
   .tip-ring {
     position: absolute;
     left: 4px;
@@ -3843,7 +3861,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.53</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.54</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -3901,7 +3919,18 @@
     </div>
     <div class="loading-tip-foot">
       <div class="loading-buy-row" id="loading-buy-row">
-        <a class="loading-buy-btn is-soon" id="loading-buy-btn" href="#" role="button" aria-disabled="true">🛒 구경하기 / 바로 구매하기</a>
+        <span class="tip-link-wrap tip-buy-wrap">
+          <a class="loading-buy-btn is-soon" id="loading-buy-btn" href="#" role="button" aria-disabled="true">🛒 구경하기 / 바로 구매하기</a>
+          <span class="tip-tap tip-tap-buy" id="tip-tap-buy" aria-hidden="true">
+            <span class="tip-ring"></span>
+            <span class="tip-ring tip-ring-2"></span>
+            <svg class="tip-finger" viewBox="0 0 40 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+              <path d="M11.5 21 V9.5 a4.2 4.2 0 0 1 8.4 0 V19 c0 1 .4 1.6 1.4 1.6 c4.2 -1.4 8.9 0 11 3.2 c1.3 2 1.5 4.3 1.5 7 v4.5 c0 6.8 -5.4 12 -12.3 12 h-5 c-4.2 0 -7.4 -2 -9.5 -5.8 l-3.6 -7 c-1.1 -2.2 -0.4 -4.6 1.8 -5.5 c1.9 -0.8 4 -0.1 5.3 1.6 z" fill="#FFFFFF" stroke="#1F2937" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+              <path d="M24.5 26.5 c3.4 0 5.6 1.8 6 5" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round"/>
+              <path d="M22.5 32.5 c3.2 0 5 1.5 5.5 4.2" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </span>
         <span class="loading-buy-toast" id="loading-buy-toast" hidden>🔗 구매 링크 준비 중이에요!</span>
       </div>
       <p class="loading-tip-line" id="loading-tip-line">TIP : 보스 점수가 많으니 꼭 잡아요</p>
@@ -4202,7 +4231,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.53';
+  var APP_VERSION = 'v15.54';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -5013,7 +5042,7 @@
     0: null, // 핵심 팁 카드 — 구매 대상 없음 (버튼 숨김)
     1: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: '' }, // 육진대 소모임 준비중
     2: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: '' }, // 2026 육진대 1년 누적
-    3: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: '' }, // 미니두두 × 육진대 커플 맨투맨
+    3: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: 'https://m.smartstore.naver.com/mini-doudou/products/13920270273' }, // v15.54 미니두두 × 육진대 커플 맨투맨 — 구매 링크 연결
     4: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: '' }, // 용산가족공원 소모임
     5: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: '' }  // 육진대 모임
   };
@@ -5022,6 +5051,7 @@
     if (!loadingBuyRow || !loadingBuyBtn) return;
     var item = LOADING_PPL_BUY[slideId];
     hideLoadingBuyToast();
+    if (loadingTipEl) loadingTipEl.classList.toggle('has-buy', !!item); // v15.54: 구매 버튼 표시 슬라이드(1~5)에서만 손가락 3곳 순환
     if (!item) { loadingBuyRow.hidden = true; return; }
     loadingBuyRow.hidden = false;
     loadingBuyBtn.textContent = item.label || '🛒 구경하기 / 바로 구매하기';
