@@ -320,6 +320,14 @@
    *           ③ PPL 버프 획득 applyBuff — 진동 20 (0.02초 기분 좋은 톡!)
    *           ④ 일반 몹 격파 destroyObstacleByShot — 진동 15 (0.015초 아주 가벼운 타격감!)
    *           ⑤ 그 외 게임 로직/수치(v15.48 김칩스 [16,16,20] · AUTO_SHOT_DMG 14 · v15.46 피격/보스 HP · v15.45 몹 밀도 · v15.44 미니 배지·스피커 제거 · v15.42 파이널 컷인/프리즈/보스 +5% 회복 · 모임 1명 남기기 · 회복 [4,5,7] · 설명서 등) 전부 그대로 · 스플래시 버전 배지 v15.49
+   *    v15.50: 😱 엄마 게이지 20% 임팩트 컷인 — 파이널 올인 러시 스타일 풀임팩트 위기 연출!
+   *           ① 게이지 20% 임계치 도달 시 기존 20% 엄마 경고 카드 대신 전용 풀임팩트 컷인(#mom-danger-cutin · z-index 16 · pointer-events none) — v15.42 파이널 올인 러시(#spurt-cutin) 구조 그대로
+   *              선명한 레드/로즈-핑크 대각선(-6°) 반투명 띠(rgba 0.62~0.72 → 뒤 적 탄막이 은은히 비침) + 방사형 집중선(speedlines) + 짧은 레드 플래시 + 흐르는 스트릭
+   *           ② 구성 — 엄마 20% 경고 사진(mom_angry.jpg 그대로) 흰 프레임·붉은 글로우로 왼쪽에 크게 + 상단 크림 알약 배지 '⚠️ 엄마 깨기 직전!' + 메인 초대형 '휴식 20%!!'(Black Han Sans · 20%!! 그라데이션 면 + 다중 외곽선·3D 압출 · scale(2.1)→1.0 쾅! 펀치) + 서브 '조금만 더 버텨요!'
+   *           ③ 1.0초 히트스톱(MOM_DANGER_FREEZE_TIME · G.momDangerFreezeT) — update() 상단 프리즈 분기로 G.elapsed·몹·총알·보스·타이머·피격 진행 정지 (90초 플레이 시간에서 1.0초 안 깎임 · tryUlt는 프리즈 중 발동 차단) · 컷인 표시 약 1.2초(MOM_DANGER_CUTIN_TIME · CSS 1.2s) 뒤 부드럽게 페이드아웃 → 숨김 · 진동 navigator.vibrate([60, 40, 120]) · 짧은 경고 사이렌 비프
+   *           ④ 한 판당 딱 1회 — G.momCutinFired[2] + G.momDangerShown 이중 게이트 (회복으로 20% 위로 올라갔다 다시 내려와도 재발동 0 · 새 판 initGame()에서만 false 초기화)
+   *           ⑤ 안전 처리 — 이미 G.spurtFreezeT > 0 이거나 필살기 재생 중(G.ultActive)·기존 70/40% 엄마 컷인·PPL 컷인이 진행 중이면 겹침/멈춤 누적 없이 끝난 뒤 출력 (showMomDangerCutin 자체도 재진입 가드) · PPL 컷인이 뜨면 엄마 위기 컷인은 깔끔히 정리
+   *           ⑥ 기존 70%/40% 엄마 경고 컷인(#mom-cutin) 그대로 유지(정지 없음) · 필살기 "육.진.대~!"·파이널 올인 러시(showLastSpurtCutin) 그대로 · 그 외 밸런스/로직/수치 전부 불변 (v15.49 진동 11곳 · v15.48 김칩스 [16,16,20] · AUTO_SHOT_DMG 14 · v15.46 피격/보스 HP · v15.45 몹 밀도 · v15.44 미니 배지 · 회복 [4,5,7]) · 스플래시 버전 배지 v15.50
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2724,6 +2732,264 @@
     100% { opacity: 1; transform: translateY(0) scale(1); }
   }
 
+  /* ---------- v15.50: 😱 엄마 위기(게이지 20%) 전용 풀임팩트 컷인 (#mom-danger-cutin) — v15.42 파이널 올인 러시 스타일 · 레드/로즈-핑크 대각선 반투명 띠 + 집중선 + 1.0초 히트스톱 · 약 1.2초 표시 후 자동 페이드 · 탭 통과 ---------- */
+  .mom-danger-cutin {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    z-index: 16; /* spurt-cutin(12)·mom-cutin(15) 위 · ppl-cutin(18)·ult-cutin(20) 아래 */
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    will-change: opacity;
+  }
+  .mom-danger-cutin[hidden] { display: none; }
+  .mom-danger-cutin.is-show {
+    -webkit-animation: momDangerCutinLife 1.2s ease-out both;
+    animation: momDangerCutinLife 1.2s ease-out both;
+  }
+  @keyframes momDangerCutinLife {
+    0% { opacity: 0; }
+    6% { opacity: 1; }
+    82% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  /* 쨍한 레드 플래시 (짧게 번쩍) */
+  .mom-danger-flash {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    background: radial-gradient(ellipse at 50% 32%, rgba(255, 96, 128, 0.36) 0%, rgba(255, 42, 92, 0.18) 44%, rgba(220, 20, 60, 0) 78%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .mom-danger-cutin.is-show .mom-danger-flash {
+    -webkit-animation: momDangerFlash 0.62s ease-out both;
+    animation: momDangerFlash 0.62s ease-out both;
+  }
+  @keyframes momDangerFlash {
+    0% { opacity: 0; }
+    16% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  /* 방사형 집중선 (speedlines) — 로즈-핑크 rgba 반투명 · 가운데는 비워 글씨·게임이 보이게 */
+  .mom-danger-rays {
+    position: absolute;
+    left: -50%;
+    top: -64%;
+    width: 200%;
+    height: 200%;
+    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 176, 200, 0.58) 0deg 1.1deg, rgba(255, 60, 110, 0) 1.1deg 4.7deg);
+    -webkit-mask-image: radial-gradient(closest-side, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0.9) 46%, rgba(0, 0, 0, 0.62) 78%, rgba(0, 0, 0, 0) 100%);
+    mask-image: radial-gradient(closest-side, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0.9) 46%, rgba(0, 0, 0, 0.62) 78%, rgba(0, 0, 0, 0) 100%);
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: 50% 50%;
+  }
+  .mom-danger-cutin.is-show .mom-danger-rays {
+    -webkit-animation: momDangerRaysIn 1.2s ease-out both;
+    animation: momDangerRaysIn 1.2s ease-out both;
+  }
+  @keyframes momDangerRaysIn {
+    0% { opacity: 0; transform: scale(0.62) rotate(0deg); }
+    10% { opacity: 1; transform: scale(0.9) rotate(-2deg); }
+    26% { opacity: 1; transform: scale(1) rotate(-4deg); }
+    78% { opacity: 1; transform: scale(1.04) rotate(-9deg); }
+    100% { opacity: 0; transform: scale(1.1) rotate(-12deg); }
+  }
+  /* 대각선 레드·로즈-핑크 위기 띠 — rgba 반투명(뒤 적 탄막이 은은히 비침) */
+  .mom-danger-band {
+    position: absolute;
+    left: -16%;
+    right: -16%;
+    top: 15%;
+    padding: 10px 0 14px;
+    text-align: center;
+    transform: rotate(-6deg);
+    transform-origin: 50% 50%;
+    background: linear-gradient(103deg, rgba(229, 36, 72, 0.10) 0%, rgba(229, 36, 72, 0.62) 12%, rgba(190, 16, 60, 0.72) 50%, rgba(255, 64, 110, 0.64) 88%, rgba(229, 36, 72, 0.10) 100%);
+    border-top: 3px solid rgba(255, 228, 234, 0.95);
+    border-bottom: 3px solid rgba(255, 228, 234, 0.95);
+    box-shadow: 0 0 28px rgba(255, 40, 90, 0.52), 0 4px 18px rgba(70, 4, 20, 0.34), inset 0 0 26px rgba(255, 150, 180, 0.42);
+    overflow: hidden;
+  }
+  .mom-danger-cutin.is-show .mom-danger-band {
+    -webkit-animation: momDangerBandIn 0.44s cubic-bezier(0.2, 1.55, 0.4, 1) both;
+    animation: momDangerBandIn 0.44s cubic-bezier(0.2, 1.55, 0.4, 1) both;
+  }
+  @keyframes momDangerBandIn {
+    0% { opacity: 0; transform: rotate(-10deg) translateY(26px) scale(0.8); }
+    64% { opacity: 1; transform: rotate(-5deg) translateY(-2px) scale(1.035); }
+    100% { opacity: 1; transform: rotate(-6deg) translateY(0) scale(1); }
+  }
+  /* 띠 위를 흐르는 에너지 스트릭 */
+  .mom-danger-streaks {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: -60%;
+    width: 60%;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 236, 240, 0.44) 50%, rgba(255, 255, 255, 0) 100%);
+    transform: skewX(-18deg);
+    pointer-events: none;
+  }
+  .mom-danger-cutin.is-show .mom-danger-streaks {
+    -webkit-animation: momDangerStreak 0.9s ease-out 0.12s both;
+    animation: momDangerStreak 0.9s ease-out 0.12s both;
+  }
+  @keyframes momDangerStreak {
+    0% { left: -60%; opacity: 0; }
+    18% { opacity: 1; }
+    100% { left: 110%; opacity: 0; }
+  }
+  /* 상단 배지 '⚠️ 엄마 깨기 직전!' — 크림 알약 + 진홍 글씨 (Black Han Sans) */
+  .mom-danger-badge {
+    position: relative;
+    z-index: 2;
+    display: inline-block;
+    padding: 3px 14px 5px;
+    border-radius: 999px;
+    background: rgba(255, 246, 232, 0.96);
+    border: 2px solid rgba(255, 209, 102, 0.95);
+    font-family: 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(15px, 4.4vw, 19px);
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    color: #8E0B24;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+    box-shadow: 0 2px 10px rgba(60, 0, 12, 0.35), 0 0 14px rgba(255, 120, 150, 0.55);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .mom-danger-cutin.is-show .mom-danger-badge {
+    -webkit-animation: momDangerSubIn 0.28s ease-out 0.08s both;
+    animation: momDangerSubIn 0.28s ease-out 0.08s both;
+  }
+  /* 엄마 사진(왼쪽) + 초대형 타이포(오른쪽) 가로 배치 */
+  .mom-danger-row {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 4px 8px 0;
+    pointer-events: none;
+  }
+  /* 엄마 20% 경고 사진 — 흰 프레임 + 붉은 글로우, 살짝 기울여 팝인 */
+  .mom-danger-photo {
+    flex: none;
+    width: clamp(70px, 20vw, 86px);
+    height: clamp(82px, 24.5vw, 106px);
+    border-radius: 14px;
+    border: 3px solid #FFF3E6;
+    overflow: hidden;
+    background: #3A0A16;
+    box-shadow: 0 0 0 2px rgba(190, 16, 60, 0.85), 0 6px 16px rgba(40, 0, 10, 0.5), 0 0 18px rgba(255, 70, 110, 0.75);
+    transform: rotate(-3deg);
+    opacity: 0;
+  }
+  .mom-danger-cutin.is-show .mom-danger-photo {
+    -webkit-animation: momDangerPhotoIn 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) 0.06s both;
+    animation: momDangerPhotoIn 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) 0.06s both;
+  }
+  @keyframes momDangerPhotoIn {
+    0% { opacity: 0; transform: rotate(-16deg) scale(0.4); }
+    66% { opacity: 1; transform: rotate(-1deg) scale(1.12); }
+    100% { opacity: 1; transform: rotate(-3deg) scale(1); }
+  }
+  .mom-danger-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 54% 22%;
+    transform: scale(1.28);
+    transform-origin: 56% 30%;
+    display: block;
+  }
+  .mom-danger-hit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+  /* 메인 '휴식 20%!!' — Black Han Sans · 초대형 · 다중 외곽선 + 3D 압출 + scale(2.1→1.0) 쾅! 펀치 */
+  .mom-danger-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.12em;
+    line-height: 1;
+    opacity: 0;
+    transform-origin: 50% 58%;
+    will-change: transform, opacity;
+    pointer-events: none;
+  }
+  .mom-danger-cutin.is-show .mom-danger-title {
+    -webkit-animation: momDangerPunch 0.5s cubic-bezier(0.16, 1.5, 0.3, 1) 0.02s both;
+    animation: momDangerPunch 0.5s cubic-bezier(0.16, 1.5, 0.3, 1) 0.02s both;
+  }
+  @keyframes momDangerPunch {
+    0% { opacity: 0; transform: scale(2.1) rotate(-5deg); }
+    55% { opacity: 1; transform: scale(0.9) rotate(1.5deg); }
+    74% { transform: scale(1.08) rotate(-1deg); }
+    86% { transform: scale(0.97) rotate(0deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  .mom-danger-rest {
+    font-family: 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(26px, 7.4vw, 38px);
+    line-height: 1;
+    color: #FFFBE8;
+    text-shadow: -3px -3px 0 #2B0A12, 3px -3px 0 #2B0A12, -3px 3px 0 #2B0A12, 3px 3px 0 #2B0A12, -3px 0 0 #2B0A12, 3px 0 0 #2B0A12, 0 -3px 0 #2B0A12, 0 3px 0 #2B0A12, 0 6px 0 #8E0B24, 0 8px 0 rgba(50, 0, 12, 0.85), 0 0 14px rgba(255, 170, 190, 0.9);
+  }
+  /* '20%!!' — 몸통: 다중 외곽선 + 진홍 3D 압출 + 강한 드롭섀도우·광채 (그라데이션 면은 ::after가 위에 덮는다) */
+  .mom-danger-pct {
+    position: relative;
+    display: inline-block;
+    font-family: 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(52px, 16vw, 76px);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    color: #FF5A3C;
+    transform: skewX(-6deg);
+    text-shadow: -4.5px -4.5px 0 #1C060C, 4.5px -4.5px 0 #1C060C, -4.5px 4.5px 0 #1C060C, 4.5px 4.5px 0 #1C060C, -4.5px 0 0 #1C060C, 4.5px 0 0 #1C060C, 0 -4.5px 0 #1C060C, 0 4.5px 0 #1C060C, -3px -5px 0 #1C060C, 3px -5px 0 #1C060C, 0 11px 0 #8E0B24, 0 16px 0 #4A0614, 0 22px 14px rgba(20, 0, 6, 0.85), 0 0 24px rgba(255, 170, 190, 0.95), 0 0 50px rgba(255, 40, 90, 0.85);
+  }
+  .mom-danger-pct::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, #FFFBE0 0%, #FFE95A 24%, #FFC41A 46%, #FF8A2A 70%, #FF2D55 92%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    text-shadow: none;
+    pointer-events: none;
+  }
+  .mom-danger-sub {
+    display: block;
+    margin-top: 6px;
+    font-family: 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(12.5px, 3.7vw, 15px);
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    color: #FFF7E0;
+    text-shadow: -1.5px -1.5px 0 #5A0614, 1.5px -1.5px 0 #5A0614, -1.5px 1.5px 0 #5A0614, 1.5px 1.5px 0 #5A0614, 0 2px 0 rgba(70, 0, 16, 0.85), 0 0 10px rgba(255, 150, 180, 0.85);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .mom-danger-cutin.is-show .mom-danger-sub {
+    -webkit-animation: momDangerSubIn 0.3s ease-out 0.28s both;
+    animation: momDangerSubIn 0.3s ease-out 0.28s both;
+  }
+  @keyframes momDangerSubIn {
+    0% { opacity: 0; transform: translateY(10px) scale(0.8); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
   /* ---------- v5: PPL 특수버프 미니 컷인 (v15.29: 1.0초 · 배경만 반투명 rgba 0.70~0.78 · 글씨 선명 · 게임 일시정지 없음 · v15.11: 필드 중앙 중간 황금 크기 대각 밴드 · v15.13: 사진+문구에 딱 맞는 콤팩트 폭 + 제자리 파스텔 페이드/팝) ---------- */
   .ppl-cutin {
     position: absolute;
@@ -3263,7 +3529,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.49</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.50</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3458,6 +3724,22 @@
             <div class="spurt-sub" id="spurt-sub">막판 15초!</div>
           </div>
         </div>
+        <!-- v15.50: 😱 엄마 위기(게이지 20%) 전용 풀임팩트 컷인 — 파이널 올인 러시 스타일 · 레드/로즈-핑크 대각선 반투명 띠 + 집중선 · 1.0초 히트스톱 · 약 1.2초 표시 후 자동 페이드 · 포인터 통과 · 한 판 1회 -->
+        <div class="mom-danger-cutin" id="mom-danger-cutin" hidden aria-hidden="true">
+          <div class="mom-danger-flash" aria-hidden="true"></div>
+          <div class="mom-danger-rays" aria-hidden="true"></div>
+          <div class="mom-danger-band" id="mom-danger-band">
+            <div class="mom-danger-streaks" aria-hidden="true"></div>
+            <div class="mom-danger-badge" id="mom-danger-badge">⚠️ 엄마 깨기 직전!</div>
+            <div class="mom-danger-row">
+              <div class="mom-danger-photo"><img class="mom-danger-img" id="mom-danger-img" src="mom_angry.jpg" alt="" /></div>
+              <div class="mom-danger-hit">
+                <div class="mom-danger-title" id="mom-danger-title"><span class="mom-danger-rest">휴식</span><span class="mom-danger-pct" id="mom-danger-pct" data-text="20%!!">20%!!</span></div>
+                <div class="mom-danger-sub" id="mom-danger-sub">조금만 더 버텨요!</div>
+              </div>
+            </div>
+          </div>
+        </div>
         <!-- v14: 엄마 경고 컷인 — v15.11: 필드 가운데에 뜨는 중간 황금 크기 가로 슬림 경고 카드 (1.15초, 게임 일시정지 X, pointer-events: none) -->
         <div class="mom-cutin" id="mom-cutin" hidden aria-hidden="true">
           <div class="mom-cutin-vig" id="mom-cutin-vig" aria-hidden="true"></div>
@@ -3575,7 +3857,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.49';
+  var APP_VERSION = 'v15.50';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -3824,6 +4106,11 @@
     { at: 40, cls: 'is-angry', img: 'mom_angry.jpg', kicker: '💢 위험 · 화남', line: '오늘도 늦어?!', sub: '엄마 폭발 직전! 피해!' },
     { at: 20, cls: 'is-critical', img: 'mom_angry.jpg', kicker: '🚨 비상 · 최종 경고', line: '다 두고 나갈 거야!!', sub: '게이지 비상! 수달크림으로 필살기 콜!' }
   ];
+  // v15.50: 😱 엄마 게이지 20% 임계치 전용 풀임팩트 위기 컷인(#mom-danger-cutin) — v15.42 파이널 올인 러시 스타일 · 1.0초 히트스톱 · 약 1.2초 표시 · 한 판 딱 1회
+  var MOM_DANGER_LEVEL = 2;          // MOM_CUTIN_LEVELS[2] = 20% 임계치 (기존 카드 대신 전용 임팩트 컷인으로 발동)
+  var MOM_DANGER_CUTIN_TIME = 1.2;   // 컷인 표시 시간(초) — CSS momDangerCutinLife 1.2s와 동기
+  var MOM_DANGER_FREEZE_TIME = 1.0;  // 히트스톱(게임 정지) 시간(초) — G.elapsed 90초 플레이 시간에서 깎지 않음
+  var MOM_DANGER_IMG = 'mom_angry.jpg'; // 20% 경고 이미지 그대로 (기존 MOM_CUTIN_LEVELS[2].img)
   // v10: 회피 슈팅 밸런스 상수
   var HIT_IFRAME_TIME = 0.45;   // 피격 직후 짧은 무적 깜빡임(i-frame) — 겹친 탄막 연타 방지
   var DODGE_GAUGE = 0;          // v13: 회피로는 게이지 회복 0% — 피격 시에만 깎인다! (쫀득한 밸런스)
@@ -4349,6 +4636,9 @@
   var momCutinKicker = $('mom-cutin-kicker');
   var momCutinLine = $('mom-cutin-line');
   var momCutinSub = $('mom-cutin-sub');
+  // v15.50: 😱 엄마 위기(게이지 20%) 전용 풀임팩트 컷인
+  var momDangerCutin = $('mom-danger-cutin');
+  var momDangerImg = $('mom-danger-img');
   // v14: 스플래시 오프닝 DOM
   var splashEl = $('splash-screen');
   var splashLogo = $('splash-logo');
@@ -5105,6 +5395,10 @@
     spurtShown: false, // v15.41: 👑 파이널 올인 러시 75초 진입 컷인 1회만 표시하기 위한 플래그
     spurtCutinT: 0,    // v15.42: 파이널 올인 러시 컷인 남은 표시 시간(초)
     spurtFreezeT: 0,   // v15.42: 파이널 올인 러시 컷인 히트스톱 남은 시간(초) — 1.0초 동안 게임 진행 정지
+    momDangerShown: false, // v15.50: 😱 엄마 위기(20%) 임팩트 컷인 1회 게이트 — 판당 딱 1회만 (회복 후 재하락에도 재발동 0 · initGame에서만 false 초기화)
+    momDangerQueued: false, // v15.50: 20% 임팩트 컷인 표시 대기(필살기·PPL·기존 컷인·히트스톱 종료 뒤 출력)
+    momDangerCutinT: 0,    // v15.50: 엄마 위기 컷인 남은 표시 시간(초)
+    momDangerFreezeT: 0,   // v15.50: 엄마 위기 컷인 히트스톱 남은 시간(초) — 1.0초 동안 게임 진행 정지
     hitInv: 0,
     autoShots: [],
     autoShotT: 0,
@@ -5747,6 +6041,12 @@
     G.momCutinQueue = [];
     G.momCutinLevel = -1;
     hideMomCutin();
+    // v15.50: 😱 엄마 위기(20%) 임팩트 컷인 초기화 — 새 판에서만 다시 1회 발동 가능 (momDangerShown = false)
+    G.momDangerShown = false;
+    G.momDangerQueued = false;
+    G.momDangerCutinT = 0;
+    G.momDangerFreezeT = 0;
+    hideMomDangerCutin();
     G.momLineTimer = 3.4;
     G.momLastLine = { calm: -1, annoyed: -1, angry: -1 };
     G.momLayer = 0;
@@ -6175,6 +6475,16 @@
       updateUltSequence(dt);
       return;
     }
+    // ---- v15.50: 😱 엄마 위기(게이지 20%) 임팩트 컷인 히트스톱 — 1.0초 동안 게임 진행(G.elapsed·몹·총알·보스·타이머·피격)을 멈추고 컷인만 재생 ----
+    //   (G.elapsed를 멈추므로 1.0초가 90초 플레이 시간에서 깎이지 않고, 종료 후 컷인 페이드아웃과 함께 게임 재개 · spurtFreezeT와 절대 동시에 켜지지 않게 큐에서 안전 처리)
+    if (G.momDangerFreezeT > 0) {
+      G.momDangerFreezeT = Math.max(0, G.momDangerFreezeT - dt);
+      if (G.momDangerCutinT > 0) {
+        G.momDangerCutinT -= dt;
+        if (G.momDangerCutinT <= 0) hideMomDangerCutin();
+      }
+      return;
+    }
     // ---- v15.42: 👑 파이널 올인 러쉬 ×1.5 컷인 히트스톱 — 1.0초 동안 게임 진행(G.elapsed·몹·총알·보스·타이머·피격)을 멈추고 컷인만 재생 ----
     //   (G.elapsed를 멈추므로 1.0초가 90초 플레이 시간에서 깎이지 않고, 종료 후 컷인 페이드아웃과 함께 마지막 15초 본전 재개)
     if (G.spurtFreezeT > 0) {
@@ -6253,6 +6563,11 @@
     if (G.spurtCutinT > 0) {
       G.spurtCutinT -= dt;
       if (G.spurtCutinT <= 0) hideLastSpurtCutin();
+    }
+    // v15.50: 😱 엄마 위기(20%) 임팩트 컷인 — 1.2초 뒤 자동 페이드아웃
+    if (G.momDangerCutinT > 0) {
+      G.momDangerCutinT -= dt;
+      if (G.momDangerCutinT <= 0) hideMomDangerCutin();
     }
 
     // ---- v15.8: 적 몹 등장 타이머 (동시 활성 1~3기 · 보스전엔 2기) ----
@@ -7468,6 +7783,7 @@
     if (G.ultActive) return;
     // v13: PPL 컷인이 뜨면 엄마 중앙 컷인은 깔끔히 숨긴다 (겹침 방지)
     if (G.momCutinT > 0) hideMomCutin();
+    if (G.momDangerCutinT > 0) hideMomDangerCutin(); // v15.50: 엄마 위기 임팩트 컷인도 겹치지 않게 정리
     // v12: 버프 레벨 배지 — Lv2는 'LEVEL UP!', Lv3은 'MAX Lv3 MAX'
     var lv = Math.max(1, buffLevel(type));
     var lvlUp = lv >= 2;
@@ -7692,6 +8008,7 @@
     if (!G.running) return;
     if (G.ultActive) return;
     if (G.spurtFreezeT > 0) return; // v15.42: 파이널 올인 러쉬 컷인 히트스톱(1.0초) 중에는 필살기 발동을 막아 컷인 이중 겹침·상태 꼬임 방지
+    if (G.momDangerFreezeT > 0) return; // v15.50: 엄마 위기(20%) 임팩트 컷인 히트스톱(1.0초) 중에도 필살기 발동 차단 (겹침·멈춤 누적 0)
     if (G.ult < ULT_MAX) {
       if (btnUlt) {
         btnUlt.classList.remove('nudge');
@@ -9905,7 +10222,35 @@
     playMomAlert(levelIdx);
     G.shake = Math.max(G.shake, levelIdx === 2 ? 0.7 : 0.4);
   }
+  // ======================= v15.50: 😱 엄마 위기(게이지 20%) 전용 풀임팩트 컷인 (#mom-danger-cutin) =======================
+  //   v15.42 파이널 올인 러시 스타일 — 레드/로즈-핑크 대각선 반투명 띠 + 집중선 + 1.0초 히트스톱 · 약 1.2초 표시 · 한 판 딱 1회
+  function hideMomDangerCutin() {
+    if (momDangerCutin) {
+      momDangerCutin.hidden = true;
+      momDangerCutin.classList.remove('is-show');
+    }
+    G.momDangerCutinT = 0;
+    G.momDangerFreezeT = 0;
+  }
+  function showMomDangerCutin() {
+    if (!momDangerCutin) return;
+    // v15.50: 이미 다른 히트스톱·컷인이 재생 중이면 겹침·멈춤 누적 없이 안전하게 건너뛴다 (프리즈 시간은 새로 쌓지 않음)
+    if (G.ultActive || G.spurtFreezeT > 0 || G.momDangerFreezeT > 0) return;
+    if (momDangerImg) { momDangerImg.src = MOM_DANGER_IMG; momDangerImg.alt = ''; }
+    momDangerCutin.hidden = false;
+    momDangerCutin.classList.remove('is-show');
+    void momDangerCutin.offsetWidth;
+    momDangerCutin.classList.add('is-show');
+    G.momDangerCutinT = MOM_DANGER_CUTIN_TIME;
+    G.momDangerFreezeT = MOM_DANGER_FREEZE_TIME;
+    try { if (navigator.vibrate) navigator.vibrate([60, 40, 120]); } catch (e) {} // v15.50: 엄마 위기 컷인 진입 진동 — 울림-쉼-강하게!
+    // v15.50: 짧은 경고 사이렌 비프 (음소거 시 beep→getAC가 null이라 자동 무음)
+    beep(880, 0.1, 'square', 0.09, 0);
+    beep(660, 0.1, 'square', 0.09, 0.11);
+    beep(1040, 0.18, 'sawtooth', 0.10, 0.22, 1318);
+  }
   // 임계치(70/40/20%) 돌파 감지 — 한 판에 단계별 1회, 동시에 여러 단계면 가장 심각한 것만 깔끔히 교체
+  // v15.50: 20% 임계치는 기존 카드 대신 전용 임팩트 컷인으로 라우팅 (momCutinFired[2] + momDangerShown 이중 게이트 → 회복 후 재하락에도 재발동 0)
   function checkMomCutin() {
     if (!G.running) return;
     var worst = -1;
@@ -9915,7 +10260,11 @@
         worst = i;
       }
     }
-    if (worst >= 0) G.momCutinQueue = [worst];
+    if (worst === MOM_DANGER_LEVEL) {
+      if (!G.momDangerShown) { G.momDangerShown = true; G.momDangerQueued = true; }
+    } else if (worst >= 0) {
+      G.momCutinQueue = [worst];
+    }
   }
   function updateMomCutin(dt) {
     if (G.momCutinT > 0) {
@@ -9928,6 +10277,11 @@
     if (G.momCutinQueue.length && G.momCutinT <= 0 && G.momCutinCd <= 0 && !G.ultActive && !(G.pplT > 0)) {
       var lvIdx = G.momCutinQueue.shift();
       showMomCutin(lvIdx);
+    }
+    // v15.50: 😱 20% 엄마 위기 임팩트 컷인 — 필살기·파이널 히트스톱·기존 엄마 컷인·PPL 컷인이 모두 끝난 뒤 안전하게 출력
+    if (G.momDangerQueued && !G.ultActive && G.spurtFreezeT <= 0 && G.momDangerFreezeT <= 0 && G.momCutinT <= 0 && !(G.pplT > 0)) {
+      G.momDangerQueued = false;
+      showMomDangerCutin();
     }
   }
   function momHitReact(kind) {
@@ -12854,6 +13208,7 @@
     hideMomCutin();
     hideKidAlert(); // v15.1: "엄마~!" 돌발 이벤트 경고 띠도 함께 정리
     hideLastSpurtCutin(); // v15.42: 👑 파이널 올인 러시 ×1.5 컷인·뱃지도 함께 정리
+    hideMomDangerCutin(); // v15.50: 😱 엄마 위기(20%) 임팩트 컷인·히트스톱도 함께 정리
     if (spurtChip) spurtChip.hidden = true;
     if (hudTime) hudTime.classList.remove('spurt');
     spurtChipOn = false;
