@@ -382,6 +382,13 @@
    *              → ULT_CUTIN_DEFS 4종(#1·#2·#3·#4) 랜덤 순환 · 연속 중복 방지 그대로 · 컷인별 dur 2.25 / 3.78 / 4.06 / 3.38초
    *           ③ 로딩 PPL 자막 배너(#lt-caption-3/4/5)를 사진 프레임 안 → 프레임 바깥 바로 아래 배너로 이동(flex column: 사진 → 10px → 자막 → 구매 버튼 → TIP → 독 · 사진 100% 무가림 · 프레임 폭은 자막 높이를 뺀 높이에 맞춰 비율 유지)
    *           ④ 다른 로직/수치/UI/링크/간격/6.0초 로딩/로딩 PPL #1~#5 사진·구매 버튼/LOADING_TIPS/game_guide.jpg/#1·#2 컷인 전부 불변 · 스플래시 버전 배지 v15.61
+   *    v15.62: 🖼️ 로딩 PPL #6 신규(육진대 서울 · 전원 얼굴 모자이크) + 🎬 필살기 컷인 #5 신규(그 사진이 움직이는 3초 AI 환호 영상)!
+   *           ① 로딩 #6 loading_ppl_6.jpg — 육진대 서울 단체 사진(800×533 → 720×480 · 74KB · 얼굴 55명 전원 픽셀 모자이크 + 인형/흰 물체 안전 보강 2곳 = 57곳 · 벽 로고 '육진대'·현수막 글씨·QR 선명 보존)
+   *              → #lt-slide-6 신설(v15.61 슬라이드 3~5와 동일 구조: 사진 프레임 → 10px → 자막 배너 '육진대 서울' → 구매 버튼 → TIP → 독) · alt="육진대 서울" · caption #lt-caption-6 · 프레임 비율 720/480
+   *              → LOADING_SLIDE_COUNT 6→7(총 7종 랜덤: 0 핵심 팁 카드 + 1~6 PPL 사진 6장 · 연속 중복 방지 유지) · LOADING_PPL_BUY[6] 기존 1~5와 동일(맨투맨 스마트스토어 링크)
+   *           ② 필살기 컷인 #5 신규 — loading_ppl_6.jpg 기반 3초 AI 환호 영상(원본 1280×720 24fps 3.03초)을 프레임별 YuNet 재검출+모자이크(모든 72프레임 얼굴 100% 픽셀화) 후 640×360 12fps 36프레임 webp로 변환 · 음성은 기존 ult_cutin.m4a 재사용 · 16:9 와이드 · 문구 오버레이 숨김
+   *              → ULT_CUTIN_DEFS 5종(#1·#2·#3·#4·#5) 랜덤 순환 · 연속 중복 방지 그대로 · 컷인별 dur 2.25 / 3.78 / 4.06 / 3.38 / 3.00초
+   *           ③ 다른 로직/수치/UI/링크/간격/6.0초 로딩/로딩 PPL #1~#5·LOADING_TIPS/game_guide.jpg/컷인 #1~#4 전부 불변 · 스플래시 버전 배지 v15.62
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -1283,11 +1290,12 @@
   .lt-slide-photo.is-on { container-type: size; margin-bottom: 96px; }
   .lt-slide-photo .lt-photo-frame { width: min(100%, calc(100cqh * 0.75)); aspect-ratio: 720 / 960; }
   #lt-slide-2 .lt-photo-frame { width: min(100%, calc(100cqh * 0.893300)); aspect-ratio: 720 / 806; }
-  /* v15.61: 슬라이드 3·4·5는 자막 배너가 사진 프레임 바깥 바로 아래에 서므로(사진 → 10px → 자막) 프레임 폭에서 자막 높이+간격만큼 뺀 높이에 비율을 맞춘다 (#3 자막 52px+10px=62px · #4/#5 자막 56px+10px=66px) */
+  /* v15.61/v15.62: 슬라이드 3·4·5·6은 자막 배너가 사진 프레임 바깥 바로 아래에 서므로(사진 → 10px → 자막) 프레임 폭에서 자막 높이+간격만큼 뺀 높이에 비율을 맞춘다 (#3 자막 52px+10px=62px · #4/#5/#6 자막 56px+10px=66px) */
   #lt-slide-3 .lt-photo-frame { width: min(100%, calc((100cqh - 62px) * 1.283422)); aspect-ratio: 720 / 561; } /* v15.60: 육진대 인천/경기북부 소모임 (2048×1595 → 720×561) */
   #lt-slide-4 .lt-photo-frame { width: min(100%, calc((100cqh - 66px) * 1.065089)); aspect-ratio: 720 / 676; } /* v15.60: 육진대 경상 소모임 (1080×1014 → 720×676) */
   #lt-slide-5 .lt-photo-frame { width: min(100%, calc((100cqh - 66px) * 1.333333)); aspect-ratio: 720 / 540; } /* v15.60: 육진대 경기 남부 소모임 (1280×960 → 720×540) */
-  #lt-slide-3.is-on, #lt-slide-4.is-on, #lt-slide-5.is-on { gap: 10px; } /* v15.61: 자막 배너 ↔ 사진 프레임 간격 10px */
+  #lt-slide-6 .lt-photo-frame { width: min(100%, calc((100cqh - 66px) * 1.5)); aspect-ratio: 720 / 480; } /* v15.62: 육진대 서울 (800×533 → 720×480) */
+  #lt-slide-3.is-on, #lt-slide-4.is-on, #lt-slide-5.is-on, #lt-slide-6.is-on { gap: 10px; } /* v15.61/v15.62: 자막 배너 ↔ 사진 프레임 간격 10px */
   .lt-slide-photo .lt-photo { width: 100%; height: 100%; max-height: none; object-fit: cover; }
   /* v15.18 #5: 확 눈에 띄는 진한 반투명 캡션 배너 (굵은 흰 글씨 + 그림자)
      v15.61: 사진 프레임 안(absolute) → 프레임 바깥 바로 아래 독립 배너(flex item)로 이동 — 사진이 1px도 가리지 않는다 */
@@ -3914,7 +3922,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.61</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.62</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -3924,6 +3932,7 @@
        #4 loading_ppl_3.jpg(육진대 인천/경기북부 소모임 — 번호판 모자이크) · #5 loading_ppl_4.jpg(육진대 경상 소모임) · #6 loading_ppl_5.jpg(육진대 경기 남부 소모임)
        — #4~#6 사진 위 진한 반투명 캡션 배너(#lt-caption-3/4/5) · 얼굴 전원 모자이크
        v15.61: 캡션 배너(#lt-caption-3/4/5)를 사진 프레임 바깥 바로 아래로 이동(사진 100% 무가림 · 사진 → 10px → 자막 → 구매 버튼 → TIP → 독)
+       v15.62: #7 loading_ppl_6.jpg(육진대 서울 — 전원 얼굴 모자이크 · 캡션 배너 #lt-caption-6 '육진대 서울') 추가 → 총 7종 풀(0~6)
        하단 진한 반투명 독: '로딩 중… N%' + 0→100% 선형(6.0초) 두꺼운 진행 바 + '육진대 바로가기' 카페 링크 배지(v15.52) · 중간 스킵 불가 -->
   <section id="screen-loading-tip" class="screen loading-tip" aria-label="로딩 중… 잠시 후 자동으로 시작됩니다">
     <div class="loading-tip-inner">
@@ -3972,6 +3981,14 @@
         </div>
         <div class="lt-caption" id="lt-caption-5">
           <span class="lt-caption-title">육진대 경기 남부 소모임</span>
+        </div>
+      </div>
+      <div class="lt-slide lt-slide-photo" id="lt-slide-6">
+        <div class="lt-photo-frame">
+          <img class="lt-photo" src="loading_ppl_6.jpg" alt="육진대 서울" />
+        </div>
+        <div class="lt-caption" id="lt-caption-6">
+          <span class="lt-caption-title">육진대 서울</span>
         </div>
       </div>
     </div>
@@ -4289,7 +4306,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.61';
+  var APP_VERSION = 'v15.62';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
@@ -4792,7 +4809,7 @@
   var ULT_CUTIN = 2.25;      // 실사 컷인 #1 영상 길이(초) — v15.17: 컷인마다 길이가 달라 G.ultCutinDur(기본 ULT_CUTIN)를 사용
   var ULT_BLAST_TIME = 1.15; // v8: 컷인 종료 후 1945 오락실 스타일 필살기 폭발 연출 길이(초, 1.0~1.2)
   var ULT_KINDS = ['squadron', 'gigabeam', 'firebomb']; // v8: 랜덤 3종 필살기
-  // v15.61: 필살기 컷인 4종 랜덤 로테이션 — 연속 중복 방지(G.lastUltCutinId 제외) · 컷인마다 길이·오디오·프레임 비율이 다르다
+  // v15.61/v15.62: 필살기 컷인 5종 랜덤 로테이션 — 연속 중복 방지(G.lastUltCutinId 제외) · 컷인마다 길이·오디오·프레임 비율이 다르다
   var ULT_CUTIN_DEFS = [
     // #1 (기존 유지): 계단 아이들 "육.진.대!" · 2.25초 · 상단 문구 오버레이 · 640×418
     { id: 1, motion: ['ult_cutin.webp', 'ult_cutin.gif'], poster: 'ult_cutin_poster.jpg', audio: 'ult_cutin.m4a', dur: 2.25, overlay: true, wide: false },
@@ -4801,7 +4818,9 @@
     // #3 (v15.61 교체): 육진대 인천/경기북부 소모임 인사 영상 — 원본 4.06초 · 원본 음성 ult_cutin_3.m4a · 16:9
     { id: 3, motion: ['ult_cutin_3.webp'], poster: 'ult_cutin_3.jpg', audio: 'ult_cutin_3.m4a', dur: 4.06, overlay: false, wide: true },
     // #4 (v15.61 신규): 육진대 슈퍼바이킹 소모임 영상 — 원본 3.38초 · 원본 음성 ult_cutin_4.m4a · 16:9
-    { id: 4, motion: ['ult_cutin_4.webp'], poster: 'ult_cutin_4.jpg', audio: 'ult_cutin_4.m4a', dur: 3.38, overlay: false, wide: true }
+    { id: 4, motion: ['ult_cutin_4.webp'], poster: 'ult_cutin_4.jpg', audio: 'ult_cutin_4.m4a', dur: 3.38, overlay: false, wide: true },
+    // #5 (v15.62 신규): 육진대 서울 환호 영상(loading_ppl_6.jpg 기반 3초 AI 영상 · 전 프레임 얼굴 모자이크) — 3.00초 · 음성은 기존 ult_cutin.m4a 재사용 · 16:9
+    { id: 5, motion: ['ult_cutin_5.webp'], poster: 'ult_cutin_5.jpg', audio: 'ult_cutin.m4a', dur: 3.00, overlay: false, wide: true }
   ];
   var ULT_POPUPS = {
     squadron: '✈️ 육진대 편대 융단 폭격!!',
@@ -5058,7 +5077,7 @@
       try { var pim = new Image(); pim.src = ULT_CUTIN_DEFS[up].poster; } catch (e0) {}
     }
   })();
-  // v15.18/v15.61: 필살기 컷인 움직이는 영상 4종(ult_cutin.webp·gif / ult_cutin_2.webp / ult_cutin_3.webp / ult_cutin_4.webp)을 시작 시 전부 미리 로드
+  // v15.18/v15.62: 필살기 컷인 움직이는 영상 5종(ult_cutin.webp·gif / ult_cutin_2.webp / ult_cutin_3.webp / ult_cutin_4.webp / ult_cutin_5.webp)을 시작 시 전부 미리 로드
   //   → 첫 재생 때 빈 화면·지연 0, 모바일 크롬/카톡 웹뷰에서도 즉시 첫 프레임부터 재생
   var ULT_PRELOAD_MOTIONS = [];
   (function preloadUltMotions() {
@@ -5106,7 +5125,8 @@
     2: { label: '🛒 미니두두X육진대 맨투맨 구매하기', buyUrl: 'https://m.smartstore.naver.com/mini-doudou/products/13920270273' }, // v15.60 2026 육진대 1년 누적 — 라벨 통일 · 링크 그대로(v15.55)
     3: { label: '🛒 미니두두X육진대 맨투맨 구매하기', buyUrl: 'https://m.smartstore.naver.com/mini-doudou/products/13920270273' }, // v15.60 육진대 인천/경기북부 소모임 — 라벨 통일 · 링크 그대로(v15.55)
     4: { label: '🛒 미니두두X육진대 맨투맨 구매하기', buyUrl: 'https://m.smartstore.naver.com/mini-doudou/products/13920270273' }, // v15.60 육진대 경상 소모임 — 라벨 통일 · 링크 그대로(v15.55)
-    5: { label: '🛒 미니두두X육진대 맨투맨 구매하기', buyUrl: 'https://m.smartstore.naver.com/mini-doudou/products/13920270273' }  // v15.60 육진대 경기 남부 소모임 — 라벨 통일 · 링크 그대로(v15.55)
+    5: { label: '🛒 미니두두X육진대 맨투맨 구매하기', buyUrl: 'https://m.smartstore.naver.com/mini-doudou/products/13920270273' }, // v15.60 육진대 경기 남부 소모임 — 라벨 통일 · 링크 그대로(v15.55)
+    6: { label: '🛒 미니두두X육진대 맨투맨 구매하기', buyUrl: 'https://m.smartstore.naver.com/mini-doudou/products/13920270273' }  // v15.62 육진대 서울 — 1~5와 동일
   };
   var loadingBuyToastTimer = 0;
   function applyLoadingBuy(slideId) {
@@ -5183,8 +5203,8 @@
   var loadingTipLabel = $('loading-tip-label');
   var loadingTipBadge = $('loading-tip-badge');
   var LOAD_TIP = { active: false, t: 0, lastTs: null, rafId: 0, timerId: 0, slideId: 0, tipIdx: 0, tipNext: 2.2 };
-  // v15.18: 로딩 화면 6종 풀(0: 핵심 팁 카드 · 1~5: loading_ppl_1~5.jpg) — 매 판 랜덤 1장, 연속 중복 방지 · v15.60: #4 육진대 인천/경기북부 소모임 / #5 육진대 경상 소모임 / #6 육진대 경기 남부 소모임
-  var LOADING_SLIDE_COUNT = 6;
+  // v15.18/v15.62: 로딩 화면 7종 풀(0: 핵심 팁 카드 · 1~6: loading_ppl_1~6.jpg) — 매 판 랜덤 1장, 연속 중복 방지 · v15.60: #4 육진대 인천/경기북부 소모임 / #5 육진대 경상 소모임 / #6 육진대 경기 남부 소모임 · v15.62: #7 육진대 서울
+  var LOADING_SLIDE_COUNT = 7;
   var lastLoadingSlideId = -1;
   var splashVisible = false;
   var splashT = 0;
@@ -8591,7 +8611,7 @@
     fireUlt();
   }
 
-  // v15.17/v15.61: 필살기 컷인 4종 중 직전 컷인(G.lastUltCutinId)을 제외하고 랜덤 선택 — 연속 중복 0
+  // v15.17/v15.62: 필살기 컷인 5종 중 직전 컷인(G.lastUltCutinId)을 제외하고 랜덤 선택 — 연속 중복 0
   function pickUltCutin() {
     var pool = [];
     for (var i = 0; i < ULT_CUTIN_DEFS.length; i++) {
@@ -8617,7 +8637,7 @@
     hidePplCutin();
     hideMomCutin();
     if (btnUlt) btnUlt.classList.remove('nudge');
-    // v15.17/v15.61: 컷인 4종 랜덤 로테이션 — 컷인별 길이·프레임 비율·오디오가 다르다
+    // v15.17/v15.62: 컷인 5종 랜덤 로테이션 — 컷인별 길이·프레임 비율·오디오가 다르다
     var cut = pickUltCutin();
     G.ultCutinId = cut.id;
     G.lastUltCutinId = cut.id;
@@ -8627,13 +8647,13 @@
     if (ultCutin) {
       ultCutin.hidden = false;
       ultCutin.classList.remove('show');
-      ultCutin.classList.toggle('no-text', !cut.overlay); // #2/#3/#4: 영상 자체에 문구가 있어 "육·진·대!!" 오버레이 숨김
+      ultCutin.classList.toggle('no-text', !cut.overlay); // #2/#3/#4/#5: 영상 자체에 문구가 있어 "육·진·대!!" 오버레이 숨김
       void ultCutin.offsetWidth;
       ultCutin.classList.add('show');
     }
     if (ultFrame) {
       ultFrame.classList.remove('is-poster');
-      ultFrame.classList.toggle('is-wide', !!cut.wide); // #2/#3/#4: 16:9 와이드 프레임
+      ultFrame.classList.toggle('is-wide', !!cut.wide); // #2/#3/#4/#5: 16:9 와이드 프레임
     }
     if (ultPoster) {
       ultPoster.hidden = true;
@@ -8748,7 +8768,7 @@
   }
 
   function updateUltSequence(dt) {
-    var dur = G.ultCutinDur || ULT_CUTIN; // v15.17/v15.61: 컷인별 길이 (2.25 / 3.78 / 4.06 / 3.38초)
+    var dur = G.ultCutinDur || ULT_CUTIN; // v15.17/v15.62: 컷인별 길이 (2.25 / 3.78 / 4.06 / 3.38 / 3.00초)
     G.ultT += dt;
     checkMomCutin(); // v13: 필살기 컷인 중 임계치를 뚫어도 놓치지 않게 감지(큐)만 해 둔다 — 컷인 표시는 필살기 끝나고
     if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 2.2);
