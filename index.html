@@ -307,6 +307,10 @@
    *           ① 몹 총알 BULLET pellet 7→5 · ring 8→6 · missile 9→7 · bomb 10→8 · 보스 일반 탄막 BOSS_SHOT_DMG 7→5 · 보스 마지막 발악 BOSS_BARRAGE_DMG 5→4
    *           ② 보스 HP 하향 — BOSS_SEQ maxHp 2300/2300/2200 → 1900/1900/1800 (1·2번째 1900 · 파이널 보스 1800) · reward 12000 · rewardText '12,000' · gaugeHeal 5 그대로
    *           ③ 그 외 게임 로직/수치(v15.45 1~5단계 몹 밀도·상한, v15.44 상단 미니 배지·스피커 제거, v15.42 파이널 컷인·프리즈·보스 +5% 회복, 모임 1명 남기기, 회복 [4,5,7], 설명서 등) 전부 그대로 · 스플래시 버전 배지 v15.46
+   *    v15.47: 🔫 적 총알 발사 빈도 -25% + 일반 몹 HP -15%!
+   *           ① 일반 몹 4종 발사 주기 ×1.33 (발사 빈도 약 -25%) — whine 1.65/2.15→2.20/2.85 · fatigue 2.0/2.5→2.65/3.35 · overtime 2.15/2.65→2.85/3.55 · fever 2.45/3.1→3.25/4.10
+   *           ② 일반 몹 4종 HP -15% — whine 10→9 · fatigue 24→20 · overtime 44→37 · fever 68→58 (황금 택배 상자 HP 55·총알 없음 그대로)
+   *           ③ 그 외 게임 로직/수치(v15.46 피격 5/6/7/8%·보스 5%·발악 4%·보스 HP 1,900/1,900/1,800, v15.45 1~6단계 몹 밀도·상한, v15.44 상단 미니 배지·스피커 제거, v15.42 파이널 컷인·프리즈·보스 +5% 회복, 모임 1명 남기기, 회복 [4,5,7], 설명서 등) 전부 그대로 · 스플래시 버전 배지 v15.47
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -3250,7 +3254,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.46</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.47</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3562,7 +3566,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.46';
+  var APP_VERSION = 'v15.47';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -3603,11 +3607,12 @@
   // v15.24: ⚖️ 일반 몹 격파 점수 상향 — 칭얼 200→320 · 컨디션 300→500 · 급야근 450→700 · 고열 600→950 (황금 택배 상자 2,500 유지)
   // v15.31: 🎯 잡몹 점수 한 번 더 상향(+55%) — 칭얼 320→500 · 컨디션 500→800 · 급야근 700→1,100 · 고열 950→1,500 (황금 택배 상자 2,500 · 보스 12,000 · 명중 20 그대로)
   // v15.18: 몹이 좀 더 나오고 총알을 쏘게 — 발사 주기 fireMin/fireMax 약 -15~-18% 단축 (피해·총알 크기는 그대로!)
+  // v15.47: 🔫 적 총알 발사 빈도 -25% + 일반 몹 HP -15% — 칭얼 HP 10→9·발사 1.65/2.15→2.20/2.85 · 컨디션 24→20·2.0/2.5→2.65/3.35 · 급야근 44→37·2.15/2.65→2.85/3.55 · 고열 68→58·2.45/3.1→3.25/4.10 (발사 주기 ×1.33 · 황금 택배 상자 HP 55 그대로)
   var MOB = {
-    whine:    { type: 'whine',    name: '칭얼 몹',   icon: 'icon_whine.png',    hp: 10, r: 18.6 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 500, shot: 'pellet',  shots: 1, spread: 0,    fireMin: 1.65, fireMax: 2.15, color: '#DB2777' },
-    fatigue:  { type: 'fatigue',  name: '컨디션 몹', icon: 'icon_tired.png',    hp: 24, r: 19.5 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 800, shot: 'ring',    shots: 2, spread: 0.20, fireMin: 2.0, fireMax: 2.5, color: '#8B5CF6' },
-    overtime: { type: 'overtime', name: '급야근 몹', icon: 'icon_overtime.png', hp: 44, r: 19.5 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 1100, shot: 'missile', shots: 1, spread: 0,    fireMin: 2.15, fireMax: 2.65, color: '#7C3AED' },
-    fever:    { type: 'fever',    name: '고열 몹',   icon: 'icon_fever.png',    hp: 68, r: 20.2 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 1500, shot: 'bomb',    shots: 3, spread: 0.30, fireMin: 2.45, fireMax: 3.1, color: '#E5484D' },
+    whine:    { type: 'whine',    name: '칭얼 몹',   icon: 'icon_whine.png',    hp: 9, r: 18.6 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 500, shot: 'pellet',  shots: 1, spread: 0,    fireMin: 2.20, fireMax: 2.85, color: '#DB2777' }, // v15.47: HP 10→9 · 발사 주기 ×1.33 (1.65/2.15→2.20/2.85)
+    fatigue:  { type: 'fatigue',  name: '컨디션 몹', icon: 'icon_tired.png',    hp: 20, r: 19.5 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 800, shot: 'ring',    shots: 2, spread: 0.20, fireMin: 2.65, fireMax: 3.35, color: '#8B5CF6' }, // v15.47: HP 24→20 · 발사 주기 ×1.33 (2.0/2.5→2.65/3.35)
+    overtime: { type: 'overtime', name: '급야근 몹', icon: 'icon_overtime.png', hp: 37, r: 19.5 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 1100, shot: 'missile', shots: 1, spread: 0,    fireMin: 2.85, fireMax: 3.55, color: '#7C3AED' }, // v15.47: HP 44→37 · 발사 주기 ×1.33 (2.15/2.65→2.85/3.55)
+    fever:    { type: 'fever',    name: '고열 몹',   icon: 'icon_fever.png',    hp: 58, r: 20.2 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 1500, shot: 'bomb',    shots: 3, spread: 0.30, fireMin: 3.25, fireMax: 4.10, color: '#E5484D' }, // v15.47: HP 68→58 · 발사 주기 ×1.33 (2.45/3.1→3.25/4.10)
     // v15.16: 📦 황금 택배 상자 — 레어 보너스 몹 (HP 55 고정 · 총알 0발 · 격파 +2,500점 / 피버 +5,000점 · 필살기 +4%)
     goldbox:  { type: 'goldbox',  name: '황금 택배 상자', icon: 'icon_gold_box.png', hp: 55, r: 24.5 * MOB_SIZE_MULT, bonus: 2500, shot: null,   shots: 0, spread: 0,    fireMin: 0,   fireMax: 0,   color: '#FFC83D', flatHp: true }
   };
