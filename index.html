@@ -281,6 +281,15 @@
    *           ④ 우정한우육가공·육진대 모임 엄마 휴식 회복 +1%p — HANWOO_HEAL_LV·MEETING_HEAL_LV [3,4,6] → [4,5,7] (Lv1 +4% · Lv2 +5% · Lv3 MAX +7%) · 팝업·컷인 부제·설명서(game_guide.jpg) 동기화
    *           ⑤ 돌발 아이 1.5배속(KID_EVENT.speed 262.5)·버프 낙하 속도(×2.15)·크기/드랍률/보스/총알·시작 화면·엔딩 TOP 10 그대로
    *           · 스플래시 버전 배지 v15.41
+   *    v15.42: 👑 파이널 올인 러쉬 ×1.5 필살기급 컷인 + 1.0초 히트스톱 + 6단계 몹 밀도 +40% + 보스 격파 회복 +5%!
+   *           ① 기존 작은 상단 배너(.spurt-banner) 제거 → 필살기(#ult-cutin) 느낌의 반투명 컷인(#spurt-cutin · pointer-events none · z-index 12) — 화면 중앙~중상단 대각선(-6°) 골드·오렌지 에너지 띠 + 방사형 집중선(speedlines) rgba 반투명(뒤 게임·총알 비침) + 은은한 골드 플래시
+   *           ② '멈춰줘 · 임팩트 · 1.5배 글씨체 강조' — 상단 '👑 파이널 올인 러쉬'(Black Han Sans 블랙 헤비) · 메인 '점수 ×1.5배'('×1.5'만 초대형 Black Han Sans · skewX(-8deg) · 골드→오렌지 그라데이션(::after) + 검정/브라운 다중 외곽선·오렌지 3D 압출·강한 드롭섀도우·광채 · scale(2.2)→1.0 쾅! 펀치) · 아주 작은 '막판 15초!' · 약 1.2초(SPURT_CUTIN_TIME) 뒤 부드럽게 페이드아웃 → 숨김
+   *           ③ 컷인 히트스톱 — 75초 진입 순간 SPURT_FREEZE_TIME 1.0초 동안 G.spurtFreezeT > 0 이면 update()가 게임 진행(G.elapsed·몹·총알·보스·타이머·피격)을 멈춤 (G.elapsed를 멈춰 90초 플레이 시간에서 1.0초가 깎이지 않음 · 컷인 CSS/플래시/파티클·BGM은 계속 · 1.0초 종료 후 컷인 페이드아웃과 함께 마지막 15초 본전 재개 · tryUlt()는 프리즈 중 필살기 발동 차단 · 1회 게이트 G.spurtShown로 이중 발동 0)
+   *           ④ 짧은 상승 팡파르 비프(도-미-솔-도→미 · 음소거 시 beep가 자동 무음) · 75초 컷인 순간 6단계 일반 토스트(stage-toast)는 숨김/스킵으로 중복 연출 제거 · 상단 타이머 옆 ×1.5 뱃지는 남은 15초 동안 그대로 유지
+   *           ⑤ 6단계 'finale' 몹 밀도 상향 — STAGES[5] spawnMin 0.70→0.48 · spawnMax 0.98→0.68 · wave2 0.42→0.55 · wave3 0.18→0.30 · 6단계에서만 스폰 간격을 STAGES[5].spawnMin~spawnMax로 직접 사용(기존 0.70초 고정 → 0.48~0.68초 · 약 +40%) + 동시 활성 상한 6단계 한정 일반 5→7 · 보스전 4→5 (1~5단계 스폰 로직·값은 그대로)
+   *           ⑥ 🏆 보스 격파 엄마 휴식 회복 +5% — BOSS_SEQ 3마리 전부 gaugeHeal 0 → 5 (maxHp 2500 · reward 12000 · rewardText '12,000' 유지 · 격파 팝업 '엄마 휴식 +5% · 콤보 +N!' 자동 표시 · 100% 클램프)
+   *           ⑦ ×1.5 배율 로직(lastSpurtActive·lastSpurtMult·withFever·직접 계산 경로)·우정한우 중첩·회복 [4,5,7]·모임 1명 남기기·돌발 아이 1.5배속·버프 낙하 속도 ×2.15·시작 화면·엔딩 TOP 10·설명서 game_guide.jpg 그대로
+   *           · 스플래시 버전 배지 v15.42
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2454,41 +2463,210 @@
     to { box-shadow: 0 6px 18px rgba(255, 143, 177, 0.72), 0 0 0 6px rgba(255, 143, 177, 0.5); }
   }
 
-  /* ---------- v15.41: 👑 파이널 올인 러시(라스트 스퍼트) 배너 — 막판 15초 진입 1회 · 반투명(뒤 게임이 비침) · 1.2초 후 자동 페이드 · 탭 통과 ---------- */
-  .spurt-banner {
+  /* ---------- v15.42: 👑 파이널 올인 러시 ×1.5 필살기급 컷인 — 75초 진입 1회 · 반투명(뒤 게임·총알 비침) · 약 1.2초 후 자동 페이드 · 탭 통과 ---------- */
+  .spurt-cutin {
     position: absolute;
-    top: 7px;
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: calc(100% - 12px);
-    box-sizing: border-box;
-    padding: 6px 14px 7px;
-    border-radius: 999px;
-    background: linear-gradient(96deg, rgba(255, 122, 26, 0.72) 0%, rgba(229, 56, 59, 0.72) 55%, rgba(255, 122, 26, 0.72) 100%);
-    border: 2px solid rgba(255, 255, 255, 0.85);
-    color: #FFFDF5;
-    font-family: 'Jua', 'Pretendard', sans-serif;
-    font-size: clamp(12px, 3.9vw, 15px);
-    line-height: 1.25;
-    letter-spacing: 0.01em;
-    white-space: nowrap;
+    top: 0; right: 0; bottom: 0; left: 0;
+    z-index: 12; /* stage-toast(4)·보스바(5)·kid-alert(6) 위 · mom-cutin(15)·ppl-cutin(18)·ult-cutin(20) 아래 */
     overflow: hidden;
-    text-overflow: ellipsis;
-    text-shadow: 0 1px 2px rgba(120, 20, 0, 0.45);
-    box-shadow: 0 4px 14px rgba(229, 56, 59, 0.4), 0 0 0 3px rgba(255, 209, 102, 0.35);
-    z-index: 6;
+    pointer-events: none;
+    opacity: 0;
+    will-change: opacity;
+  }
+  .spurt-cutin[hidden] { display: none; }
+  .spurt-cutin.is-show {
+    -webkit-animation: spurtCutinLife 1.2s ease-out both;
+    animation: spurtCutinLife 1.2s ease-out both;
+  }
+  @keyframes spurtCutinLife {
+    0% { opacity: 0; }
+    6% { opacity: 1; }
+    82% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  /* 매우 은은한 골드 플래시 (짧게 번쩍) */
+  .spurt-flash {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    background: radial-gradient(ellipse at 50% 32%, rgba(255, 226, 130, 0.34) 0%, rgba(255, 196, 70, 0.16) 44%, rgba(255, 170, 40, 0) 78%);
+    opacity: 0;
     pointer-events: none;
   }
-  .spurt-banner[hidden] { display: none; }
-  .spurt-banner.show {
-    animation: spurtBannerIn 1.2s cubic-bezier(0.2, 1.4, 0.35, 1) both;
+  .spurt-cutin.is-show .spurt-flash {
+    -webkit-animation: spurtFlash 0.62s ease-out both;
+    animation: spurtFlash 0.62s ease-out both;
   }
-  @keyframes spurtBannerIn {
-    0% { opacity: 0; transform: translate(-50%, -16px) scale(0.8); }
-    10% { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
-    18% { transform: translate(-50%, 0) scale(1); }
-    80% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-    100% { opacity: 0; transform: translate(-50%, -6px) scale(0.96); }
+  @keyframes spurtFlash {
+    0% { opacity: 0; }
+    16% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  /* 방사형 집중선 (speedlines) — rgba 반투명 · 가운데는 비워 글씨·게임이 보이게 */
+  .spurt-rays {
+    position: absolute;
+    left: -50%;
+    top: -64%;
+    width: 200%;
+    height: 200%;
+    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 240, 170, 0.56) 0deg 1.1deg, rgba(255, 200, 70, 0) 1.1deg 4.7deg);
+    -webkit-mask-image: radial-gradient(closest-side, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0.9) 46%, rgba(0, 0, 0, 0.62) 78%, rgba(0, 0, 0, 0) 100%);
+    mask-image: radial-gradient(closest-side, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0.9) 46%, rgba(0, 0, 0, 0.62) 78%, rgba(0, 0, 0, 0) 100%);
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: 50% 50%;
+  }
+  .spurt-cutin.is-show .spurt-rays {
+    -webkit-animation: spurtRaysIn 1.2s ease-out both;
+    animation: spurtRaysIn 1.2s ease-out both;
+  }
+  @keyframes spurtRaysIn {
+    0% { opacity: 0; transform: scale(0.62) rotate(0deg); }
+    10% { opacity: 1; transform: scale(0.9) rotate(2deg); }
+    26% { opacity: 1; transform: scale(1) rotate(4deg); }
+    78% { opacity: 1; transform: scale(1.04) rotate(9deg); }
+    100% { opacity: 0; transform: scale(1.1) rotate(12deg); }
+  }
+  /* 대각선 골드·오렌지 에너지 띠 */
+  .spurt-band {
+    position: absolute;
+    left: -16%;
+    right: -16%;
+    top: 15%;
+    padding: 9px 0 13px;
+    text-align: center;
+    transform: rotate(-6deg);
+    transform-origin: 50% 50%;
+    background: linear-gradient(103deg, rgba(255, 196, 60, 0.08) 0%, rgba(255, 196, 60, 0.68) 12%, rgba(255, 122, 26, 0.78) 50%, rgba(255, 196, 60, 0.68) 88%, rgba(255, 196, 60, 0.08) 100%);
+    border-top: 3px solid rgba(255, 248, 214, 0.94);
+    border-bottom: 3px solid rgba(255, 248, 214, 0.94);
+    box-shadow: 0 0 26px rgba(255, 150, 30, 0.5), 0 4px 18px rgba(120, 40, 0, 0.28), inset 0 0 24px rgba(255, 238, 170, 0.5);
+    overflow: hidden;
+  }
+  .spurt-cutin.is-show .spurt-band {
+    -webkit-animation: spurtBandIn 0.44s cubic-bezier(0.2, 1.55, 0.4, 1) both;
+    animation: spurtBandIn 0.44s cubic-bezier(0.2, 1.55, 0.4, 1) both;
+  }
+  @keyframes spurtBandIn {
+    0% { opacity: 0; transform: rotate(-10deg) translateY(26px) scale(0.8); }
+    64% { opacity: 1; transform: rotate(-5deg) translateY(-2px) scale(1.035); }
+    100% { opacity: 1; transform: rotate(-6deg) translateY(0) scale(1); }
+  }
+  /* 띠 위를 흐르는 에너지 스트릭 */
+  .spurt-streaks {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: -60%;
+    width: 60%;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 248, 200, 0.42) 50%, rgba(255, 255, 255, 0) 100%);
+    transform: skewX(-18deg);
+    pointer-events: none;
+  }
+  .spurt-cutin.is-show .spurt-streaks {
+    -webkit-animation: spurtStreak 0.9s ease-out 0.12s both;
+    animation: spurtStreak 0.9s ease-out 0.12s both;
+  }
+  @keyframes spurtStreak {
+    0% { left: -60%; opacity: 0; }
+    18% { opacity: 1; }
+    100% { left: 110%; opacity: 0; }
+  }
+  .spurt-title, .spurt-score, .spurt-x, .spurt-sub {
+    position: relative;
+    z-index: 2;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  /* 상단 서브 타이틀 '👑 파이널 올인 러쉬' — 블랙 헤비 + 크림 화이트 + 진한 브라운 다중 외곽선 */
+  .spurt-title {
+    display: block;
+    font-family: 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(23px, 6.9vw, 30px);
+    line-height: 1.12;
+    letter-spacing: 0.01em;
+    color: #FFFBE8;
+    text-shadow: -3px -3px 0 #2B1000, 3px -3px 0 #2B1000, -3px 3px 0 #2B1000, 3px 3px 0 #2B1000, -3px 0 0 #2B1000, 3px 0 0 #2B1000, 0 -3px 0 #2B1000, 0 3px 0 #2B1000, 0 6px 0 #7A2200, 0 8px 0 rgba(40, 14, 0, 0.85), 0 0 16px rgba(255, 224, 120, 0.95);
+    opacity: 0;
+  }
+  .spurt-cutin.is-show .spurt-title {
+    -webkit-animation: spurtSubIn 0.28s ease-out 0.08s both;
+    animation: spurtSubIn 0.28s ease-out 0.08s both;
+  }
+  /* 메인 문구 '점수 ×1.5배' — ×1.5가 압도적 초대형 (블랙 헤비 · skewX(-8deg) · 골드→오렌지 그라데이션 · 검정/브라운 다중 외곽선 + 3D 압출 + 강한 드롭섀도우 · scale(2.2)→1.0 펀치) */
+  .spurt-score {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.04em;
+    margin-top: 2px;
+    line-height: 1;
+    opacity: 0;
+    transform-origin: 50% 58%;
+    will-change: transform, opacity;
+  }
+  .spurt-cutin.is-show .spurt-score {
+    -webkit-animation: spurtXPop 0.5s cubic-bezier(0.16, 1.5, 0.3, 1) 0.02s both;
+    animation: spurtXPop 0.5s cubic-bezier(0.16, 1.5, 0.3, 1) 0.02s both;
+  }
+  .spurt-score-word {
+    font-family: 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(30px, 8.6vw, 40px);
+    line-height: 1;
+    letter-spacing: 0;
+    color: #FFFBE8;
+    text-shadow: -3.5px -3.5px 0 #2B1000, 3.5px -3.5px 0 #2B1000, -3.5px 3.5px 0 #2B1000, 3.5px 3.5px 0 #2B1000, -3.5px 0 0 #2B1000, 3.5px 0 0 #2B1000, 0 -3.5px 0 #2B1000, 0 3.5px 0 #2B1000, 0 7px 0 #B93A00, 0 10px 0 rgba(40, 14, 0, 0.9), 0 0 16px rgba(255, 214, 96, 0.95);
+  }
+  /* ×1.5 — 몸통 레이어: 검정/브라운 다중 외곽선 + 오렌지 3D 압출 + 강한 드롭섀도우·광채 (그라데이션 면은 ::after가 위에 덮는다) */
+  .spurt-x {
+    position: relative;
+    display: inline-block;
+    font-family: 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(92px, 29.5vw, 126px);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    color: #FF8A00;
+    transform: skewX(-8deg);
+    text-shadow: -5px -5px 0 #1C0C00, 5px -5px 0 #1C0C00, -5px 5px 0 #1C0C00, 5px 5px 0 #1C0C00, -5px 0 0 #1C0C00, 5px 0 0 #1C0C00, 0 -5px 0 #1C0C00, 0 5px 0 #1C0C00, -3px -6px 0 #1C0C00, 3px -6px 0 #1C0C00, 0 12px 0 #8A2900, 0 18px 0 #521600, 0 24px 16px rgba(20, 8, 0, 0.85), 0 0 26px rgba(255, 220, 110, 0.95), 0 0 55px rgba(255, 110, 0, 0.8);
+  }
+  /* 골드→오렌지 그라데이션 면 (같은 자리 위에 겹침) */
+  .spurt-x::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, #FFFCE0 0%, #FFEF5A 24%, #FFD21A 46%, #FFA400 70%, #FF6A00 92%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    text-shadow: none;
+    pointer-events: none;
+  }
+  @keyframes spurtXPop {
+    0% { opacity: 0; transform: skewX(-8deg) scale(2.2) rotate(-6deg); }
+    55% { opacity: 1; transform: skewX(-8deg) scale(0.9) rotate(2deg); }
+    74% { transform: skewX(-8deg) scale(1.08) rotate(-1deg); }
+    86% { transform: skewX(-8deg) scale(0.97) rotate(0deg); }
+    100% { opacity: 1; transform: skewX(-8deg) scale(1) rotate(0deg); }
+  }
+  .spurt-sub {
+    display: block;
+    margin-top: 12px;
+    font-size: clamp(12px, 3.4vw, 14px);
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    color: #FFF7D6;
+    text-shadow: -1.5px -1.5px 0 #7A2200, 1.5px -1.5px 0 #7A2200, -1.5px 1.5px 0 #7A2200, 1.5px 1.5px 0 #7A2200, 0 2px 0 rgba(110, 30, 0, 0.85), 0 0 10px rgba(255, 224, 120, 0.85);
+    opacity: 0;
+  }
+  .spurt-cutin.is-show .spurt-sub {
+    -webkit-animation: spurtSubIn 0.3s ease-out 0.28s both;
+    animation: spurtSubIn 0.3s ease-out 0.28s both;
+  }
+  @keyframes spurtSubIn {
+    0% { opacity: 0; transform: translateY(10px) scale(0.8); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
   }
 
   /* ---------- v5: PPL 특수버프 미니 컷인 (v15.29: 1.0초 · 배경만 반투명 rgba 0.70~0.78 · 글씨 선명 · 게임 일시정지 없음 · v15.11: 필드 중앙 중간 황금 크기 대각 밴드 · v15.13: 사진+문구에 딱 맞는 콤팩트 폭 + 제자리 파스텔 페이드/팝) ---------- */
@@ -3030,7 +3208,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.41</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.42</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3210,8 +3388,17 @@
         <canvas id="game-canvas"></canvas>
         <!-- v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 경고 띠 (1.2초 · 포인터 통과) -->
         <div class="kid-alert" id="kid-alert" hidden aria-hidden="true"><span id="kid-alert-text">🚨 "엄마~!" 아이가 달려온다! 막아라!</span></div>
-        <!-- v15.41: 👑 파이널 올인 러시 — 막판 15초(75초) 진입 1회 반투명 배너 (1.2초 표시 후 자동 페이드 · 포인터 통과) -->
-        <div class="spurt-banner" id="spurt-banner" hidden aria-hidden="true"><span id="spurt-banner-text">👑 파이널 올인 러시! 막판 15초 점수 ×1.5!</span></div>
+        <!-- v15.42: 👑 파이널 올인 러시 ×1.5 필살기급 컷인 — 막판 15초(75초) 진입 1회 · 반투명(뒤 게임·총알 비침) · 약 1.2초 표시 후 자동 페이드 · 포인터 통과 -->
+        <div class="spurt-cutin" id="spurt-cutin" hidden aria-hidden="true">
+          <div class="spurt-flash" aria-hidden="true"></div>
+          <div class="spurt-rays" id="spurt-rays" aria-hidden="true"></div>
+          <div class="spurt-band" id="spurt-band">
+            <div class="spurt-streaks" aria-hidden="true"></div>
+            <div class="spurt-title" id="spurt-title">👑 파이널 올인 러쉬</div>
+            <div class="spurt-score" id="spurt-score"><span class="spurt-score-word">점수</span><span class="spurt-x" id="spurt-x" data-text="×1.5">×1.5</span><span class="spurt-score-word">배</span></div>
+            <div class="spurt-sub" id="spurt-sub">막판 15초!</div>
+          </div>
+        </div>
         <!-- v14: 엄마 경고 컷인 — v15.11: 필드 가운데에 뜨는 중간 황금 크기 가로 슬림 경고 카드 (1.15초, 게임 일시정지 X, pointer-events: none) -->
         <div class="mom-cutin" id="mom-cutin" hidden aria-hidden="true">
           <div class="mom-cutin-vig" id="mom-cutin-vig" aria-hidden="true"></div>
@@ -3329,7 +3516,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.41';
+  var APP_VERSION = 'v15.42';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -3431,6 +3618,8 @@
   var MOB_SPAWN_MIN = 0.85, MOB_SPAWN_MAX = 1.25;  // v15.19: 적 몹 등장 간격 1.4~2.1 → 0.85~1.25초 (약 -46% 단축) — 1단계부터 경쾌하게, 스테이지가 오를수록 더 짧아진다
   var MOB_MAX_ACTIVE = 5;                           // v15.19: 동시 활성 적 몹 최대 4기 → 5기 (1단계부터 5기)
   var MOB_BOSS_MAX_ACTIVE = 4;                      // v15.19: 보스전 3기 → 4기
+  var FINALE_MAX_ACTIVE = 7;                        // v15.42: 6단계 파이널 올인 러쉬 전용 — 동시 활성 일반 몹 상한 5 → 7기 (몹 밀도 +40%에 맞춰 자연 증량)
+  var FINALE_BOSS_MAX_ACTIVE = 5;                   // v15.42: 6단계 파이널 올인 러쉬 보스전 — 동시 활성 일반 몹 상한 4 → 5기
   var MOB_FIRST_DELAY = 0.35;                       // v15.19: 게임 시작 후 첫 몹 등장 지연(초) — 0.55 → 0.35 (0.3~0.5초 이내 · 시작하자마자 팡팡)
   var MOB_OPENING_BURST = 3;                        // v15.19: 게임 시작 첫 스폰 때 한꺼번에 3기 동시 등장 (스테이지 1 시작 직후 2~3기)
   var MOB_ZONE_TOP = 0.16, MOB_ZONE_BOTTOM = 0.48;  // 적 몹이 배회하는 화면 상단~중단 구간(비율) — 아래로 돌진하지 않는다!
@@ -3475,7 +3664,7 @@
       buffMin: 5.1, buffMax: 7.5, bulletMin: 4.8, bulletMax: 7.6, scoreMult: 1.72 },
     { id: 'finale', label: '👑 파이널 올인 러시!', toast: '👑 6단계 파이널 올인 러시! 마지막 15초 총력전!',
       from: 75, speed: 2.45, ramp: 0.022,
-      spawnMin: 0.70, spawnMax: 0.98, wave2: 0.42, wave3: 0.18,
+      spawnMin: 0.48, spawnMax: 0.68, wave2: 0.55, wave3: 0.30, // v15.42: 6단계 파이널 올인 러쉬 몹 스폰 밀도 +40% (0.70·0.98·0.42·0.18 → 0.48·0.68·0.55·0.30)
       zigAmp: [38, 60], zigFreq: [2.6, 3.4], bounceV: [140, 190], burstDelay: [0.38, 0.52], burstMult: 1.7,
       buffMin: 5.3, buffMax: 7.8, bulletMin: 4.5, bulletMax: 7.0, scoreMult: 1.95 }
   ];
@@ -3657,7 +3846,8 @@
   var FEVER_MULT_LV = [2, 2.5, 3];           // v15.30: [1.5, 2, 3] → [2, 2.5, 3] — Lv1 ×2 · Lv2 ×2.5 · Lv3 MAX ×3 (모든 점수 획득에 곱해진다 · withFever Math.round 정수)
   var LAST_SPURT_TIME = 15;                  // v15.41: 👑 파이널 올인 러시(라스트 스퍼트) — 남은 시간 15초 이하(DURATION - G.elapsed <= 15 · elapsed >= 75초 · 6단계 진입과 동시) 발동
   var LAST_SPURT_MULT = 1.5;                 // v15.41: 👑 파이널 올인 러시 — 모든 획득 점수 ×1.5 (우정한우 피버 배율과 중첩 · Math.round 정수)
-  var SPURT_BANNER_TIME = 1.2;               // v15.41: 파이널 올인 러시 진입 배너 표시 시간(초) — 1.2초 후 자동 페이드
+  var SPURT_CUTIN_TIME = 1.2;                // v15.42: 파이널 올인 러시 ×1.5 컷인 표시 시간(초) — 1.2초 후 자동 페이드
+  var SPURT_FREEZE_TIME = 1.0;               // v15.42: 컷인 히트스톱 — 75초 진입 순간 게임 진행(elapsed·몹·총알·보스·피격)을 1.0초 멈춤 (90초 플레이 시간에서 깎지 않음)
   var MEETING_HEAL_LV = [4, 5, 7];           // v15.41 육진대 모임: 동료 아빠 합류(최대 4명) + 엄마 휴식 게이지 회복 — Lv1 +4% · Lv2 +5% · Lv3 MAX +7% (v15.33 3/4/6 → 각 +1%p)
   var HANWOO_HEAL_LV = [4, 5, 7];            // v15.41 우정한우육가공: 획득 즉시 엄마 휴식 게이지 회복 — Lv1 +4% · Lv2 +5% · Lv3 MAX +7% (모임과 동일 · v15.33 3/4/6 → 각 +1%p)
   var KIMCHIPS_HEART_LV = [10, 14, 18];      // 김칩스: 하트 10/14/18뎀 (하트 공격 강화 전용 · v15.19 5.5/6.5/8.0초)
@@ -3895,17 +4085,18 @@
   // v15.25: 보스 HP +25% — 960/1,440/1,850 → 1,200/1,800/2,300 (금방 죽더라는 피드백)
   // v15.27: 보스 HP +25% — 1,200/1,800/2,300 → 1,500/2,250/2,900 · 격파 엄마 회복 gaugeHeal 8/10/12 → 4/5/6
   // v15.28: 보스 3마리 전부 동일 값으로 통일 — maxHp 2500 / reward 12000 / rewardText '12,000' / gaugeHeal 0 (격파 엄마 회복 삭제)
+  // v15.42: 보스 격파 회복 재도입 — 3마리 전부 gaugeHeal 0 → 5 (엄마 휴식 +5% · maxHp 2500 · reward 12000 · rewardText '12,000' 통일 그대로 · 격파 팝업 '엄마 휴식 +5% · 콤보 +N!' 자동 표시 · 100% 클램프)
   // 어떤 보스가 어느 슬롯에 배치되어도 난이도·보상은 이 슬롯 값으로 통일된다.
   var BOSS_SEQ = [
-    { warningAt: 24.5, enterAt: 25.0, maxHp: 2500, reward: 12000, rewardText: '12,000', gaugeHeal: 0, comboBonus: 5,
+    { warningAt: 24.5, enterAt: 25.0, maxHp: 2500, reward: 12000, rewardText: '12,000', gaugeHeal: 5, comboBonus: 5,
       reflectDmg: 45, ramDmg: 18, ramTick: 0.16, fireMin: 1.35, fireMax: 1.7, volley: [2, 3],
       shotSpeed: 215, spread: 0.34, lifeMax: 15,
       warnPrefix: '🚨 WARNING! ', warnPre: '', warnSuffix: ' 등장!', momFlash: false },
-    { warningAt: 49.5, enterAt: 50.0, maxHp: 2500, reward: 12000, rewardText: '12,000', gaugeHeal: 0, comboBonus: 8,
+    { warningAt: 49.5, enterAt: 50.0, maxHp: 2500, reward: 12000, rewardText: '12,000', gaugeHeal: 5, comboBonus: 8,
       reflectDmg: 52, ramDmg: 22, ramTick: 0.15, fireMin: 1.65, fireMax: 2.05, volley: [2, 3],
       shotSpeed: 220, spread: 0.42, lifeMax: 15,
       warnPrefix: '🚨 WARNING! ', warnPre: '보스 2 · ', warnSuffix: '!', momFlash: true },
-    { warningAt: 74.5, enterAt: 75.0, maxHp: 2500, reward: 12000, rewardText: '12,000', gaugeHeal: 0, comboBonus: 10,
+    { warningAt: 74.5, enterAt: 75.0, maxHp: 2500, reward: 12000, rewardText: '12,000', gaugeHeal: 5, comboBonus: 10,
       reflectDmg: 58, ramDmg: 24, ramTick: 0.14, fireMin: 1.7, fireMax: 2.1, volley: [2, 3],
       shotSpeed: 225, spread: 0.5, lifeMax: 15,
       warnPrefix: '🌙 WARNING! ', warnPre: '최종 보스 · ', warnSuffix: '!', momFlash: true }
@@ -4007,9 +4198,9 @@
   // v15.1: "엄마~!" 달려가는 아이 경고 띠 · 필살기 안내(스크린리더용)
   var kidAlert = $('kid-alert');
   var kidAlertText = $('kid-alert-text');
-  // v15.41: 👑 파이널 올인 러시 — 상단 타이머 옆 ×1.5 뱃지 · 75초 진입 배너
+  // v15.42: 👑 파이널 올인 러시 — 상단 타이머 옆 ×1.5 뱃지 · 75초 진입 필살기급 컷인
   var spurtChip = $('spurt-chip');
-  var spurtBanner = $('spurt-banner');
+  var spurtCutin = $('spurt-cutin');
   var ultHint = $('ult-hint');
   var wrap = $('field-wrap');
   var canvas = $('game-canvas');
@@ -4846,8 +5037,9 @@
     explosions: [],
     buffLv: { hanwoo: 0, kimchips: 0, soothal: 0, sweatshirt: 0, meeting: 0 },
     feverT: 0, // v15.14: 우정한우 피버(점수 2배) 남은 시간(초) — 다른 버프 타이머와 완전히 독립
-    spurtShown: false, // v15.41: 👑 파이널 올인 러시 75초 진입 배너 1회만 표시하기 위한 플래그
-    spurtBannerT: 0,   // v15.41: 파이널 올인 러시 배너 남은 표시 시간(초)
+    spurtShown: false, // v15.41: 👑 파이널 올인 러시 75초 진입 컷인 1회만 표시하기 위한 플래그
+    spurtCutinT: 0,    // v15.42: 파이널 올인 러시 컷인 남은 표시 시간(초)
+    spurtFreezeT: 0,   // v15.42: 파이널 올인 러시 컷인 히트스톱 남은 시간(초) — 1.0초 동안 게임 진행 정지
     hitInv: 0,
     autoShots: [],
     autoShotT: 0,
@@ -5537,9 +5729,9 @@
     G.goldSpawned = GOLD_BOX_TIMES.map(function () { return false; }); // v15.16: 황금 택배 상자 스폰 기록 초기화
     G.goldKills = 0;
     hideKidAlert();
-    // v15.41: 👑 파이널 올인 러시 초기화 (판마다 75초 진입 배너 1회 다시 · 뱃지 끄기)
+    // v15.42: 👑 파이널 올인 러시 초기화 (판마다 75초 진입 컷인 1회 다시 · 뱃지 끄기)
     G.spurtShown = false;
-    hideLastSpurtBanner();
+    hideLastSpurtCutin();
     spurtChipOn = null;
     updateLastSpurtUI();
     G.dad.x = G.W / 2;
@@ -5622,7 +5814,8 @@
       G.bgFade = (idx === 0 || !G.bgPrev) ? 1 : 0;
     }
     if (withSound) playStage(idx);
-    showStageToast(STAGES[idx].toast);
+    // v15.42: 6단계 파이널 올인 러시는 같은 순간 ×1.5 컷인이 뜨므로 일반 토스트는 중복 표시하지 않는다
+    if (!(idx === STAGES.length - 1 && G.spurtShown)) showStageToast(STAGES[idx].toast);
     updateUltHint(); // v15.1: 단계별 필살기 충전량 안내 갱신 (4~6단계 후반 1.5배)
   }
 
@@ -5914,13 +6107,23 @@
       updateUltSequence(dt);
       return;
     }
+    // ---- v15.42: 👑 파이널 올인 러쉬 ×1.5 컷인 히트스톱 — 1.0초 동안 게임 진행(G.elapsed·몹·총알·보스·타이머·피격)을 멈추고 컷인만 재생 ----
+    //   (G.elapsed를 멈추므로 1.0초가 90초 플레이 시간에서 깎이지 않고, 종료 후 컷인 페이드아웃과 함께 마지막 15초 본전 재개)
+    if (G.spurtFreezeT > 0) {
+      G.spurtFreezeT = Math.max(0, G.spurtFreezeT - dt);
+      if (G.spurtCutinT > 0) {
+        G.spurtCutinT -= dt;
+        if (G.spurtCutinT <= 0) hideLastSpurtCutin();
+      }
+      return;
+    }
 
     G.elapsed += dt;
     tickSplash(dt); // v14: 게임 중에도 스플래시 타이머가 남아 있으면 자동 종료
-    // v15.41: 👑 파이널 올인 러시 — 남은 시간 15초 이하(75초) 진입 순간 1회만 배너 연출 (점수 ×1.5는 lastSpurtMult가 상시 판정)
+    // v15.42: 👑 파이널 올인 러시 — 남은 시간 15초 이하(75초) 진입 순간 1회만 필살기급 컷인 연출 (점수 ×1.5는 lastSpurtMult가 상시 판정)
     if (!G.spurtShown && (DURATION - G.elapsed) <= LAST_SPURT_TIME) {
       G.spurtShown = true;
-      showLastSpurtBanner();
+      showLastSpurtCutin();
     }
     // v9: 배경 크로스페이드 진행(0.8초)
     if (G.bgFade < 1) G.bgFade = Math.min(1, G.bgFade + dt / BG_FADE_TIME);
@@ -5978,10 +6181,10 @@
       G.pplT -= dt;
       if (G.pplT <= 0) hidePplCutin();
     }
-    // v15.41: 👑 파이널 올인 러시 배너 — 1.2초 뒤 자동 페이드
-    if (G.spurtBannerT > 0) {
-      G.spurtBannerT -= dt;
-      if (G.spurtBannerT <= 0) hideLastSpurtBanner();
+    // v15.42: 👑 파이널 올인 러시 ×1.5 컷인 — 1.2초 뒤 자동 페이드
+    if (G.spurtCutinT > 0) {
+      G.spurtCutinT -= dt;
+      if (G.spurtCutinT <= 0) hideLastSpurtCutin();
     }
 
     // ---- v15.8: 적 몹 등장 타이머 (동시 활성 1~3기 · 보스전엔 2기) ----
@@ -5994,14 +6197,25 @@
       }
       var bossOn = !!(G.boss && (G.boss.state === 'fight' || G.boss.state === 'enter'));
       var cap = bossOn ? MOB_BOSS_MAX_ACTIVE : MOB_MAX_ACTIVE;
+      // v15.42: 6단계 파이널 올인 러쉬 — 몹 밀도 상향에 맞춰 화면 동시 활성 상한도 확대 (일반 5→7 · 보스전 4→5)
+      if (G.stageIndex === STAGES.length - 1) cap = bossOn ? FINALE_BOSS_MAX_ACTIVE : FINALE_MAX_ACTIVE;
       // v15.19: 게임 시작 직후 첫 스폰은 openingBurst기(3기)를 한꺼번에 팡팡! (그 다음부터는 1기씩 · 상한 cap 준수)
       var burst = G.openingBurst > 0 ? G.openingBurst : 1;
       G.openingBurst = 0;
       for (var sp = 0; sp < burst && activeMobs < cap; sp++) { spawnMob(); activeMobs++; }
-      var mobGap = (MOB_SPAWN_MIN + Math.random() * (MOB_SPAWN_MAX - MOB_SPAWN_MIN)) * (1 - 0.07 * (G.stageIndex < 0 ? 0 : G.stageIndex));
-      if (isLateBulletStage()) mobGap *= LATE_BULLET_SPAWN_MULT;
-      if (bossOn) mobGap *= 1.6;
-      G.spawnTimer = Math.max(0.7, mobGap);
+      var mobGap;
+      var gapFloor = 0.7;
+      if (G.stageIndex === STAGES.length - 1) {
+        // v15.42: 6단계 파이널 올인 러쉬 전용 — 일반 몹 스폰 간격을 STAGES[5].spawnMin~spawnMax(0.48~0.68초)로 직접 사용 (기존 0.70초 고정·보스전 ×1.6 완화 없이 +40% 밀도)
+        var finSt = STAGES[STAGES.length - 1];
+        mobGap = finSt.spawnMin + Math.random() * (finSt.spawnMax - finSt.spawnMin);
+        gapFloor = finSt.spawnMin;
+      } else {
+        mobGap = (MOB_SPAWN_MIN + Math.random() * (MOB_SPAWN_MAX - MOB_SPAWN_MIN)) * (1 - 0.07 * (G.stageIndex < 0 ? 0 : G.stageIndex));
+        if (isLateBulletStage()) mobGap *= LATE_BULLET_SPAWN_MULT;
+        if (bossOn) mobGap *= 1.6;
+      }
+      G.spawnTimer = Math.max(gapFloor, mobGap);
     }
 
     // ---- v15.16: 📦 황금 택배 상자 레어 보너스 몹 — 18 / 42 / 68초에 한 번씩 (한 판 최대 3회) ----
@@ -7417,6 +7631,7 @@
   function tryUlt() {
     if (!G.running) return;
     if (G.ultActive) return;
+    if (G.spurtFreezeT > 0) return; // v15.42: 파이널 올인 러쉬 컷인 히트스톱(1.0초) 중에는 필살기 발동을 막아 컷인 이중 겹침·상태 꼬임 방지
     if (G.ult < ULT_MAX) {
       if (btnUlt) {
         btnUlt.classList.remove('nudge');
@@ -9196,7 +9411,7 @@
     // v15.1: 후반(4~6단계) 보스 격파 보너스 — 필살기 게이지 +6% (초반 1~3단계는 기존 그대로 0)
     var bossUltBonus = ultGainBoss();
     if (bossUltBonus > 0) addUlt(bossUltBonus);
-    addPopup(G.W / 2, Math.min(G.H * 0.70, b.y + b.h * 0.66), (def.gaugeHeal > 0 ? ('엄마 휴식 +' + def.gaugeHeal + '% · ') : '') + '콤보 +' + def.comboBonus + '!' + (bossUltBonus > 0 ? (' · 필살기 +' + bossUltBonus + '%') : ''), '#1D63DC', 16); // v15.28: 보스 격파 회복 삭제(gaugeHeal 0) — '+0%' 팝업 안 뜨게 회복 문구 조건부
+    addPopup(G.W / 2, Math.min(G.H * 0.70, b.y + b.h * 0.66), (def.gaugeHeal > 0 ? ('엄마 휴식 +' + def.gaugeHeal + '% · ') : '') + '콤보 +' + def.comboBonus + '!' + (bossUltBonus > 0 ? (' · 필살기 +' + bossUltBonus + '%') : ''), '#1D63DC', 16); // v15.42: gaugeHeal 5 → '엄마 휴식 +5% · ' 문구가 자동으로 붙는다 (gaugeHeal > 0일 때만 표시하는 조건부 로직 그대로)
     bossChainBlasts(b); // v15.16: 12단 연쇄 폭발 큐 (0.00 ~ 2.92초)
     playBossExplode(b.deathTheme); // v15.16: 3.10초 럼블 + 11연발 폭발 + 테마 효과음 + 2.92초 피날레 대폭발·승리 팡파레
     try { if (navigator.vibrate) navigator.vibrate([30, 40, 80, 60, 120]); } catch (e) {}
@@ -9433,7 +9648,7 @@
     }
     if (hudScore) hudScore.classList.toggle('fever', on);
   }
-  // v15.41: 👑 파이널 올인 러시 UI — 상단 타이머 옆 ×1.5 뱃지(남은 15초 동안 유지) · 75초 진입 시 1회 반투명 배너 1.2초
+  // v15.42: 👑 파이널 올인 러시 UI — 상단 타이머 옆 ×1.5 뱃지(남은 15초 동안 유지) · 75초 진입 시 1회 필살기급 컷인 1.2초
   var spurtChipOn = null; // null = 아직 미동기화 · true/false = 현재 표시 상태
   function updateLastSpurtUI() {
     var on = lastSpurtActive();
@@ -9442,23 +9657,35 @@
     if (spurtChip) spurtChip.hidden = !on;
     if (hudTime) hudTime.classList.toggle('spurt', on);
   }
-  function showLastSpurtBanner() {
-    if (spurtBanner) {
-      spurtBanner.hidden = false;
-      spurtBanner.classList.remove('show');
-      void spurtBanner.offsetWidth;
-      spurtBanner.classList.add('show');
+  // v15.42: 👑 파이널 올인 러시 ×1.5 필살기급 컷인 — 75초 진입 1회 · 반투명(뒤 게임·총알 비침) · 1.2초 표시 후 자동 페이드 · 포인터 통과
+  function showLastSpurtCutin() {
+    if (spurtCutin) {
+      spurtCutin.hidden = false;
+      spurtCutin.classList.remove('is-show');
+      void spurtCutin.offsetWidth;
+      spurtCutin.classList.add('is-show');
     }
-    G.spurtBannerT = SPURT_BANNER_TIME;
-    beep(660, 0.08, 'triangle', 0.07, 0, 990);
-    beep(990, 0.14, 'triangle', 0.07, 0.09, 1320);
+    // v15.42: 75초 컷인 순간엔 6단계 일반 토스트(stage-toast)를 내려 중복 연출을 깔끔하게 정돈 (enterStage에서도 finale 토스트 스킵)
+    if (stageToast && !stageToast.hidden) {
+      stageToast.hidden = true;
+      stageToast.classList.remove('show');
+      G.toastTimer = 0;
+    }
+    G.spurtCutinT = SPURT_CUTIN_TIME;
+    G.spurtFreezeT = SPURT_FREEZE_TIME; // v15.42: 1.0초 히트스톱 — 컷인 동안 게임 진행 정지 (update 상단 프리즈 분기)
+    // v15.42: 짧은 상승 팡파르 비프 (도-미-솔-도→미 · 음소거 시 beep→getAC가 null이라 자동 무음)
+    beep(523, 0.08, 'triangle', 0.08, 0);
+    beep(659, 0.08, 'triangle', 0.08, 0.075);
+    beep(784, 0.09, 'triangle', 0.09, 0.15);
+    beep(1047, 0.22, 'triangle', 0.10, 0.235, 1568);
   }
-  function hideLastSpurtBanner() {
-    if (spurtBanner) {
-      spurtBanner.hidden = true;
-      spurtBanner.classList.remove('show');
+  function hideLastSpurtCutin() {
+    if (spurtCutin) {
+      spurtCutin.hidden = true;
+      spurtCutin.classList.remove('is-show');
     }
-    G.spurtBannerT = 0;
+    G.spurtCutinT = 0;
+    G.spurtFreezeT = 0;
   }
   function updateGaugeUI() {
     var g = Math.max(0, Math.min(100, G.gauge));
@@ -12549,7 +12776,7 @@
     hidePplCutin();
     hideMomCutin();
     hideKidAlert(); // v15.1: "엄마~!" 돌발 이벤트 경고 띠도 함께 정리
-    hideLastSpurtBanner(); // v15.41: 👑 파이널 올인 러시 배너·뱃지도 함께 정리
+    hideLastSpurtCutin(); // v15.42: 👑 파이널 올인 러시 ×1.5 컷인·뱃지도 함께 정리
     if (spurtChip) spurtChip.hidden = true;
     if (hudTime) hudTime.classList.remove('spurt');
     spurtChipOn = false;
