@@ -355,6 +355,10 @@
    *           ① LOADING_PPL_BUY[1·2·3·4·5].buyUrl을 모두 https://m.smartstore.naver.com/mini-doudou/products/13920270273 으로 설정 — 모든 PPL 슬라이드에서 '🛒 구경하기 / 바로 구매하기' 클릭 시 target="_blank" rel="noopener" 새 창 열림(빈 값 토스트 없음)
    *           ② 슬라이드 0(핵심 팁 카드)은 null 그대로 → 버튼 숨김 · 3곳 손가락 순환은 .has-buy로 1~5 그대로
    *           ③ 다른 로직/수치/UI 전부 불변 · 스플래시 버전 배지 v15.55
+   *    v15.56: ↕️ 로딩 PPL 사진 간격 조정 + 로딩 화면 6.0초!
+   *           ① 로딩 PPL 슬라이드(1~5)를 아래로 96px 예약(margin-bottom)한 컨테이너로 바꾸고, 프레임을 aspect-ratio + 100cqh 기반 width:min(100%, 100cqh×비율)로 축소 — 폰(360×640·390×680·390×700·390×844)·태블릿(768×1024)·PC(1280×800·1440×900) 어디서든 사진 하단 ↔ 구매 버튼 상단 최소 39px 여백 · 사진 상단 잘림 0 · 겹침 0 · 슬라이드 0(핵심 팁 카드)은 그대로
+   *           ② 로딩 화면 자동 전환 LOADING_TIP_TIME 5.0 → 6.0초 (게이지 0→100% 선형·2.2초 TIP 교체·3곳 손가락 5.1초 순환 그대로 → 6.0초 안에 구매→카페→카톡 한 바퀴 + 마지막 0.9초 여유)
+   *           ③ 다른 로직/수치/UI/링크/애니메이션 전부 불변 · 스플래시 버전 배지 v15.56
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -1207,7 +1211,7 @@
     100% { opacity: 1; transform: translateY(0); }
   }
 
-  /* ---------- v15.7: 시작하기 → 5.0초(v15.18) 로딩중... 미니 튜토리얼 (#screen-loading-tip) ----------
+  /* ---------- v15.7: 시작하기 → 6.0초(v15.56 · v15.18 5.0초) 로딩중... 미니 튜토리얼 (#screen-loading-tip) ----------
      v15.18: 4종 풀(핵심 팁 카드 + loading_ppl_1~3.jpg) 매 판 랜덤 1장(연속 중복 방지) · 5.0초 · 중간 스킵 불가 · 0→100% 선형 진행 바 ---------- */
   #screen-loading-tip {
     background:
@@ -1215,7 +1219,7 @@
       radial-gradient(circle at 8% 96%, rgba(205, 242, 224, 0.7) 0%, rgba(205, 242, 224, 0) 44%),
       linear-gradient(180deg, #FFF6E6 0%, #F3F9FF 58%, #E6F3FF 100%);
     overflow: hidden;
-    cursor: default; /* v15.11: 중간 스킵 불가 — 5.0초 끝까지 표시 */
+    cursor: default; /* v15.11: 중간 스킵 불가 — 6.0초(v15.56) 끝까지 표시 */
     -webkit-tap-highlight-color: transparent;
   }
   .loading-tip-inner {
@@ -1251,6 +1255,14 @@
     max-height: 100%;
   }
   .lt-photo-frame { position: relative; }
+  /* v15.56: 로딩 PPL 슬라이드(1~5) 사진 ↔ 구매 버튼 여유 간격 — 슬라이드에 아래 여백 96px를 예약하고(size 컨테이너),
+     프레임 폭을 min(100%, 100cqh × 이미지 비율)로 잡아 짧은 폰·태블릿·PC에서도 사진이 위로 살짝 올라가며 비율 그대로 줄어든다(상단 잘림 0 · 겹침 0) */
+  .lt-slide-photo.is-on { container-type: size; margin-bottom: 96px; }
+  .lt-slide-photo .lt-photo-frame { width: min(100%, calc(100cqh * 0.75)); aspect-ratio: 720 / 960; }
+  #lt-slide-2 .lt-photo-frame { width: min(100%, calc(100cqh * 0.893300)); aspect-ratio: 720 / 806; }
+  #lt-slide-3 .lt-photo-frame { width: min(100%, calc(100cqh * 0.941176)); aspect-ratio: 720 / 765; }
+  #lt-slide-4 .lt-photo-frame { width: min(100%, calc(100cqh * 1.269841)); aspect-ratio: 720 / 567; }
+  .lt-slide-photo .lt-photo { width: 100%; height: 100%; max-height: none; object-fit: cover; }
   /* v15.18 #5: 사진 위에서도 확 눈에 띄는 진한 반투명 캡션 배너 (굵은 흰 글씨 + 그림자) */
   .lt-caption {
     position: absolute;
@@ -3866,15 +3878,15 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.55</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.56</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
-  <!-- ================= v15.7: 시작하기 → 5.0초(v15.18) 로딩중... 미니 튜토리얼 (#screen-loading-tip) =================
+  <!-- ================= v15.7: 시작하기 → 6.0초(v15.56) 로딩중... 미니 튜토리얼 (#screen-loading-tip) =================
        v15.18: 4종 풀 매 판 랜덤 1장(연속 중복 방지) — #1 핵심 팁 카드(PPL 5종 + 필살기) · #2 loading_ppl_1.jpg(육진대 소모임 준비중!) ·
        #3 loading_ppl_2.jpg(2026 육진대 1년 누적) · #4 loading_ppl_3.jpg(미니두두 × 육진대 커플 맨투맨)
-       하단 진한 반투명 독: '로딩 중… N%' + 0→100% 선형(5.0초) 두꺼운 진행 바 + '육진대 바로가기' 카페 링크 배지(v15.52) · 중간 스킵 불가 -->
+       하단 진한 반투명 독: '로딩 중… N%' + 0→100% 선형(6.0초) 두꺼운 진행 바 + '육진대 바로가기' 카페 링크 배지(v15.52) · 중간 스킵 불가 -->
   <section id="screen-loading-tip" class="screen loading-tip" aria-label="로딩 중… 잠시 후 자동으로 시작됩니다">
     <div class="loading-tip-inner">
       <div class="lt-slide lt-slide-tip is-on" id="lt-slide-0">
@@ -4236,10 +4248,11 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.55';
+  var APP_VERSION = 'v15.56';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
-  var LOADING_TIP_TIME = 5.0;
+  // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
+  var LOADING_TIP_TIME = 6.0;
   // v15.5: 지역 7개 — 부울경 삭제 → 충청 · 전라 · 경상 추가 (기존 저장값 '부울경'은 normalizeRegion에서 '경상'으로 자동 매핑)
   var REGIONS = ['서울', '경기북부·인천', '경기남부', '강원', '충청', '전라', '경상'];
   var REGION_ALIAS = { '부울경': '경상' };
@@ -6009,7 +6022,7 @@
   //  - 시작하기를 누르면 곧바로 게임이 아니라 3.0초 동안 스페셜 PPL 버프 5종 · 필살기 안내를 보여준 뒤 자동으로 startGame()
   //  - 90초 타이머는 로딩이 끝나고 initGame()이 불릴 때 시작 → 로딩 3초가 게임 시간에서 깎이지 않는다!
   //  - v15.11: 중간 스킵 불가 — 탭/클릭/키보드 건너뛰기 없이 3.0초 끝까지 본 뒤 자동 startGame · 진행 바는 0→100% 부드럽게(매 프레임 transform scaleX + setTimeout 안전 마감)
-  // v15.18: 진행 바 · '로딩 중… N%' 문구를 LOAD_TIP.t / LOADING_TIP_TIME(5.0초) 하나로 선형 동기화 (CSS transition/animation 없음)
+  // v15.18: 진행 바 · '로딩 중… N%' 문구를 LOAD_TIP.t / LOADING_TIP_TIME(6.0초 · v15.56) 하나로 선형 동기화 (CSS transition/animation 없음)
   function updateLoadingTipUI() {
     var p = Math.max(0, Math.min(1, (LOAD_TIP.t || 0) / LOADING_TIP_TIME));
     if (loadingTipFill) loadingTipFill.style.transform = 'scaleX(' + p.toFixed(4) + ')';
@@ -6087,7 +6100,7 @@
   function tickLoadingTip(dt) {
     if (!LOAD_TIP.active) return;
     LOAD_TIP.t += (dt || 0);
-    // v15.51: 2.2초마다 로딩 하단 TIP 부드럽게 교체 (5.0초 로딩 끝 무렵에는 새 TIP이 잘리지 않게 교체 중단)
+    // v15.51: 2.2초마다 로딩 하단 TIP 부드럽게 교체 (6.0초 로딩 끝 무렵에는 새 TIP이 잘리지 않게 교체 중단)
     if (LOAD_TIP.t >= LOAD_TIP.tipNext) {
       LOAD_TIP.tipNext += LOADING_TIP_PERIOD;
       if (LOAD_TIP.tipNext <= LOADING_TIP_TIME - 0.35) {
