@@ -303,6 +303,10 @@
    *           ③ 동시 활성 일반 몹 상한 확대 — STAGES.maxActive / bossMaxActive: 1단계 6/4 · 2단계 6/5 · 3단계 7/5 · 4단계 7/5 · 5단계 7/5 (6단계는 기존 FINALE 7/5 그대로) · 황금 택배 상자 제외 규칙 그대로
    *           ④ 적 총알 피격 데미지 -1%p 추가 완화 (몹이 많아진 데 따른 사용자 요청) — BULLET pellet 8→7 · ring 9→8 · missile 10→9 · bomb 11→10 · BOSS_SHOT_DMG 8→7 · BOSS_BARRAGE_DMG 6→5
    *           ⑤ 그 외 게임 로직/수치(v15.44 보스 HP 2300/2300/2200 · 상단 미니 배지 · 스피커 제거, v15.42 파이널 컷인·프리즈·보스 +5% 회복, 모임 1명 남기기, 회복 [4,5,7], 설명서 등) 전부 그대로 · 스플래시 버전 배지 v15.45
+   *    v15.46: 🛡️ 피격 데미지 추가 완화 + 보스 HP 하향!
+   *           ① 몹 총알 BULLET pellet 7→5 · ring 8→6 · missile 9→7 · bomb 10→8 · 보스 일반 탄막 BOSS_SHOT_DMG 7→5 · 보스 마지막 발악 BOSS_BARRAGE_DMG 5→4
+   *           ② 보스 HP 하향 — BOSS_SEQ maxHp 2300/2300/2200 → 1900/1900/1800 (1·2번째 1900 · 파이널 보스 1800) · reward 12000 · rewardText '12,000' · gaugeHeal 5 그대로
+   *           ③ 그 외 게임 로직/수치(v15.45 1~5단계 몹 밀도·상한, v15.44 상단 미니 배지·스피커 제거, v15.42 파이널 컷인·프리즈·보스 +5% 회복, 모임 1명 남기기, 회복 [4,5,7], 설명서 등) 전부 그대로 · 스플래시 버전 배지 v15.46
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -3246,7 +3250,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.45</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.46</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3558,7 +3562,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.45';
+  var APP_VERSION = 'v15.46';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -3583,7 +3587,7 @@
   //   · 쏴야 할 것 = 적 몹 4종: 화면 상단~중단(y 16~48%)에 등장해 천천히 좌우/물결/호버링하며 적 총알을 쏜다.
   //       아빠 탄을 맞힐 때마다 +10점 & 필살기 +0.45% · 격파 시 보너스 +200~600점 & 필살기 +3%(후반 ×1.5)!
   //   · 피해야 할 것 = 적 몹·보스가 쏘는 적 총알 1종(레드 원형 + 흰 점 — 클래식 아케이드 탄알).
-  //       맞으면 엄마 휴식 게이지만 -7/-8/-9/-10% (보스 탄막 -6%) — 상태이상 절대 0건!
+  //       맞으면 엄마 휴식 게이지만 -5/-6/-7/-8% (보스 탄막 -5%) — 상태이상 절대 0건!
   //   · 먹어야 할 것 = 하늘에서 천천히 내려오는 PPL 버프 5종(둥근 실사 사진 스티커 + 금빛 링)
   //   · 안아 막을 것 = "엄마~!" 달려오는 전신 아이
   //   적 몹 HP는 v15.10에서 35~40% 완화(칭얼 10 · 컨디션 24 · 급야근 44 · 고열 68 — 하트 7뎀 기준 2/4/7/10방) · 크기 ×0.85 · 버프 ×0.95 · 아빠 ×0.95
@@ -3651,12 +3655,13 @@
   //   v15.25: ⚖️ 적 총알 피해 +2%p 상향 — 맞으면 게이지 -10/-11/-12/-13% · 보스 탄막 -10% · 발악 -8%
   //   v15.43: ⚖️ 적 총알 피해 -2%p 완화 — 맞으면 게이지 -8/-9/-10/-11% · 보스 탄막 -8% · 발악 -6%
   //   v15.45: ⚖️ 몹 밀도 +35% 상승에 맞춘 적 총알 피해 -1%p 추가 완화 — 맞으면 게이지 -7/-8/-9/-10% · 보스 탄막 -7% · 발악 -5%
+  //   v15.46: ⚖️ 피격 데미지 추가 완화 + 보스 HP 하향 — 맞으면 게이지 -5/-6/-7/-8% · 보스 탄막 -5% · 발악 -4% · 보스 HP 1,900/1,900/1,800
   //   v15.10: 크기(반지름)는 약 28% 축소 — 보이는 원(r × 0.82)과 판정(r × 0.82)이 정확히 같은 BULLET_DRAW_MULT를 쓴다
   var BULLET = {
-    pellet:  { type: 'pellet',  name: '적 총알', dmg: 7,  speed: 195, r: 18.6 * BULLET_SIZE_MULT, score: 60,  color: '#FF6B00' },  // v15.43: 10 → 8 · v15.45: 8 → 7
-    ring:    { type: 'ring',    name: '적 총알', dmg: 8,  speed: 160, r: 19.5 * BULLET_SIZE_MULT, score: 80,  color: '#FF6B00' },  // v15.43: 11 → 9 · v15.45: 9 → 8
-    missile: { type: 'missile', name: '적 총알', dmg: 9,  speed: 180, r: 19.5 * BULLET_SIZE_MULT, score: 90,  color: '#FF6B00' },  // v15.43: 12 → 10 · v15.45: 10 → 9
-    bomb:    { type: 'bomb',    name: '적 총알', dmg: 10, speed: 145, r: 20.2 * BULLET_SIZE_MULT, score: 110, color: '#FF6B00' }   // v15.43: 13 → 11 · v15.45: 11 → 10
+    pellet:  { type: 'pellet',  name: '적 총알', dmg: 5,  speed: 195, r: 18.6 * BULLET_SIZE_MULT, score: 60,  color: '#FF6B00' },  // v15.43: 10 → 8 · v15.45: 8 → 7 · v15.46: 7 → 5
+    ring:    { type: 'ring',    name: '적 총알', dmg: 6,  speed: 160, r: 19.5 * BULLET_SIZE_MULT, score: 80,  color: '#FF6B00' },  // v15.43: 11 → 9 · v15.45: 9 → 8 · v15.46: 8 → 6
+    missile: { type: 'missile', name: '적 총알', dmg: 7,  speed: 180, r: 19.5 * BULLET_SIZE_MULT, score: 90,  color: '#FF6B00' },  // v15.43: 12 → 10 · v15.45: 10 → 9 · v15.46: 9 → 7
+    bomb:    { type: 'bomb',    name: '적 총알', dmg: 8,  speed: 145, r: 20.2 * BULLET_SIZE_MULT, score: 110, color: '#FF6B00' }   // v15.43: 13 → 11 · v15.45: 11 → 10 · v15.46: 10 → 8
   };
   // v15.8: 적 몹 운용 — 동시 활성 1~3기(보스전 2기) · 화면 상단~중단 배회 · 8~12초 체류 후 위로 퇴각
   // v15.45: 1~5단계 몹 스폰 간격도 STAGES[i].spawnMin~spawnMax를 직접 사용 (v15.19의 MOB_SPAWN_MIN/MAX 0.85~1.25 · 0.70초 하한 · 스테이지 감산 · 보스전 ×1.6 완화 · 후반 몹 스폰 ×0.82 제거)
@@ -3677,7 +3682,7 @@
   // v13: 1~2단계 기본 HP · 3~4단계 +10% · 5~6단계 +20% 소폭 상승
   var OBSTACLE_HP_STAGE_MULT = [1, 1, 1.1, 1.1, 1.2, 1.2];
   // v15.6: 보스 탄막 피격 데미지 — 한 곳 상수로 관리(-8% → -6%) · v15.14: -5% · v15.16: -7% · v15.19: -5% (밸런스 확정) · v15.21: -7% (적 총알 +2%p 상향) · v15.23: -8% · v15.25: -10%
-  var BOSS_SHOT_DMG = 7; // v15.43: 10 → 8 · v15.45: 8 → 7
+  var BOSS_SHOT_DMG = 5; // v15.43: 10 → 8 · v15.45: 8 → 7 · v15.46: 7 → 5
   // 90초 6단계 난이도 곡선 (0/15/30/45/60/75초)
   var STAGES = [
     { id: 'warmup', label: '🌱 워밍업', toast: '🌱 1단계 워밍업 — 몸풀기 시작!',
@@ -4130,17 +4135,18 @@
   // v15.28: 보스 3마리 전부 동일 값으로 통일 — maxHp 2500 / reward 12000 / rewardText '12,000' / gaugeHeal 0 (격파 엄마 회복 삭제)
   // v15.42: 보스 격파 회복 재도입 — 3마리 전부 gaugeHeal 0 → 5 (엄마 휴식 +5% · maxHp 2500 · reward 12000 · rewardText '12,000' 통일 그대로 · 격파 팝업 '엄마 휴식 +5% · 콤보 +N!' 자동 표시 · 100% 클램프)
   // v15.44: 보스 HP 소폭 하향 — BOSS_SEQ maxHp 2500/2500/2500 → 2300/2300/2200 (1·2번째 2300 · 파이널 보스 2200) · reward 12000 · rewardText '12,000' · gaugeHeal 5 그대로
+  // v15.46: 보스 HP 하향 — BOSS_SEQ maxHp 2300/2300/2200 → 1900/1900/1800 (1·2번째 1900 · 파이널 보스 1800) · reward 12000 · rewardText '12,000' · gaugeHeal 5 그대로
   // 어떤 보스가 어느 슬롯에 배치되어도 난이도·보상은 이 슬롯 값으로 통일된다.
   var BOSS_SEQ = [
-    { warningAt: 24.5, enterAt: 25.0, maxHp: 2300, reward: 12000, rewardText: '12,000', gaugeHeal: 5, comboBonus: 5,
+    { warningAt: 24.5, enterAt: 25.0, maxHp: 1900, reward: 12000, rewardText: '12,000', gaugeHeal: 5, comboBonus: 5,
       reflectDmg: 45, ramDmg: 18, ramTick: 0.16, fireMin: 1.35, fireMax: 1.7, volley: [2, 3],
       shotSpeed: 215, spread: 0.34, lifeMax: 15,
       warnPrefix: '🚨 WARNING! ', warnPre: '', warnSuffix: ' 등장!', momFlash: false },
-    { warningAt: 49.5, enterAt: 50.0, maxHp: 2300, reward: 12000, rewardText: '12,000', gaugeHeal: 5, comboBonus: 8,
+    { warningAt: 49.5, enterAt: 50.0, maxHp: 1900, reward: 12000, rewardText: '12,000', gaugeHeal: 5, comboBonus: 8,
       reflectDmg: 52, ramDmg: 22, ramTick: 0.15, fireMin: 1.65, fireMax: 2.05, volley: [2, 3],
       shotSpeed: 220, spread: 0.42, lifeMax: 15,
       warnPrefix: '🚨 WARNING! ', warnPre: '보스 2 · ', warnSuffix: '!', momFlash: true },
-    { warningAt: 74.5, enterAt: 75.0, maxHp: 2200, reward: 12000, rewardText: '12,000', gaugeHeal: 5, comboBonus: 10,
+    { warningAt: 74.5, enterAt: 75.0, maxHp: 1800, reward: 12000, rewardText: '12,000', gaugeHeal: 5, comboBonus: 10,
       reflectDmg: 58, ramDmg: 24, ramTick: 0.14, fireMin: 1.7, fireMax: 2.1, volley: [2, 3],
       shotSpeed: 225, spread: 0.5, lifeMax: 15,
       warnPrefix: '🌙 WARNING! ', warnPre: '최종 보스 · ', warnSuffix: '!', momFlash: true }
@@ -6533,7 +6539,7 @@
           applyBuff(it);
         }
       } else {
-        // v15.8: 적 총알은 요리조리 피해야 한다 — 맞으면 게이지만 -7/-8/-9/-10% (상태이상 0건)
+        // v15.8: 적 총알은 요리조리 피해야 한다 — 맞으면 게이지만 -5/-6/-7/-8% (상태이상 0건)
         // v15.10: 피격 판정 반지름 = drawEnemyBullet가 그리는 보이는 원 반지름(it.r × BULLET_DRAW_MULT)과 정확히 일치 — 억울한 피격 0!
         var reach = hitR + it.r * BULLET_DRAW_MULT;
         if (d2 <= reach * reach) {
@@ -8368,7 +8374,7 @@
           themeDyingTick(b);
         }
       }
-      // 마지막 발악 — 실제 피격 판정 레드 소형 탄(발악 탄 -5%) 3웨이브 (방사/부채 반 · 명확한 틈새!)
+      // 마지막 발악 — 실제 피격 판정 레드 소형 탄(발악 탄 -4%) 3웨이브 (방사/부채 반 · 명확한 틈새!)
       for (var wi = 0; wi < BOSS_BARRAGE_WAVES.length; wi++) {
         if (!b.barrageDone[wi] && b.dyingT >= BOSS_BARRAGE_WAVES[wi].at) {
           b.barrageDone[wi] = true;
@@ -9212,11 +9218,11 @@
   //  - 보스 HP 0: 공격 정지 · 기존 탄막 일제 정화(하트/별) · 5종 퇴장 테마 랜덤(3연전 인접 중복 X) · 3.10초 카운트다운
   //  - 0.00 ~ 2.60초 11단 연쇄 폭발(보스 몸체 랜덤 지점 · 테마별 파티클 밀도 ↑) → 2.92초 초대형 피날레(3겹 링 + 분수 + 승리 팡파레 + 점수 팝업)
   //  - 2.92초 피날레 순간 남아 있던 발악 총알까지 전부 반짝 정화 → 3.10초 보스 제거 + 일반 BGM 복귀
-  //  - 마지막 발악: 0.45 / 1.05 / 1.62초 3웨이브 — 실제 피격 판정 레드 소형 탄(발악 탄 -5%) 11 + 10 + 12발 · 방사/부채꼴 + 명확한 틈새!
+  //  - 마지막 발악: 0.45 / 1.05 / 1.62초 3웨이브 — 실제 피격 판정 레드 소형 탄(발악 탄 -4%) 11 + 10 + 12발 · 방사/부채꼴 + 명확한 틈새!
   var BOSS_DYING_DUR = 3.10;
   var BOSS_DYING_FADE = 0.40;
   var BOSS_EXPLODE_TIMES = [0.00, 0.24, 0.48, 0.72, 0.98, 1.24, 1.50, 1.78, 2.06, 2.34, 2.60, 2.92];
-  var BOSS_BARRAGE_DMG = 5;      // v15.43: 8 → 6 · v15.45: 6 → 5 · 소형 발악 탄 피해 -5% (보스 일반 탄막 -7%보다 약하게 — 마지막 발악의 긴장감!)
+  var BOSS_BARRAGE_DMG = 4;      // v15.43: 8 → 6 · v15.45: 6 → 5 · v15.46: 5 → 4 · 소형 발악 탄 피해 -4% (보스 일반 탄막 -5%보다 약하게 — 마지막 발악의 긴장감!)
   var BOSS_BARRAGE_SPEED_MULT = 1.30;
   var BOSS_BARRAGE_WAVES = [
     { at: 0.45, n: 11, from: -1.15, to: 1.15, gapCenter: false },                   // 웨이브 1: 넓은 방사형 부채 11발 (균등 간격 → 사이사이 틈새)
@@ -9368,7 +9374,7 @@
       if (b.zapCd <= 0) { b.zapCd = 0.38; playThemeZap('dishes'); }
     }
   }
-  // 마지막 발악 — 실제 피격 판정 레드 소형 탄(발악 탄 -5%) 3웨이브
+  // 마지막 발악 — 실제 피격 판정 레드 소형 탄(발악 탄 -4%) 3웨이브
   function playBossLastStand() {
     beep(760, 0.08, 'square', 0.06, 0, 420);
     beep(380, 0.12, 'sawtooth', 0.06, 0.02, 200);
