@@ -208,6 +208,14 @@
    *           ④ 조이스틱 바깥 터치 드래그(-48px) · PC 방향키/WASD · Space · 마우스 드래그는 그대로 공존
    *           ⑤ PPL 버프 컷인 표시 시간 1.3초 → 1.0초 (PPL_CUTIN_TIME 1.0 · CSS pplBandPop 1.0s) · 배경·테두리만 반투명 rgba 0.70~0.78 (뒤의 적 총알·아빠가 비침 · 글씨·아이콘은 opacity 1 + 고대비 text-shadow로 선명하게)
    *           · 스플래시 버전 배지 v15.29
+   *    v15.30: 🧹 좌하단 가상 조이스틱 완전 제거 — 필드 전체가 하나의 터치 드래그 영역!
+   *           ① HTML #joy-base/#joy-knob · CSS .joy-base/.joy-knob · JS JOY/JOY_SPEED/JOY_DEADZONE/JOY_KNOB_TRAVEL · 조이스틱 전용 리스너 · updateJoystickInput · updateJoyVisibility 전부 삭제
+   *           ② 좌하단 조이스틱이 있던 영역도 일반 터치 드래그(손가락 -48*G.sc) 그대로 동작 · PC 마우스 오프셋 0 · 방향키/WASD·Space 필살기 유지
+   *           ③ v15.29 유지: 아빠 그리기 +30%(DAD_DRAW_BOOST 1.30 · 동료 +18%) · 피격 판정 G.dadHitR 그대로 · PPL 컷인 1.0초 반투명 배경
+   *           ④ 우정한우육가공 점수 배율 상향 — FEVER_MULT_LV [1.5, 2, 3] → [2, 2.5, 3] (Lv1 ×2 · Lv2 ×2.5 · Lv3 MAX ×3 · 지속 3.0/4.2/5.5초·드랍률 15% 그대로)
+   *           ⑤ '피버 / 피버 타임 / FEVER' 노출 문구 제거 → '일정시간 점수 ×2 / ×2.5 / ×3' (컷인·획득 팝업·설명서) · 좁은 알약·상단 칩은 '점수 ×2 / ×2.5 / ×3'
+   *           ⑥ PPL 버프 컷인 세로 위치 정중앙(50%) → 중상단(필드 높이 35%)으로 올림 — 보스 HP 바 바로 아래·상단 HUD·엄마 경고 컷인과 겹치지 않음
+   *           · 스플래시 버전 배지 v15.30
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2365,9 +2373,8 @@
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
     z-index: 18;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    /* v15.30: 세로 위치를 정중앙 → 중상단(필드 높이 35%)으로 올림 — 보스 HP 바 바로 아래·상단 HUD·엄마 경고 컷인과 겹치지 않게 */
+    display: block;
     padding: 0 8px;
     box-sizing: border-box;
     overflow: hidden;
@@ -2375,8 +2382,12 @@
   }
   .ppl-cutin[hidden] { display: none; }
   .ppl-band {
-    position: relative;
-    flex: 0 0 auto;
+    /* v15.30: 필드 높이 35% 지점(중상단)에 가로 가운데 정렬 — left/right 0 + margin auto (transform 애니메이션과 충돌 없음) */
+    position: absolute;
+    top: 35%;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
     /* v15.13: 텍스트 길이에 딱 맞게 콤팩트 — 양옆 여백 최소화 + 좁은 화면에선 최대 폭 제한 */
     width: fit-content;
     max-width: calc(100% - 28px);
@@ -2870,46 +2881,6 @@
     box-shadow: 0 3px 8px rgba(245, 163, 0, 0.16);
     white-space: nowrap;
   }
-
-  /* ---------- v15.29: 좌하단 반투명 가상 조이스틱 (게임 플레이 중에만 표시 · 터치 드래그와 동시 지원) ---------- */
-  .joy-base {
-    position: absolute;
-    left: 14px;
-    bottom: 26px; /* v15.29: 힐링룸 문 띠(하단 약 23px) 바로 위 — 문을 가리지 않게 */
-    width: 88px;
-    height: 88px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 38%, rgba(255,255,255,0.86) 0%, rgba(191,219,255,0.62) 58%, rgba(147,197,253,0.50) 100%);
-    border: 2.5px solid rgba(29,99,220,0.52);
-    box-shadow: 0 4px 14px rgba(29,99,220,0.22), inset 0 0 10px rgba(255,255,255,0.60);
-    opacity: 0.44;
-    transition: opacity 0.16s ease;
-    z-index: 9; /* 컷인(15·18·20)보다 아래, 필드 위에는 보인다 */
-    display: none;
-    pointer-events: none;
-    touch-action: none;
-    -ms-touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-    -webkit-user-drag: none;
-  }
-  .joy-base.is-on { display: block; pointer-events: auto; }
-  .joy-base.is-drag { opacity: 0.82; }
-  .joy-knob {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 38px;
-    height: 38px;
-    margin: -19px 0 0 -19px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 36% 30%, #FFFFFF 0%, #FFF1C2 34%, #FFD166 68%, #FFB020 100%);
-    border: 2px solid rgba(255,255,255,0.95);
-    box-shadow: 0 0 0 1.5px rgba(29,99,220,0.30), 0 3px 8px rgba(29,99,220,0.25), inset 0 -2px 4px rgba(217,119,6,0.22);
-    pointer-events: none;
-    will-change: transform;
-  }
 </style>
 </head>
 <body>
@@ -2922,7 +2893,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.29</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.30</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -2936,7 +2907,7 @@
         <div class="loading-tip-card loading-tip-ppl-card">
           <h2 class="loading-tip-title">🟡 스페셜 PPL 버프 5종</h2>
           <ul class="loading-tip-ppl">
-            <li class="lt-ppl-row"><img class="lt-ico" src="icon_hanwoo.png" alt="" /><span class="lt-name">우정한우</span><span class="lt-desc">피버 ×1.5~×3</span></li>
+            <li class="lt-ppl-row"><img class="lt-ico" src="icon_hanwoo.png" alt="" /><span class="lt-name">우정한우</span><span class="lt-desc">점수 ×2~×3</span></li>
             <li class="lt-ppl-row"><img class="lt-ico" src="icon_kimchips.png" alt="" /><span class="lt-name">김칩스</span><span class="lt-desc">하트강화</span></li>
             <li class="lt-ppl-row"><img class="lt-ico" src="icon_soothal.png" alt="" /><span class="lt-name">수달크림</span><span class="lt-desc">필살기 UP +6~13%</span></li>
             <li class="lt-ppl-row"><img class="lt-ico" src="icon_mtm.png" alt="" /><span class="lt-name">맨투맨</span><span class="lt-desc">무적·변신</span></li>
@@ -3065,7 +3036,7 @@
             <span class="hud-label">콤보</span>
             <span class="hud-val-line"><span id="hud-combo" class="hud-value">x0</span></span>
           </span>
-          <span class="fever-chip" id="fever-chip" hidden>🔥×1.5</span>
+          <span class="fever-chip" id="fever-chip" hidden>점수 ×2</span>
           <button type="button" id="btn-sound" class="sound-btn" data-sound aria-label="소리 켜기/끄기">🔊</button>
         </div>
         <div class="rest-sub">
@@ -3105,8 +3076,6 @@
 
       <div class="field-wrap" id="field-wrap">
         <canvas id="game-canvas"></canvas>
-        <!-- v15.29: 좌하단 반투명 가상 조이스틱 — 플레이 중에만 표시(오프닝·로딩·엔딩·필살기 컷인 중 숨김) · 조이스틱 밖 터치 드래그는 기존 1:1 드래그 -->
-        <div class="joy-base" id="joy-base" aria-hidden="true"><div class="joy-knob" id="joy-knob"></div></div>
         <!-- v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 경고 띠 (1.2초 · 포인터 통과) -->
         <div class="kid-alert" id="kid-alert" hidden aria-hidden="true"><span id="kid-alert-text">🚨 "엄마~!" 아이가 달려온다! 막아라!</span></div>
         <!-- v14: 엄마 경고 컷인 — v15.11: 필드 가운데에 뜨는 중간 황금 크기 가로 슬림 경고 카드 (1.15초, 게임 일시정지 X, pointer-events: none) -->
@@ -3226,7 +3195,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.29';
+  var APP_VERSION = 'v15.30';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -3307,7 +3276,7 @@
   var GOLD_BOX_ENTER_SPEED = 230;            // 위 → y 18~42% 구간으로 내려오는 속도(px/s × sc)
   var GOLD_BOX_RETREAT_SPEED = 340;          // 퇴각 속도(px/s × sc) — 일반 몹(150)보다 빠르게 도망
   var GOLD_BOX_ZONE_TOP = 0.18, GOLD_BOX_ZONE_BOTTOM = 0.42; // 배회 구간(화면 비율)
-  var GOLD_BOX_SCORE = 2500;                 // 격파 점수 — withFever(2500) → 피버 ×1.5/×2/×3 = +3,750/+5,000/+7,500 (단계·콤보 배율 없음)
+  var GOLD_BOX_SCORE = 2500;                 // 격파 점수 — withFever(2500) → 점수 ×2/×2.5/×3 = +5,000/+6,250/+7,500 (단계·콤보 배율 없음)
   var GOLD_BOX_ULT = 4;                      // 격파 시 필살기 게이지 +4% (후반 4~6단계 ×1.5 = +6%)
   // v15.9: 적 총알 데이터 — 모양은 모두 같은 클래식 탄알 1종, 여기서는 피격 데미지·탄속·판정 크기만 몹별로 유지한다
   //   v15.14: 우정한우가 피버(점수 2배)로 바뀌어 회복원이 줄어든 만큼 소폭 완화 — 맞으면 게이지 -6/-7/-8/-9% · 보스 탄막 -5%
@@ -3333,7 +3302,7 @@
   var MOB_ENTER_SPEED = 170;                        // 등장 시 위→배회 구간으로 내려오는 속도(px/s × sc)
   var MOB_RETREAT_SPEED = 150;                      // 체류 시간이 끝나면 위로 퇴각하는 속도(px/s × sc)
   var MOB_LIFE_MIN = 8.0, MOB_LIFE_MAX = 12.0;      // 체류 시간(초) — 지나면 위로 퇴각
-  var MOB_HIT_SCORE = 20;                           // v15.26: 10 → 20 (2배 상향) — 아빠 탄이 적 몹에 명중할 때마다 +20점 (피버 ×1.5/×2/×3 = +30/+40/+60)
+  var MOB_HIT_SCORE = 20;                           // v15.26: 10 → 20 (2배 상향) — 아빠 탄이 적 몹에 명중할 때마다 +20점 (v15.30 점수 ×2/×2.5/×3 = +40/+50/+60)
   var MOB_HIT_ULT = 0.20;                           // v15.25: 명중당 필살기 +0.20% (후반 ×1.5 = +0.30%) — v15.24 0.29 에서 추가 -30% 하향
   var MOB_KILL_ULT = 1.50;                          // v15.25: 적 몹 격파 시 필살기 +1.50% (후반 ×1.5 = +2.25%) — v15.24 2.16 에서 추가 -30% 하향
   var MOB_FIRST_SHOT_MIN = 0.9, MOB_FIRST_SHOT_MAX = 1.3; // 등장 후 첫 발사까지
@@ -3419,7 +3388,7 @@
   var BUFF_TABLE = [['hanwoo', 15], ['kimchips', 28], ['soothal', 22], ['sweatshirt', 15], ['meeting', 20]]; // v15.27: 한우 15 · 김칩스 28 · 수달 22 · 맨투맨 15 · 모임 20 = 100
   // v14: PPL 5종 정의(아이콘·가중치·역할·컷인 문구의 단일 출처) — meeting은 돗자리 모임 사진 스티커 icon_group.png에 연결
   var PPL_DEFS = {
-    hanwoo:     { key: 'hanwoo',     name: '우정한우육가공', weight: 15, icon: 'icon_hanwoo.png',   cutinImg: 'icon_hanwoo.png',   aura: '#B3122E', cls: 'ppl-hanwoo',   dad: false, line: '우정한우육가공! 피버 타임 · 점수 ×1.5~×3!' },
+    hanwoo:     { key: 'hanwoo',     name: '우정한우육가공', weight: 15, icon: 'icon_hanwoo.png',   cutinImg: 'icon_hanwoo.png',   aura: '#B3122E', cls: 'ppl-hanwoo',   dad: false, line: '우정한우육가공! 일정시간 점수 ×2~×3!' },
     kimchips:   { key: 'kimchips',   name: '김칩스',       weight: 28, icon: 'icon_kimchips.png', cutinImg: 'icon_kimchips.png', aura: '#FFB020', cls: 'ppl-kimchips', dad: false, line: '김칩스! 너무 맛있다.' },
     soothal:    { key: 'soothal',    name: '수달크림',     weight: 22, icon: 'icon_soothal.png',  cutinImg: 'icon_soothal.png',  aura: '#2DD4BF', cls: 'ppl-soothal',  dad: false, line: '수달크림! 필살기 게이지 UP!' },
     sweatshirt: { key: 'sweatshirt', name: '육진대 맨투맨', weight: 15, icon: 'icon_mtm.png',     cutinImg: 'dad_mtm.png',       aura: '#FFC02E', cls: 'ppl-mtm',      dad: true,  line: '육진대 맨투맨 변신!' },
@@ -3535,7 +3504,7 @@
   var MATE_WEAPON_NAME = { laser: '⚡ 레이저', missile: '🚀 미사일', spread: '⭐ 산탄' };
   // v14: PPL 버프 5종 고유 효과 상수 (합 100% · 각자 한 가지 특색만!)
   var HANWOO_FEVER_LV = [3.0, 4.2, 5.5];     // v15.27 우정한우육가공: 피버 타임 지속 — Lv1 3.0초 · Lv2 4.2초 · Lv3 MAX 5.5초 (v15.21 4.0/5.5/7.0 → -20~25% 하향)
-  var FEVER_MULT_LV = [1.5, 2, 3];           // v15.21 우정한우 피버 배율 레벨 연동 — Lv1 ×1.5 · Lv2 ×2 · Lv3 MAX ×3 (전 2/3/4 · 모든 점수 획득에 곱해진다 · withFever Math.round 정수)
+  var FEVER_MULT_LV = [2, 2.5, 3];           // v15.30: [1.5, 2, 3] → [2, 2.5, 3] — Lv1 ×2 · Lv2 ×2.5 · Lv3 MAX ×3 (모든 점수 획득에 곱해진다 · withFever Math.round 정수)
   var MEETING_HEAL_LV = [4, 6, 8];           // v15.27 육진대 모임: 동료 아빠 합류(최대 4명) + 엄마 휴식 게이지 회복 — Lv1 +4% · Lv2 +6% · Lv3 MAX +8% (v15.19 9/12/15 → 너프)
   var KIMCHIPS_HEART_LV = [10, 14, 18];      // 김칩스: 하트 10/14/18뎀 (하트 공격 강화 전용 · v15.19 5.5/6.5/8.0초)
   var KIMCHIPS_WAYS_LV = [1, 2, 3];          // 김칩스: 1발 / 2갈래 / 3갈래
@@ -3889,9 +3858,6 @@
   var ultHint = $('ult-hint');
   var wrap = $('field-wrap');
   var canvas = $('game-canvas');
-  // v15.29: 좌하단 반투명 가상 조이스틱
-  var joyBase = $('joy-base');
-  var joyKnob = $('joy-knob');
   var chipEls = [];
   (function initChipEls() {
     for (var ci = 0; ci < CHIP_DEFS.length; ci++) {
@@ -5326,7 +5292,6 @@
     G.dad = null;
     fitCanvas();
     G.running = true;
-    updateJoyVisibility(); // v15.29: 새 판 시작 → 플레이 중이므로 조이스틱 표시
     G.lastTs = 0;
     G.elapsed = 0;
     G.duration = DURATION;
@@ -5756,7 +5721,6 @@
   function update(dt) {
     // v15.4: BGM을 0.18초 lookahead로 미리 스케줄 (필살기 히트스톱 중에도 음악은 계속 흐른다 — ducking 25%)
     if (BGM.on) bgmSchedule();
-    updateJoyVisibility(); // v15.29: 조이스틱은 플레이 중에만(컷인·엔딩·로딩엔 숨김)
     // ---- v4: 필살기 실사 컷인 중에는 게임 일시정지(히트스톱) ----
     if (G.ultActive) {
       updateUltSequence(dt);
@@ -5931,7 +5895,6 @@
     updateMomCutin(dt); // v13: 엄마 상태 대형 중앙 컷인(70/40/20%) — 게임은 멈추지 않고 계속 흐른다
 
     updateKeyboardInput(dt); // v15.6: PC 방향키(←→↑↓ · WASD)로도 아빠를 움직인다
-    updateJoystickInput(dt); // v15.29: 좌하단 가상 조이스틱 — 방향·강도대로 아빠 목표(tx·ty)를 500*G.sc px/s로 이동
     // ---- 아빠가 손가락을 부드럽게 따라감 (v15.14: 수달크림 이동 속도 업 삭제 — 필살기 게이지 UP 전용!) ----
     var d = G.dad;
     var rate = 13; // v15.8: 컨디션 저하(느려짐) 삭제 — v15.14: 수달크림 이속 업도 삭제 → 항상 일정한 손맛
@@ -6753,10 +6716,10 @@
   // v15.21 우정한우육가공: 피버 타임 — Lv1 4.0초 · Lv2 5.5초 · Lv3 MAX 7.0초 (전 6.0 / 8.0 / 10.0)
   function hanwooFeverDur(lv) { return HANWOO_FEVER_LV[clampLv(lv) - 1]; }
   function feverActive() { return G.feverT > 0; }
-  // v15.21: 피버 배율 레벨 연동 — 현재 우정한우 레벨의 배율(Lv1 ×1.5 · Lv2 ×2 · Lv3 MAX ×3), 피버 중이 아니면 1
+  // v15.30: 점수 배율 레벨 연동 — 현재 우정한우 레벨의 배율(Lv1 ×2 · Lv2 ×2.5 · Lv3 MAX ×3), 지속 중이 아니면 1
   function feverMult() { return G.feverT > 0 ? FEVER_MULT_LV[clampLv(buffLevel('hanwoo')) - 1] : 1; }
   // v15.14: 모든 점수 획득에 피버 배율을 곱하는 단일 출구 (몹 명중·격파·보스·콤보·이벤트·필살기·수달크림 소정 점수)
-  // v15.21: ×1.5 배율에서도 소수점이 남지 않도록 Math.round(pts * m) 정수 처리
+  // v15.30: ×2.5 배율에서도 소수점이 남지 않도록 Math.round(pts * m) 정수 처리
   function withFever(pts) { var m = feverMult(); return Math.round(pts * m); }
   function kimchipsHeartDmg(lv) { return KIMCHIPS_HEART_LV[clampLv(lv) - 1]; }   // 10 / 14 / 18 뎀
   function kimchipsWays(lv) { return KIMCHIPS_WAYS_LV[clampLv(lv) - 1]; }        // 1 / 2 / 3 갈래
@@ -6836,14 +6799,14 @@
     }
     var lv = Math.max(1, G.buffLv[t] || 1);
     if (t === 'hanwoo') {
-      // 🥩 우정한우육가공 (15%) · 피버 타임 전용 — 일정 시간(3.0/4.2/5.5초) 모든 점수 ×1.5/×2/×3! (다른 버프와 타이머가 서로 독립이라 동시 중첩 OK)
+      // 🥩 우정한우육가공 (15%) · 일정시간 점수 배율 전용 — 일정 시간(3.0/4.2/5.5초) 모든 점수 ×2/×2.5/×3! (다른 버프와 타이머가 서로 독립이라 동시 중첩 OK)
       var hDur = buffDuration('hanwoo', lv);
       var hFever = hanwooFeverDur(lv);
       G.buffs.hanwoo = Math.max(G.buffs.hanwoo, hDur);
       G.feverT = Math.max(G.feverT || 0, hFever);
       updateFeverUI();
-      addPopup(it.x, it.y, '우정한우육가공! 피버 타임!', '#7C1226', 15);
-      addPopup(it.x, it.y + 22, lvTag(lv) + ' · 피버! 점수 ×' + FEVER_MULT_LV[clampLv(lv) - 1] + '! ' + hFever.toFixed(1) + '초', '#B45309', 13);
+      addPopup(it.x, it.y, '우정한우육가공! 일정시간 점수 ×' + FEVER_MULT_LV[clampLv(lv) - 1] + '!', '#7C1226', 15);
+      addPopup(it.x, it.y + 22, lvTag(lv) + ' · ' + hFever.toFixed(1) + '초', '#B45309', 13);
       starBurstGold(it.x, it.y - 6 * G.sc, 8);
     } else if (t === 'kimchips') {
       // 🍿 김칩스 (28%) · 하트 공격 강화 전용 — 4.0 / 5.0 / 6.0초 메인 아빠 하트 강화 (10뎀 1발 · 14뎀 2갈래 · 18뎀 3갈래)
@@ -6910,7 +6873,7 @@
   }
   // v14: PPL 5종 컷인 정의 — PPL_DEFS(아이콘·문구)에서 생성 (meeting은 icon_group.png 돗자리 사진 스티커)
   var PPL_CUTIN = {
-    hanwoo:     { cls: PPL_DEFS.hanwoo.cls,     img: PPL_DEFS.hanwoo.cutinImg,     dad: false, line: PPL_DEFS.hanwoo.line,     sub: '피버 타임(점수 ×1.5/×2/×3) 전용' },
+    hanwoo:     { cls: PPL_DEFS.hanwoo.cls,     img: PPL_DEFS.hanwoo.cutinImg,     dad: false, line: PPL_DEFS.hanwoo.line,     sub: '일정시간 점수 ×2 / ×2.5 / ×3' },
     kimchips:   { cls: PPL_DEFS.kimchips.cls,   img: PPL_DEFS.kimchips.cutinImg,   dad: false, line: PPL_DEFS.kimchips.line,   sub: '하트 공격 강화 전용' },
     soothal:    { cls: PPL_DEFS.soothal.cls,    img: PPL_DEFS.soothal.cutinImg,    dad: false, line: PPL_DEFS.soothal.line,    sub: '필살기 게이지 UP 전용' },
     sweatshirt: { cls: PPL_DEFS.sweatshirt.cls, img: PPL_DEFS.sweatshirt.cutinImg, dad: true,  line: PPL_DEFS.sweatshirt.line, sub: '무적+변신 전용' },
@@ -6928,7 +6891,7 @@
   }
   // v14: PPL 컷인 부제 — 5종 각자 고유 역할 수치로 갱신 (Lv3 MAX 표기)
   function pplSubText(type, lv) {
-    if (type === 'hanwoo') return '피버! 점수 ×' + FEVER_MULT_LV[clampLv(lv) - 1] + ' · ' + hanwooFeverDur(lv).toFixed(1) + '초 · ' + lvTag(lv);
+    if (type === 'hanwoo') return '일정시간 점수 ×' + FEVER_MULT_LV[clampLv(lv) - 1] + ' · ' + hanwooFeverDur(lv).toFixed(1) + '초 · ' + lvTag(lv);
     if (type === 'kimchips') return '하트 강화 ' + kimchipsHeartDmg(lv) + '뎀 ' + kimchipsWays(lv) + (kimchipsWays(lv) === 1 ? '발' : '갈래') + ' · ' + buffDuration('kimchips', lv).toFixed(1) + '초 · ' + lvTag(lv);
     if (type === 'soothal') return '필살기 게이지 +' + soothalUltGain(lv) + '%! · ' + lvTag(lv);
     if (type === 'sweatshirt') return '무적+변신 전용 · ' + buffDuration('sweatshirt', lv).toFixed(1) + '초 완전 무적 · ' + lvTag(lv);
@@ -6953,7 +6916,7 @@
     }
     if (pplFigure) pplFigure.classList.toggle('is-dad', !!def.dad);
     if (pplImg) { pplImg.src = def.img; pplImg.alt = ''; }
-    if (pplLine) pplLine.textContent = (type === 'hanwoo') ? ('우정한우육가공! 피버 타임 · 점수 ×' + FEVER_MULT_LV[clampLv(lv) - 1] + '!') : def.line;
+    if (pplLine) pplLine.textContent = (type === 'hanwoo') ? ('우정한우육가공! 일정시간 점수 ×' + FEVER_MULT_LV[clampLv(lv) - 1] + '!') : def.line;
     if (pplBadge) pplBadge.textContent = isMax ? ('SPECIAL PPL · MAX ' + lvTag(lv)) : (lvlUp ? ('SPECIAL PPL · LEVEL UP! ' + lvTag(lv)) : ('SPECIAL PPL · ' + lvTag(lv)));
     if (pplSub) pplSub.textContent = pplSubText(type, lv) || def.sub;
     pplCutin.classList.toggle('is-levelup', lvlUp);
@@ -7196,7 +7159,6 @@
     G.ultActive = true;
     G.ultT = 0;
     G.ultImpacted = false;
-    updateJoyVisibility(); // v15.29: 필살기 컷인 시작 → 조이스틱 숨김(잡고 있던 입력도 중립 복귀)
     G.comboTimer = Math.max(G.comboTimer, 1.2);
     hideBossBanner();
     G.bannerTimer = 0;
@@ -8028,7 +7990,7 @@
       if (o.hp <= 0.001) destroyGoldBox(o);
       return true;
     }
-    // v15.11: 적 몹 명중 보상 — 점수 +20 (v15.26: 10 → 20 2배 · 피버 ×1.5/×2/×3 = +30/+40/+60) · 필살기 +0.2% (v15.14 하향 · 2~3타마다 +1% 느낌)
+    // v15.11: 적 몹 명중 보상 — 점수 +20 (v15.26: 10 → 20 2배 · v15.30 점수 ×2/×2.5/×3 = +40/+50/+60) · 필살기 +0.2% (v15.14 하향 · 2~3타마다 +1% 느낌)
     var hitPts = withFever(MOB_HIT_SCORE);
     G.score += hitPts;
     addUlt(ultGainMobHit());
@@ -8051,7 +8013,7 @@
     return true;
   }
 
-  // v15.16: 📦 황금 택배 상자 격파 — +2,500점 (피버 배율: Lv1 +3,750 / Lv2 +5,000 / Lv3 +7,500 · 단계·콤보 배율 없음) + 필살기 +4% (후반 ×1.5 = +6%)
+  // v15.16: 📦 황금 택배 상자 격파 — +2,500점 (v15.30 점수 배율: Lv1 +5,000 / Lv2 +6,250 / Lv3 +7,500 · 단계·콤보 배율 없음) + 필살기 +4% (후반 ×1.5 = +6%)
   //   황금 색종이 폭죽 파티클 + 통통 튀는 '+2,500' / 'FEVER +5,000!' 팝업 + 상쾌한 코인/보너스 효과음
   function destroyGoldBox(it) {
     it.dead = true;
@@ -8062,7 +8024,7 @@
     if (G.combo > G.maxCombo) G.maxCombo = G.combo;
     G.comboTimer = 2.4;
     var fever = feverActive();
-    var pts = withFever(GOLD_BOX_SCORE); // v15.21: +2,500 · 피버 ×1.5/×2/×3 = +3,750/+5,000/+7,500 (단계·콤보 배율 곱하지 않음 · Math.round 정수)
+    var pts = withFever(GOLD_BOX_SCORE); // v15.30: +2,500 · 점수 ×2/×2.5/×3 = +5,000/+6,250/+7,500 (단계·콤보 배율 곱하지 않음 · Math.round 정수)
     G.score += pts;
     addUlt(goldBoxUltGain());            // v15.16: +4% · 후반(4~6단계) ×1.5 = +6%
     goldConfetti(it.x, it.y, 34);
@@ -8071,7 +8033,7 @@
     starBurstGold(it.x, it.y, 12);
     G.shake = Math.max(G.shake, 0.42);
     var py0 = Math.max(84 * G.sc, it.y - 12 * G.sc);
-    addPopup(it.x, py0, fever ? ('FEVER +' + fmtNum(pts) + '!') : ('+' + fmtNum(pts)), fever ? '#E5383B' : '#B87900', 22, true);
+    addPopup(it.x, py0, fever ? ('점수 ×' + feverMult() + ' +' + fmtNum(pts) + '!') : ('+' + fmtNum(pts)), fever ? '#E5383B' : '#B87900', 22, true);
     addPopup(it.x, Math.max(84 * G.sc, py0 - 34 * G.sc), '📦✨ 황금 택배 상자 격파!', '#C4830A', 15);
     rollComboMilestone(prev, it.x, Math.max(84 * G.sc, it.y - 46 * G.sc));
     playGoldBoxBreak();
@@ -9170,8 +9132,8 @@
       hudCombo.classList.add('pop');
     }
   }
-  // v15.14: 피버 표시 — 상단 HUD의 '🔥×1.5' 칩 + 점수 색. 상태가 바뀔 때만 DOM을 건드린다.
-  // v15.21: 레벨 연동 배율(🔥×1.5 / 🔥×2 / 🔥×3) — 배율이 바뀔 때마다 칩 문구도 갱신
+  // v15.14: 점수 배율 표시 — 상단 HUD의 '점수 ×2' 칩 + 점수 색. 상태가 바뀔 때만 DOM을 건드린다.
+  // v15.30: 레벨 연동 배율(점수 ×2 / 점수 ×2.5 / 점수 ×3) — 배율이 바뀔 때마다 칩 문구도 갱신
   var feverShown = 0; // 0 = 꺼짐 · 1.5/2/3 = 켜짐(배율)
   function updateFeverUI() {
     var on = G.feverT > 0;
@@ -9180,7 +9142,7 @@
     feverShown = mult;
     if (feverChip) {
       feverChip.hidden = !on;
-      if (on) feverChip.textContent = '🔥×' + mult;
+      if (on) feverChip.textContent = '점수 ×' + mult;
     }
     if (hudScore) hudScore.classList.toggle('fever', on);
   }
@@ -9488,7 +9450,6 @@
     INPUT.mouseDown = false;
     INPUT.source = '';
     INPUT.keys = {};
-    joyRelease(); // v15.29: 판 시작·종료·창 이탈 시 조이스틱도 중립 복귀
     if (canvas && canvas.classList) canvas.classList.remove('is-dragging');
   }
   // ---- Pointer Events (모바일 크롬·데스크톱 크롬·iOS Safari·Pickle 웹뷰) ----
@@ -9505,7 +9466,6 @@
   }
   function onPointerMove(e) {
     if (!e || !G.running) return;
-    if (JOY.active && JOY.pointerId !== null && e.pointerId === JOY.pointerId) return; // v15.29: 조이스틱 포인터는 조이스틱만 추적
     var isMouse = (e.pointerType === 'mouse' || e.pointerType === undefined);
     if (INPUT.pointerId !== null) {
       if (e.pointerId !== undefined && e.pointerId !== INPUT.pointerId) return;
@@ -9637,136 +9597,6 @@
     d.tx = Math.min(G.W - mx, Math.max(mx, d.tx + (kx / len) * step));
     d.ty = Math.min(dadMaxY(), Math.max(G.H * DAD_MIN_Y, d.ty + (ky / len) * step));
   }
-  // ======================= v15.29: 좌하단 반투명 가상 조이스틱 =======================
-  //  · #field-wrap 왼쪽 아래(#joy-base 88px · #joy-knob 38px) — 게임 플레이 중에만 표시(오프닝·로딩·엔딩·필살기 컷인 중 숨김)
-  //  · 조이스틱에서 시작한 포인터/터치는 stopPropagation으로 일반 드래그와 분리해 그 포인터만 추적
-  //  · 데드존 0.08 · 정규화 [-1,1] · 아빠 목표(d.tx, d.ty)를 JOY_SPEED 500*G.sc px/s로 부드럽게 이동 · 손 떼면 중앙 복귀·정지
-  //  · 조이스틱 밖 터치 드래그(위로 -48px) · PC 방향키/WASD · Space · 마우스 드래그와 동시 공존
-  var JOY_DEADZONE = 0.08;
-  var JOY_SPEED = 500;        // px/s × G.sc
-  var JOY_KNOB_TRAVEL = 25;   // (베이스 88 - 노브 38) / 2 px
-  var JOY = {
-    active: false,            // 조이스틱을 잡고 있는가
-    pointerId: null,          // 조이스틱 Pointer Events id
-    touchId: null,            // 조이스틱 Touch identifier
-    mouseDown: false,         // Pointer Events 미지원 환경의 마우스 폴백
-    dx: 0, dy: 0,             // 정규화 방향·강도 [-1, 1]
-    mag: 0,                   // 중심에서의 정규화 거리 0~1
-    visible: false            // 지금 화면에 표시 중인가
-  };
-  function joySetKnob(nx, ny) {
-    if (joyKnob) joyKnob.style.transform = 'translate(' + (nx * JOY_KNOB_TRAVEL).toFixed(2) + 'px,' + (ny * JOY_KNOB_TRAVEL).toFixed(2) + 'px)';
-  }
-  function joyUpdateFromClient(clientX, clientY) {
-    if (!joyBase) return;
-    var r = joyBase.getBoundingClientRect();
-    var rad = (r.width / 2) || 44;
-    var vx = clientX - (r.left + r.width / 2);
-    var vy = clientY - (r.top + r.height / 2);
-    var len = Math.sqrt(vx * vx + vy * vy);
-    var n = Math.min(1, len / rad);
-    if (n < JOY_DEADZONE || len <= 0) { JOY.dx = 0; JOY.dy = 0; JOY.mag = 0; joySetKnob(0, 0); return; }
-    var ux = vx / len, uy = vy / len;
-    JOY.dx = ux * n; JOY.dy = uy * n; JOY.mag = n;
-    joySetKnob(ux * n, uy * n);
-  }
-  function joyStart(clientX, clientY) {
-    if (!G.running || !joyBase) return;
-    JOY.active = true;
-    if (joyBase.classList) joyBase.classList.add('is-drag');
-    joyUpdateFromClient(clientX, clientY);
-  }
-  function joyRelease() {
-    JOY.active = false;
-    JOY.pointerId = null;
-    JOY.touchId = null;
-    JOY.mouseDown = false;
-    JOY.dx = 0; JOY.dy = 0; JOY.mag = 0;
-    if (joyBase && joyBase.classList) joyBase.classList.remove('is-drag');
-    joySetKnob(0, 0);
-  }
-  function joyPointerMatches(e) {
-    if (!JOY.active) return false;
-    if (JOY.pointerId !== null && e && e.pointerId !== undefined && e.pointerId !== JOY.pointerId) return false;
-    return true;
-  }
-  function onJoyPointerDown(e) {
-    if (!e || !G.running || !joyBase) return;
-    if (e.pointerType === 'mouse' && typeof e.button === 'number' && e.button !== 0) return;
-    if (e.stopPropagation) e.stopPropagation(); // 일반 드래그로 번지지 않게 분리
-    if (e.cancelable && e.preventDefault) e.preventDefault();
-    JOY.pointerId = (e.pointerId !== undefined) ? e.pointerId : 0;
-    JOY.touchId = null;
-    JOY.mouseDown = false;
-    if (e.pointerType === 'touch') INPUT.lastTouchTime = nowMs();
-    safeSetPointerCapture(joyBase, JOY.pointerId);
-    joyStart(e.clientX, e.clientY);
-  }
-  function onJoyPointerMove(e) {
-    if (!e || !joyPointerMatches(e)) return;
-    if (e.pointerId === undefined && JOY.pointerId !== null) return;
-    if (e.cancelable && e.preventDefault) e.preventDefault();
-    joyUpdateFromClient(e.clientX, e.clientY);
-  }
-  function onJoyPointerUp(e) {
-    if (!JOY.active) return;
-    if (JOY.pointerId !== null && e && e.pointerId !== undefined && e.pointerId !== JOY.pointerId) return;
-    safeReleasePointerCapture(joyBase, JOY.pointerId);
-    joyRelease();
-  }
-  function onJoyTouchStart(e) {
-    if (!e || !G.running || !joyBase) return;
-    if (e.stopPropagation) e.stopPropagation();
-    if (e.cancelable && e.preventDefault) e.preventDefault();
-    var t = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]);
-    if (!t) return;
-    JOY.touchId = (t.identifier !== undefined) ? t.identifier : 0;
-    INPUT.lastTouchTime = nowMs();
-    joyStart(t.clientX, t.clientY);
-  }
-  function onJoyTouchMove(e) {
-    if (!e || !JOY.active || JOY.touchId === null) return;
-    var t = findTouch(e.changedTouches, JOY.touchId) || findTouch(e.touches, JOY.touchId);
-    if (!t) return;
-    if (e.stopPropagation) e.stopPropagation();
-    if (e.cancelable && e.preventDefault) e.preventDefault();
-    joyUpdateFromClient(t.clientX, t.clientY);
-  }
-  function onJoyTouchEnd(e) {
-    if (!e || JOY.touchId === null) return;
-    var t = findTouch(e.changedTouches, JOY.touchId);
-    if (!t) return;
-    JOY.touchId = null;
-    if (JOY.pointerId === null) joyRelease();
-  }
-  function onJoyMouseDown(e) {
-    if (!e || !G.running || !joyBase) return;
-    if (typeof e.button === 'number' && e.button !== 0) return;
-    if (INPUT.pointerId !== null) return;
-    if (e.stopPropagation) e.stopPropagation();
-    if (e.cancelable && e.preventDefault) e.preventDefault();
-    JOY.mouseDown = true;
-    joyStart(e.clientX, e.clientY);
-  }
-  function updateJoystickInput(dt) {
-    if (!G.running || !G.dad) return;
-    if (!JOY.active || (JOY.dx === 0 && JOY.dy === 0)) return;
-    var d = G.dad;
-    var step = JOY_SPEED * G.sc * dt;
-    var mx = dadSquadExtent();
-    d.tx = Math.min(G.W - mx, Math.max(mx, d.tx + JOY.dx * step));
-    d.ty = Math.min(dadMaxY(), Math.max(G.H * DAD_MIN_Y, d.ty + JOY.dy * step));
-  }
-  // 플레이 중에만 표시 — 오프닝·로딩·엔딩·필살기 컷인 중엔 숨김(숨길 땐 잡고 있던 조이스틱도 중립 복귀)
-  function updateJoyVisibility() {
-    if (!joyBase) return;
-    var cutinOn = !!(ultCutin && !ultCutin.hidden);
-    var show = !!(G.running && screens && screens.game && screens.game.classList.contains('is-active') && !cutinOn);
-    if (show === JOY.visible) return;
-    JOY.visible = show;
-    if (joyBase.classList) joyBase.classList.toggle('is-on', show);
-    if (!show) joyRelease();
-  }
   // ---- 리스너 등록: #field-wrap + window(캔버스 밖으로 나가도 끊기지 않게) ----
   if (wrap) {
     wrap.addEventListener('pointerdown', onPointerDown);
@@ -9780,39 +9610,15 @@
     wrap.addEventListener('touchcancel', onTouchEnd);
     wrap.addEventListener('mousedown', onMouseDown);
   }
-  // v15.29: 조이스틱 전용 리스너 (조이스틱에서 시작한 포인터/터치만 추적)
-  if (joyBase) {
-    joyBase.addEventListener('pointerdown', onJoyPointerDown);
-    joyBase.addEventListener('touchstart', onJoyTouchStart, { passive: false });
-    joyBase.addEventListener('touchmove', onJoyTouchMove, { passive: false });
-    joyBase.addEventListener('touchend', onJoyTouchEnd);
-    joyBase.addEventListener('touchcancel', onJoyTouchEnd);
-    joyBase.addEventListener('mousedown', onJoyMouseDown);
-  }
   window.addEventListener('pointermove', function (e) {
-    if (JOY.active && JOY.pointerId !== null && e && e.pointerId === JOY.pointerId) { onJoyPointerMove(e); return; }
     if (INPUT.pointerId === null || !e || e.pointerId !== INPUT.pointerId) return;
     if (!G.running) return;
     moveToClientXY(e.clientX, e.clientY, e.pointerType === 'touch');
   }, { passive: false });
-  window.addEventListener('pointerup', function (e) {
-    onJoyPointerUp(e);
-    onPointerUp(e);
-  });
-  window.addEventListener('pointercancel', function (e) {
-    onJoyPointerUp(e);
-    onPointerCancel(e);
-  });
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerCancel);
   window.addEventListener('mousemove', onMouseMove);
-  window.addEventListener('mousemove', function (e) {
-    if (!JOY.active || !JOY.mouseDown || !e) return;
-    if (e.cancelable && e.preventDefault) e.preventDefault();
-    joyUpdateFromClient(e.clientX, e.clientY);
-  });
-  window.addEventListener('mouseup', function () {
-    if (JOY.mouseDown) joyRelease();
-    onMouseUp();
-  });
+  window.addEventListener('mouseup', onMouseUp);
   window.addEventListener('touchmove', function (e) {
     if (!G.running || INPUT.touchId === null) return;
     if (e.cancelable && e.preventDefault) e.preventDefault();
@@ -12425,7 +12231,6 @@
     fillResultScreen(data);
     playEnd(reason === 'time');
     showScreen('result');
-    updateJoyVisibility(); // v15.29: 엔딩 화면 — 조이스틱 숨김
   }
 
   // v15: 엔딩 화면 — 결과 카드 바로 아래 최상단 '🏆 단톡방 실시간 TOP 10 랭킹' 카드
