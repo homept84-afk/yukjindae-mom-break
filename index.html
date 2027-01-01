@@ -389,6 +389,10 @@
    *           ② 필살기 컷인 #5 신규 — loading_ppl_6.jpg 기반 3초 AI 환호 영상(원본 1280×720 24fps 3.03초)을 프레임별 YuNet 재검출+모자이크(모든 72프레임 얼굴 100% 픽셀화) 후 640×360 12fps 36프레임 webp로 변환 · 음성은 기존 ult_cutin.m4a 재사용 · 16:9 와이드 · 문구 오버레이 숨김
    *              → ULT_CUTIN_DEFS 5종(#1·#2·#3·#4·#5) 랜덤 순환 · 연속 중복 방지 그대로 · 컷인별 dur 2.25 / 3.78 / 4.06 / 3.38 / 3.00초
    *           ③ 다른 로직/수치/UI/링크/간격/6.0초 로딩/로딩 PPL #1~#5·LOADING_TIPS/game_guide.jpg/컷인 #1~#4 전부 불변 · 스플래시 버전 배지 v15.62
+   *    v15.63: 🖼️ 로딩 PPL #3·#4·#5·#6 사진 크기 최대화(잘림 0% · 위로 살짝 올려 여백 최적화)!
+   *           ① 슬라이드 3·4·5·6 사진 프레임을 좌우 14px 패딩 밖으로 확장 — 화면 가장자리 여백 8px까지(width +12px · 좌우 margin -6px) · 프레임 폭은 그대로 min(100%, 100cqh × 비율)이라 비율 유지(잘림/왜곡 0%)
+   *           ② 슬라이드 3·4·5·6을 위로 8px 올림(margin-top -8px · margin-bottom 96→104px로 컨테이너 높이 100cqh 유지) — 상단 여백 확보 · 아래 여유 확대 · 사진 → 10px → 자막 → 구매 버튼 → TIP → 독 규칙 그대로
+   *           ③ 다른 로직/수치/UI/링크/간격/6.0초 로딩/로딩 PPL #1·#2·LOADING_TIPS/game_guide.jpg/컷인 5종 전부 불변 · 스플래시 버전 배지 v15.63
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -1296,6 +1300,8 @@
   #lt-slide-5 .lt-photo-frame { width: min(100%, calc((100cqh - 66px) * 1.333333)); aspect-ratio: 720 / 540; } /* v15.60: 육진대 경기 남부 소모임 (1280×960 → 720×540) */
   #lt-slide-6 .lt-photo-frame { width: min(100%, calc((100cqh - 66px) * 1.5)); aspect-ratio: 720 / 480; } /* v15.62: 육진대 서울 (800×533 → 720×480) */
   #lt-slide-3.is-on, #lt-slide-4.is-on, #lt-slide-5.is-on, #lt-slide-6.is-on { gap: 10px; } /* v15.61/v15.62: 자막 배너 ↔ 사진 프레임 간격 10px */
+  /* v15.63: 슬라이드 3·4·5·6 사진 최대화 — 좌우 14px 패딩을 넘어 화면 가장자리 8px까지 프레임 확장(+12px · 좌우 -6px) · 슬라이드 전체를 위로 8px 올리고(margin-top -8px) 그만큼 margin-bottom을 96→104px로 늘려 컨테이너 높이(100cqh)는 그대로 유지 */
+  #lt-slide-3.is-on, #lt-slide-4.is-on, #lt-slide-5.is-on, #lt-slide-6.is-on { width: calc(100% + 12px); margin-left: -6px; margin-right: -6px; margin-top: -8px; margin-bottom: 104px; }
   .lt-slide-photo .lt-photo { width: 100%; height: 100%; max-height: none; object-fit: cover; }
   /* v15.18 #5: 확 눈에 띄는 진한 반투명 캡션 배너 (굵은 흰 글씨 + 그림자)
      v15.61: 사진 프레임 안(absolute) → 프레임 바깥 바로 아래 독립 배너(flex item)로 이동 — 사진이 1px도 가리지 않는다 */
@@ -3922,7 +3928,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.62</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.63</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -4306,7 +4312,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.62';
+  var APP_VERSION = 'v15.63';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
