@@ -261,6 +261,10 @@
    *           ③ 일반 몹 4종(칭얼·컨디션·급야근·고열) 크기 +12% — MOB_SIZE_BOOST 1.15 → 1.288(×1.12) · 보스·황금 택배 상자·적 총알(0.52/#FF6B00)은 그대로
    *           ④ 2회 바운스·깜빡임 1.5초·스쿼시·maxLife 12초 등 v15.36 바운스 규칙 그대로 · 적 총알·돌발 아이·기부하트 속도/바운스 영향 0 · v15.35 이하 보호 상수 그대로
    *           · 스플래시 버전 배지 v15.37
+   *    v15.38: ⚡ PPL 버프 5종 낙하·바운스 속도 한 번 더 UP (×2.15)!
+   *           ① it.kind === 'buff'(PPL 버프 5종)만 — 낙하 속도 ×1.55 → ×2.15(BUFF_FALL_SPEED_MULT · 105~125 → ×2.15 = 약 226~269 px/s×speedScale · 바닥 도달 약 2.1초) · 첫 바닥 대각선 킥 80~120 → 110~165*sc
+   *           ② 2회 바운스·깜빡임 1.5초·스쿼시·maxLife 12초·버프 크기(-15%)·몹 크기(+12%)·드랍률·회복·보호 항목 등 v15.37 이하 그대로
+   *           · 스플래시 버전 배지 v15.38
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2952,7 +2956,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.37</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.38</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3254,7 +3258,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.37';
+  var APP_VERSION = 'v15.38';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -3512,8 +3516,8 @@
   var BUFF_NATURAL_MAX = 3.6;   // v15.19: 최대 간격(초)
   var BUFF_FALL_SPEED_MIN = 105; // v15.2: 버프 낙하 속도 최소(px/s × speedScale) — 기존 96보다 천천히
   var BUFF_FALL_SPEED_MAX = 125; // v15.2: 버프 낙하 속도 최대(px/s × speedScale)
-  // v15.37: 💨 PPL 버프 5종(kind 'buff') 낙하·바운스 속도 +55% — speedScale 뒤에 이 배율을 곱한다
-  var BUFF_FALL_SPEED_MULT = 1.55; // 105~125 → ×1.55 = 162.75~193.75 px/s×speedScale (v15.36 = ×1.0)
+  // v15.38: ⚡ PPL 버프 5종(kind 'buff') 낙하·바운스 속도 ×2.15 — speedScale 뒤에 이 배율을 곱한다 (v15.37 = ×1.55)
+  var BUFF_FALL_SPEED_MULT = 2.15; // 105~125 → ×2.15 = 225.75~268.75 px/s×speedScale
   // v15.36: 🕹️ PPL 버프 5종(kind 'buff') 2회 통통 바운스 — 1945/라이덴식 오락실 아이템 바운스
   var BUFF_BOUNCE_MAX = 2;           // 최대 바운스 횟수 (bouncesLeft 시작값)
   var BUFF_BOUNCE_TOP_PAD = 80;      // 상단 경계(px × sc) — HUD·보스 아래 안전 영역
@@ -3522,8 +3526,8 @@
   var BUFF_BLINK_MIN_ALPHA = 0.35;   // 깜빡임 최소 알파(0.35 ~ 1.0)
   var BUFF_BLINK_HZ = 8;             // 초당 깜빡임 횟수(빠른 점멸)
   var BUFF_BOUNCE_MIN_VX = 40;       // 첫 바닥 바운스에서 vx가 이보다 작으면(px × sc)
-  var BUFF_BOUNCE_KICK_MIN = 80;     // v15.37: 중앙 쪽 대각선 킥 최소(px × sc · 55 → 80)
-  var BUFF_BOUNCE_KICK_MAX = 120;    // v15.37: 중앙 쪽 대각선 킥 최대(px × sc · 85 → 120)
+  var BUFF_BOUNCE_KICK_MIN = 110;    // v15.38: 중앙 쪽 대각선 킥 최소(px × sc · 80 → 110)
+  var BUFF_BOUNCE_KICK_MAX = 165;    // v15.38: 중앙 쪽 대각선 킥 최대(px × sc · 120 → 165)
   var BUFF_BOUNCE_SWAY_SCALE = 0.35; // 바운스 뒤 좌우 스웨이 진폭 축소 배율
   var BUFF_SQUASH_TIME = 0.24;       // 바운스 순간 쫀득 눌렸다 펴지는 시간(초)
   // v15.2: 후반(4~6단계 · 45~90초) 적 탄막 손맛 — 속도 ×0.82 · 스폰 간격 ×0.80(개수 약 +25%)
@@ -5778,7 +5782,7 @@
       if (ok) break;
       x = minX + Math.random() * (maxX - minX);
     }
-    var buffFallV = (BUFF_FALL_SPEED_MIN + Math.random() * (BUFF_FALL_SPEED_MAX - BUFF_FALL_SPEED_MIN)) * speedScale() * BUFF_FALL_SPEED_MULT; // v15.37: speed·vy 공용 낙하 속도 ×1.55 (kind 'buff' 전용)
+    var buffFallV = (BUFF_FALL_SPEED_MIN + Math.random() * (BUFF_FALL_SPEED_MAX - BUFF_FALL_SPEED_MIN)) * speedScale() * BUFF_FALL_SPEED_MULT; // v15.38: speed·vy 공용 낙하 속도 ×2.15 (kind 'buff' 전용)
     var it = {
       type: type, kind: 'buff', isBuff: true, isEnemy: false, pattern: 'sway',
       x: x, baseX: x, y: -r - 8 * sc,
@@ -5804,7 +5808,7 @@
     it.squashAxis = (hit.top || hit.floor) ? 'y' : 'x';
     if (hit.top || hit.floor) it.vy = -it.vy;
     if (hit.lo || hit.hi) it.vx = -it.vx;
-    // 첫 바닥 바운스 때만 — vx가 너무 작으면 중앙 쪽으로 ±(80~120)*sc 대각선 킥! (v15.37: 55~85 → 80~120)
+    // 첫 바닥 바운스 때만 — vx가 너무 작으면 중앙 쪽으로 ±(110~165)*sc 대각선 킥! (v15.38: 80~120 → 110~165)
     if (!it.bounceStarted && hit.floor && Math.abs(it.vx) < BUFF_BOUNCE_MIN_VX * sc) {
       var dir = (it.baseX < G.W / 2) ? 1 : -1;
       it.vx = dir * (BUFF_BOUNCE_KICK_MIN + Math.random() * (BUFF_BOUNCE_KICK_MAX - BUFF_BOUNCE_KICK_MIN)) * sc;
