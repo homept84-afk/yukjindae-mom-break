@@ -216,6 +216,14 @@
    *           ⑤ '피버 / 피버 타임 / FEVER' 노출 문구 제거 → '일정시간 점수 ×2 / ×2.5 / ×3' (컷인·획득 팝업·설명서) · 좁은 알약·상단 칩은 '점수 ×2 / ×2.5 / ×3'
    *           ⑥ PPL 버프 컷인 세로 위치 정중앙(50%) → 중상단(필드 높이 35%)으로 올림 — 보스 HP 바 바로 아래·상단 HUD·엄마 경고 컷인과 겹치지 않음
    *           · 스플래시 버전 배지 v15.30
+   *    v15.31: 🧍 아빠 더 커졌다(+45%) + 👆 터치 드래그 손가락 위로 -60px + 🎯 잡몹 격파 점수 +55%!
+   *           ① 아빠 그리기 크기 ×1.30 → ×1.45 (DAD_DRAW_BOOST 1.45 · 390px 기준 h 81.65→91.07px · w 69.6px) — 피격 판정 G.dadHitR = 27*DAD_DRAW_SCALE*G.sc 그대로(난이도 상승 0)
+   *              · 동료 아빠 DAD_SUB_BOOST 1.18 → 1.24 (4인 대열 화면 안 클램핑 · 겹침 0 · 390px 스크린샷 육안 확인)
+   *           ② 터치 드래그 Y 오프셋 TOUCH_LIFT_Y 48 → 60 (p.y - 60*G.sc · 390px 기준 약 -57.8px) · PC 마우스 오프셋 0 유지 · DAD_MIN_Y~dadMaxY() 클램핑 유지
+   *           ③ 일반 몹 4종 격파 보너스 +55% — 칭얼 320→500 · 컨디션 500→800 · 급야근 700→1,100 · 고열 950→1,500 (황금 택배 상자 2,500 · 보스 12,000 · 명중 MOB_HIT_SCORE 20 그대로)
+   *           ④ 버프 PPL 컷인(.ppl-band) 세로 위치 top 35% → 19%(보스 HP 바 바로 아래) · 엄마 경고 컷인(#mom-cutin) 정중앙(50%) → top 19%(display:block + 카드 absolute 가로 중앙) — 두 컷인 모두 보스 HP 바와 겹치지 않는 상단 높이대
+   *           ⑤ 엄마 경고 컷인(#mom-cutin)도 반투명 — 배경·테두리 rgba 0.68~0.76(뒤의 적 총알이 비침) · 글씨·엄마 사진·배지는 opacity 1 + 고대비 text-shadow
+   *           · 스플래시 버전 배지 v15.31
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2373,7 +2381,7 @@
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
     z-index: 18;
-    /* v15.30: 세로 위치를 정중앙 → 중상단(필드 높이 35%)으로 올림 — 보스 HP 바 바로 아래·상단 HUD·엄마 경고 컷인과 겹치지 않게 */
+    /* v15.31: 세로 위치를 35% → 19% — 보스 HP 바 바로 아래 파란 동그라미 자리(상단 HUD·보스 HP 바와 겹침 0) */
     display: block;
     padding: 0 8px;
     box-sizing: border-box;
@@ -2382,9 +2390,9 @@
   }
   .ppl-cutin[hidden] { display: none; }
   .ppl-band {
-    /* v15.30: 필드 높이 35% 지점(중상단)에 가로 가운데 정렬 — left/right 0 + margin auto (transform 애니메이션과 충돌 없음) */
+    /* v15.31: 필드 높이 19% 지점(보스 HP 바 바로 아래)에 가로 가운데 정렬 — left/right 0 + margin auto (transform 애니메이션과 충돌 없음) */
     position: absolute;
-    top: 35%;
+    top: 19%;
     left: 0;
     right: 0;
     margin: 0 auto;
@@ -2522,9 +2530,8 @@
     position: absolute;
     top: 0; right: 0; bottom: 0; left: 0;
     z-index: 15; /* ult-cutin(20) · ppl-cutin(18)보다 아래 — 게임은 멈추지 않는다 */
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    /* v15.31: 정중앙(50%) → 필드 높이 19% 중상단(보스 HP 바 바로 아래 · PPL 밴드와 같은 높이대) — display:block + 카드 absolute */
+    display: block;
     padding: 0 10px;
     box-sizing: border-box;
     overflow: hidden;
@@ -2559,11 +2566,16 @@
   }
   /* 필드 중앙 가로 슬림 경고 카드 — 가운데에서 똥! 하고 튀어나오는 팝 바운스 */
   .mom-cutin-card {
-    position: relative;
+    /* v15.31: 카드를 absolute로 필드 높이 19% 지점에 가로 가운데 정렬(left/right 0 + margin auto · transform 애니메이션과 충돌 없음) */
+    position: absolute;
+    top: 19%;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
     z-index: 2;
-    flex: 0 1 auto;
-    width: auto;
-    max-width: 92%;
+    flex: 0 0 auto;
+    width: fit-content;
+    max-width: calc(100% - 28px);
     box-sizing: border-box;
     display: flex;
     flex-direction: row;
@@ -2571,9 +2583,10 @@
     gap: 10px;
     padding: 8px 16px 8px 8px;
     border-radius: 18px;
-    border: 4px solid #FF9F1C;
-    background: linear-gradient(180deg, #FFFBF2 0%, #FFE9C7 100%);
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.92), 0 10px 22px rgba(60, 10, 20, 0.42), 0 4px 0 rgba(120, 30, 10, 0.2);
+    /* v15.31: 배경·테두리만 반투명 rgba(0.68~0.74) — 뒤의 적 총알이 비친다 · 글씨·아이콘은 opacity 1 + 고대비 text-shadow */
+    border: 4px solid rgba(255, 159, 28, 0.72);
+    background: linear-gradient(180deg, rgba(255, 251, 242, 0.72) 0%, rgba(255, 233, 199, 0.68) 100%);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.52), 0 10px 22px rgba(60, 10, 20, 0.34), 0 4px 0 rgba(120, 30, 10, 0.14);
     transform: translateY(-16px) rotate(-3deg) scale(0.72);
     opacity: 0;
   }
@@ -2590,16 +2603,16 @@
     82% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
     100% { opacity: 0; transform: translateY(6px) rotate(0deg) scale(0.96); }
   }
-  .mom-cutin.is-annoyed .mom-cutin-card { border-color: #FF9F1C; background: linear-gradient(180deg, #FFFBF2 0%, #FFE7C2 100%); color: #4A2000; }
-  .mom-cutin.is-angry .mom-cutin-card { border-color: #E5484D; background: linear-gradient(180deg, #FFF5F2 0%, #FFD7CF 100%); color: #5A1018; }
-  .mom-cutin.is-critical .mom-cutin-card { border-color: #B3122E; background: linear-gradient(180deg, #3A0D1C 0%, #6E081B 62%, #8E1230 100%); color: #FFF3C4; box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.9), 0 10px 22px rgba(40, 4, 12, 0.5); }
+  .mom-cutin.is-annoyed .mom-cutin-card { border-color: rgba(255, 159, 28, 0.72); background: linear-gradient(180deg, rgba(255, 251, 242, 0.72) 0%, rgba(255, 231, 194, 0.68) 100%); color: #4A2000; }
+  .mom-cutin.is-angry .mom-cutin-card { border-color: rgba(229, 72, 77, 0.74); background: linear-gradient(180deg, rgba(255, 245, 242, 0.72) 0%, rgba(255, 215, 207, 0.68) 100%); color: #5A1018; }
+  .mom-cutin.is-critical .mom-cutin-card { border-color: rgba(179, 18, 46, 0.76); background: linear-gradient(180deg, rgba(58, 13, 28, 0.74) 0%, rgba(110, 8, 27, 0.71) 62%, rgba(142, 18, 48, 0.68) 100%); color: #FFF3C4; box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.62), 0 10px 22px rgba(40, 4, 12, 0.42); }
   .mom-cutin.is-critical.is-show .mom-cutin-card {
     -webkit-animation: momCardDrop 1.15s cubic-bezier(0.22, 1.25, 0.36, 1) both, momCardPulse 0.34s ease-in-out 0.38s infinite;
     animation: momCardDrop 1.15s cubic-bezier(0.22, 1.25, 0.36, 1) both, momCardPulse 0.34s ease-in-out 0.38s infinite;
   }
   @keyframes momCardPulse {
-    0%, 100% { box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.9), 0 10px 22px rgba(40, 4, 12, 0.5); }
-    50% { box-shadow: 0 0 0 2px rgba(255, 209, 102, 1), 0 10px 22px rgba(40, 4, 12, 0.5), 0 0 18px 5px rgba(255, 210, 70, 0.8); }
+    0%, 100% { box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.62), 0 10px 22px rgba(40, 4, 12, 0.42); }
+    50% { box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.72), 0 10px 22px rgba(40, 4, 12, 0.42), 0 0 18px 5px rgba(255, 210, 70, 0.55); }
   }
   /* 💢 / 🔥 이펙트 배지 — 카드 양쪽 위 모서리에 툭 얹힌다 */
   .mom-cutin-badge {
@@ -2671,12 +2684,13 @@
     letter-spacing: 0.02em;
     padding: 3px 8px;
     border-radius: 999px;
-    background: #FFFFFF;
+    background: rgba(255, 255, 255, 0.86); /* v15.31: 작은 알약만 살짝 반투명 · 글씨는 불투명 */
     color: #B45309;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
   }
   .mom-cutin.is-angry .mom-cutin-kicker { color: #B3122E; }
-  .mom-cutin.is-critical .mom-cutin-kicker { background: #FFD166; color: #6E081B; }
+  .mom-cutin.is-critical .mom-cutin-kicker { background: rgba(255, 209, 102, 0.9); color: #6E081B; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); }
   .mom-cutin-line {
     font-family: 'Jua', 'Pretendard', sans-serif;
     font-weight: 400;
@@ -2684,11 +2698,14 @@
     line-height: 1.06;
     letter-spacing: -0.01em;
     white-space: nowrap;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+    /* v15.31: 반투명 카드 위에서도 선명하게 — 글씨는 opacity 1 + 고대비 text-shadow */
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 6px rgba(255, 255, 255, 0.78);
   }
-  .mom-cutin.is-angry .mom-cutin-line,
+  .mom-cutin.is-angry .mom-cutin-line {
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 6px rgba(255, 255, 255, 0.78);
+  }
   .mom-cutin.is-critical .mom-cutin-line {
-    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.34);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), 0 0 6px rgba(0, 0, 0, 0.55);
   }
   .mom-cutin-sub {
     font-family: 'Pretendard', sans-serif;
@@ -2697,7 +2714,11 @@
     line-height: 1.15;
     letter-spacing: -0.01em;
     white-space: nowrap;
-    opacity: 0.95;
+    opacity: 1; /* v15.31: 글씨는 불투명 + 고대비 text-shadow */
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 5px rgba(255, 255, 255, 0.7);
+  }
+  .mom-cutin.is-critical .mom-cutin-sub {
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), 0 0 5px rgba(0, 0, 0, 0.45);
   }
 
   /* ---------- v4: 실사 필살기 컷인 (ult_cutin.webp → gif → poster + ult_cutin.m4a) ---------- */
@@ -2893,7 +2914,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.30</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.31</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3195,7 +3216,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.30';
+  var APP_VERSION = 'v15.31';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -3234,12 +3255,13 @@
   // 적 몹 4종 — 기존 디버프 스티커 아이콘 4종이 그대로 적 몹이 된다 (HP·격파 보너스·발사하는 적 총알)
   // v15.10: 체력 35~40% 완화 — 칭얼 10(2방) · 컨디션 24(4방) · 급야근 44(7방) · 고열 68(10방) (하트 7뎀 기준, 단계 배율은 그대로)
   // v15.24: ⚖️ 일반 몹 격파 점수 상향 — 칭얼 200→320 · 컨디션 300→500 · 급야근 450→700 · 고열 600→950 (황금 택배 상자 2,500 유지)
+  // v15.31: 🎯 잡몹 점수 한 번 더 상향(+55%) — 칭얼 320→500 · 컨디션 500→800 · 급야근 700→1,100 · 고열 950→1,500 (황금 택배 상자 2,500 · 보스 12,000 · 명중 20 그대로)
   // v15.18: 몹이 좀 더 나오고 총알을 쏘게 — 발사 주기 fireMin/fireMax 약 -15~-18% 단축 (피해·총알 크기는 그대로!)
   var MOB = {
-    whine:    { type: 'whine',    name: '칭얼 몹',   icon: 'icon_whine.png',    hp: 10, r: 18.6 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 320, shot: 'pellet',  shots: 1, spread: 0,    fireMin: 1.65, fireMax: 2.15, color: '#DB2777' },
-    fatigue:  { type: 'fatigue',  name: '컨디션 몹', icon: 'icon_tired.png',    hp: 24, r: 19.5 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 500, shot: 'ring',    shots: 2, spread: 0.20, fireMin: 2.0, fireMax: 2.5, color: '#8B5CF6' },
-    overtime: { type: 'overtime', name: '급야근 몹', icon: 'icon_overtime.png', hp: 44, r: 19.5 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 700, shot: 'missile', shots: 1, spread: 0,    fireMin: 2.15, fireMax: 2.65, color: '#7C3AED' },
-    fever:    { type: 'fever',    name: '고열 몹',   icon: 'icon_fever.png',    hp: 68, r: 20.2 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 950, shot: 'bomb',    shots: 3, spread: 0.30, fireMin: 2.45, fireMax: 3.1, color: '#E5484D' },
+    whine:    { type: 'whine',    name: '칭얼 몹',   icon: 'icon_whine.png',    hp: 10, r: 18.6 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 500, shot: 'pellet',  shots: 1, spread: 0,    fireMin: 1.65, fireMax: 2.15, color: '#DB2777' },
+    fatigue:  { type: 'fatigue',  name: '컨디션 몹', icon: 'icon_tired.png',    hp: 24, r: 19.5 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 800, shot: 'ring',    shots: 2, spread: 0.20, fireMin: 2.0, fireMax: 2.5, color: '#8B5CF6' },
+    overtime: { type: 'overtime', name: '급야근 몹', icon: 'icon_overtime.png', hp: 44, r: 19.5 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 1100, shot: 'missile', shots: 1, spread: 0,    fireMin: 2.15, fireMax: 2.65, color: '#7C3AED' },
+    fever:    { type: 'fever',    name: '고열 몹',   icon: 'icon_fever.png',    hp: 68, r: 20.2 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 1500, shot: 'bomb',    shots: 3, spread: 0.30, fireMin: 2.45, fireMax: 3.1, color: '#E5484D' },
     // v15.16: 📦 황금 택배 상자 — 레어 보너스 몹 (HP 55 고정 · 총알 0발 · 격파 +2,500점 / 피버 +5,000점 · 필살기 +4%)
     goldbox:  { type: 'goldbox',  name: '황금 택배 상자', icon: 'icon_gold_box.png', hp: 55, r: 24.5 * MOB_SIZE_MULT, bonus: 2500, shot: null,   shots: 0, spread: 0,    fireMin: 0,   fireMax: 0,   color: '#FFC83D', flatHp: true }
   };
@@ -3463,10 +3485,10 @@
   // v12: 〈육진대 1945 × 라스트 워〉 아빠 분대 — '육진대 모임' PPL을 먹으면 동료 아빠가 최대 3명(총 4명) 합류!
   var DAD_MAX_COUNT = 4;        // v15.16: 메인 1명 + 동료 최대 3명 (meeting 3단계니까 최대 4명 · dad_mate_1~4 중 중복 없는 3명)
   var DAD_DRAW_SCALE = 0.78 * DAD_SIZE_MULT; // v15.2: 아빠 ×0.95(-5%) — 0.78 → 0.741 (아이콘·히트박스 함께 축소)
-  // v15.29: 아빠 그리기 크기만 ×1.30 확대 — 피격 판정(G.dadHitR = 27 * DAD_DRAW_SCALE * G.sc)은 그대로! (커져도 난이도 상승 0)
-  var DAD_DRAW_BOOST = 1.30;                 // 메인 아빠 drawImage 크기 배율 (h·w만 적용 · hitR 미적용)
-  var DAD_SUB_BOOST = 1.18;                  // 동료 아빠 그리기 +18% — 4인 대열 과밀 방지용 균형값
-  var DAD_SUB_SCALE = DAD_DRAW_SCALE * (DAD_SUB_BOOST / DAD_DRAW_BOOST); // v15.29: d.w(+30% 포함) 대비 동료 배율 → 실제 동료 크기 +18%
+  // v15.31: 아빠 그리기 크기만 ×1.45 확대 — 피격 판정(G.dadHitR = 27 * DAD_DRAW_SCALE * G.sc)은 그대로! (커져도 난이도 상승 0)
+  var DAD_DRAW_BOOST = 1.45;                 // 메인 아빠 drawImage 크기 배율 (h·w만 적용 · hitR 미적용) — v15.31: 1.30 → 1.45 (+45%)
+  var DAD_SUB_BOOST = 1.24;                  // 동료 아빠 그리기 +24% — v15.31: 1.18 → 1.24 (커진 메인과 비율 균형 · 4인 대열 화면 안)
+  var DAD_SUB_SCALE = DAD_DRAW_SCALE * (DAD_SUB_BOOST / DAD_DRAW_BOOST); // v15.31: d.w(+45% 포함) 대비 동료 배율 → 실제 동료 크기 +24%
   var DAD_FULL_BONUS = 300;     // 이미 4명(나 + 동료 3명) 만땅일 때 버프 획득 보너스 점수
   // v15.19: 🥚 이스터에그 — '육.친.대!! 아빠 스크럼(인간 방패!)' : 모든 5종 PPL 버프 획득 시 2% 확률 · 4.0초(좌·우 입장 0.45초 + 배리어 3.55초)
   var SCRUM_CHANCE = 0.05;      // v15.23: 발동 확률 2% → 5% (v15.21에서 10% → 2% · 모든 5종 PPL 버프 획득 시마다 굴림)
@@ -5248,9 +5270,9 @@
     G.H = H;
     G.sc = Math.max(0.82, Math.min(1.3, W / 380));
     if (!G.dad) G.dad = { x: W / 2, y: H * DAD_BASE_Y, tx: W / 2, ty: H * DAD_BASE_Y, vx: 0, w: 0, h: 0 };
-    G.dad.h = 88 * DAD_DRAW_SCALE * DAD_DRAW_BOOST * G.sc; // v15.29: 그리기만 ×1.30 (피격 판정은 아래 dadHitR 그대로)
+    G.dad.h = 88 * DAD_DRAW_SCALE * DAD_DRAW_BOOST * G.sc; // v15.31: 그리기만 ×1.45 (피격 판정은 아래 dadHitR 그대로)
     G.dad.w = G.dad.h * (321 / 420);
-    G.dadHitR = 27 * DAD_DRAW_SCALE * G.sc; // v15.29: 피격 판정 유지 — DAD_DRAW_BOOST 미적용
+    G.dadHitR = 27 * DAD_DRAW_SCALE * G.sc; // v15.31: 피격 판정 유지 — DAD_DRAW_BOOST 미적용
     // v11: 엄마의 힐링룸 방어선은 맨 아래 — 아빠 바로 뒤(화면 하단) 슬림 띠
     G.doorY = G.H - DOOR_BOTTOM_H * G.sc;
   }
@@ -9379,11 +9401,11 @@
     source: '',          // 'pointer' | 'touch' | 'mouse' | 'key'
     keys: {},            // 눌린 방향키 상태
     lastTouchTime: -99999,
-    lastLiftPx: 0,       // v15.29: 마지막 moveToClientXY에 적용된 Y 오프셋(px) — 터치 -48*G.sc · 마우스 0
+    lastLiftPx: 0,       // v15.31: 마지막 moveToClientXY에 적용된 Y 오프셋(px) — 터치 -60*G.sc · 마우스 0
     captureErrors: 0
   };
-  // v15.29: 터치 드래그 시 아빠를 손가락 위로 띄우는 Y 오프셋(px × G.sc) — 손가락에 아빠가 가리지 않는다 · PC 마우스는 0
-  var TOUCH_LIFT_Y = 48;
+  // v15.31: 터치 드래그 시 아빠를 손가락 위로 띄우는 Y 오프셋(px × G.sc) — 손가락에 아빠가 가리지 않는다 · PC 마우스는 0 (48 → 60)
+  var TOUCH_LIFT_Y = 60;
   var KEY_MOVE_SPEED = 560; // v15.6: PC 방향키·WASD 아빠 이동 속도(px/s · G.sc 반영)
   var INPUT_KEY_DIRS = {
     ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
@@ -9421,7 +9443,7 @@
     d.ty = Math.min(dadMaxY(), Math.max(G.H * DAD_MIN_Y, y));
   }
   // v15.6: 모든 포인터·터치·마우스 좌표가 도착하는 단일 입구
-  // v15.29: isTouch=true(터치 이벤트·pointerType 'touch')일 때만 p.y - 48*G.sc — PC 마우스는 오프셋 0
+  // v15.31: isTouch=true(터치 이벤트·pointerType 'touch')일 때만 p.y - 60*G.sc — PC 마우스는 오프셋 0
   function moveToClientXY(clientX, clientY, isTouch) {
     if (!G.running || !G.dad) return false;
     if (typeof clientX !== 'number' || typeof clientY !== 'number') return false;
@@ -9462,14 +9484,14 @@
     if (canvas && canvas.classList) canvas.classList.add('is-dragging');
     // 캡처 실패(iframe·인앱 웹뷰 등)해도 window 리스너가 계속 추적한다
     if (!safeSetPointerCapture(wrap, e.pointerId)) safeSetPointerCapture(canvas, e.pointerId);
-    moveToClientXY(e.clientX, e.clientY, e.pointerType === 'touch'); // v15.29: 터치만 -48px 띄우기
+    moveToClientXY(e.clientX, e.clientY, e.pointerType === 'touch'); // v15.31: 터치만 -60px 띄우기
   }
   function onPointerMove(e) {
     if (!e || !G.running) return;
     var isMouse = (e.pointerType === 'mouse' || e.pointerType === undefined);
     if (INPUT.pointerId !== null) {
       if (e.pointerId !== undefined && e.pointerId !== INPUT.pointerId) return;
-      moveToClientXY(e.clientX, e.clientY, e.pointerType === 'touch'); // v15.29: 터치 포인터만 -48px
+      moveToClientXY(e.clientX, e.clientY, e.pointerType === 'touch'); // v15.31: 터치 포인터만 -60px
       if (!isMouse && e.cancelable && e.preventDefault) e.preventDefault();
       return;
     }
@@ -9510,7 +9532,7 @@
     INPUT.lastTouchTime = nowMs();
     INPUT.source = 'touch';
     if (e.cancelable && e.preventDefault) e.preventDefault();
-    moveToClientXY(t.clientX, t.clientY, true); // v15.29: 터치 이벤트는 항상 -48px 띄우기
+    moveToClientXY(t.clientX, t.clientY, true); // v15.31: 터치 이벤트는 항상 -60px 띄우기
   }
   function onTouchMove(e) {
     if (!e || !G.running) return;
@@ -9544,7 +9566,7 @@
     INPUT.source = 'mouse';
     if (canvas && canvas.classList) canvas.classList.add('is-dragging');
     if (e.cancelable && e.preventDefault) e.preventDefault();
-    moveToClientXY(e.clientX, e.clientY, false); // v15.29: PC 마우스는 오프셋 0
+    moveToClientXY(e.clientX, e.clientY, false); // v15.31: PC 마우스는 오프셋 0
   }
   function onMouseMove(e) {
     if (!e || !G.running || !INPUT.mouseDown) return;
