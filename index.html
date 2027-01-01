@@ -351,6 +351,10 @@
    *           ③ 클릭 유도 손가락(.tip-tap) 구매 버튼 연동 — 구매 버튼이 보이는 PPL 슬라이드(1~5)는 #loading-tip.has-buy로 🛒 구매 → 육진대 바로가기 → 육진대 카톡방 3곳 순환(tipTapShow3 5.1s · 슬롯당 1.7s · delay 0 / 1.7 / 3.4s · pointer-events none으로 클릭 통과) · 슬라이드 0(핵심 팁 카드)은 구매 버튼과 함께 구매 손가락 자동 숨김 → 기존 cafe ↔ kakao 2곳 순환(tipTapShow 4.4s · 2.2s씩) 그대로
    *           ④ 다른 로직/수치/UI 전부 불변 · 스플래시 버전 배지 v15.54
    *           ⑤ 로딩 꿀팁(LOADING_TIPS) 10종 → 11종: 'TIP : 우정한우(×2~3배) 켜고 보스 잡으면 점수 대박!' 1개 추가(기존 10종 그대로)
+   *    v15.55: 🛒 로딩 PPL 슬라이드 #1~#5 전부 맨투맨 스마트스토어 링크로 통일!
+   *           ① LOADING_PPL_BUY[1·2·3·4·5].buyUrl을 모두 https://m.smartstore.naver.com/mini-doudou/products/13920270273 으로 설정 — 모든 PPL 슬라이드에서 '🛒 구경하기 / 바로 구매하기' 클릭 시 target="_blank" rel="noopener" 새 창 열림(빈 값 토스트 없음)
+   *           ② 슬라이드 0(핵심 팁 카드)은 null 그대로 → 버튼 숨김 · 3곳 손가락 순환은 .has-buy로 1~5 그대로
+   *           ③ 다른 로직/수치/UI 전부 불변 · 스플래시 버전 배지 v15.55
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -3862,7 +3866,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.54</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.55</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -4232,7 +4236,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.54';
+  var APP_VERSION = 'v15.55';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -5041,11 +5045,11 @@
   var loadingBuyToast = $('loading-buy-toast');
   var LOADING_PPL_BUY = {
     0: null, // 핵심 팁 카드 — 구매 대상 없음 (버튼 숨김)
-    1: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: '' }, // 육진대 소모임 준비중
-    2: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: '' }, // 2026 육진대 1년 누적
+    1: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: 'https://m.smartstore.naver.com/mini-doudou/products/13920270273' }, // v15.55 육진대 소모임 — 맨투맨 스마트스토어 링크 통일
+    2: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: 'https://m.smartstore.naver.com/mini-doudou/products/13920270273' }, // v15.55 2026 육진대 1년 누적 — 맨투맨 스마트스토어 링크 통일
     3: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: 'https://m.smartstore.naver.com/mini-doudou/products/13920270273' }, // v15.54 미니두두 × 육진대 커플 맨투맨 — 구매 링크 연결
-    4: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: '' }, // 용산가족공원 소모임
-    5: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: '' }  // 육진대 모임
+    4: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: 'https://m.smartstore.naver.com/mini-doudou/products/13920270273' }, // v15.55 용산가족공원 소모임 — 맨투맨 스마트스토어 링크 통일
+    5: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: 'https://m.smartstore.naver.com/mini-doudou/products/13920270273' }  // v15.55 육진대 모임 — 맨투맨 스마트스토어 링크 통일
   };
   var loadingBuyToastTimer = 0;
   function applyLoadingBuy(slideId) {
