@@ -297,6 +297,11 @@
    *           ① 인게임 #btn-sound 삭제 → 확보한 자리에 .mini-badge 한 줄 (👾 G.mobKills · 👑 G.bossDefeated/3 · 콤보 ×G.combo) · 시작/결과 화면 소리 토글(data-sound)과 localStorage('ykd_sound') 그대로
    *           ② 보스 HP 소폭 하향 — BOSS_SEQ maxHp 2500/2500/2500 → 2300/2300/2200 (1·2번째 2300 · 파이널 보스 2200) · reward 12000 · rewardText '12,000' · gaugeHeal 5 그대로
    *           ③ 그 외 게임 로직/수치(v15.43 피격 -8/-9/-10/-11/-8/-6, v15.42 파이널 컷인·프리즈·6단계 몹 폭주·보스 +5% 회복, 모임 1명 남기기, 회복 [4,5,7], 설명서 등) 전부 그대로 · 스플래시 버전 배지 v15.44
+   *    v15.45: 👾 1~5단계 전체 몹 스폰 밀도 +35% 상승 곡선!
+   *           ① STAGES[0..4] spawnMin/spawnMax/wave2/wave3 상향 — 1단계 0.62/0.84/0.35/0.04 · 2단계 0.58/0.78/0.38/0.10 · 3단계 0.56/0.76/0.42/0.16 · 4단계 0.54/0.73/0.46/0.20 · 5단계 0.51/0.70/0.50/0.25 (3~5단계가 2단계보다 느렸던 역전 해소 · 6단계 finale 0.48/0.68/0.55/0.30 그대로)
+   *           ② 1~5단계도 6단계 파이널처럼 STAGES[i].spawnMin~spawnMax 간격을 직접 사용 — 0.70초 하한 floor · 스테이지 감산(×0.93^단계) · 보스전 ×1.6 완화 · 후반 몹 스폰 ×0.82 곱 제거 (적 총알 간격 LATE_BULLET_SPAWN_MULT 0.82는 그대로)
+   *           ③ 동시 활성 일반 몹 상한 확대 — STAGES.maxActive / bossMaxActive: 1단계 6/4 · 2단계 6/5 · 3단계 7/5 · 4단계 7/5 · 5단계 7/5 (6단계는 기존 FINALE 7/5 그대로) · 황금 택배 상자 제외 규칙 그대로
+   *           ④ 그 외 게임 로직/수치(v15.44 보스 HP 2300/2300/2200 · 상단 미니 배지 · 스피커 제거, v15.43 피격 -8/-9/-10/-11/-8/-6, v15.42 파이널 컷인·프리즈·보스 +5% 회복, 모임 1명 남기기, 회복 [4,5,7], 설명서 등) 전부 그대로 · 스플래시 버전 배지 v15.45
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -3240,7 +3245,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.44</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.45</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3552,7 +3557,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.44';
+  var APP_VERSION = 'v15.45';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -3652,11 +3657,10 @@
     bomb:    { type: 'bomb',    name: '적 총알', dmg: 11, speed: 145, r: 20.2 * BULLET_SIZE_MULT, score: 110, color: '#FF6B00' }   // v15.43: 13 → 11
   };
   // v15.8: 적 몹 운용 — 동시 활성 1~3기(보스전 2기) · 화면 상단~중단 배회 · 8~12초 체류 후 위로 퇴각
-  var MOB_SPAWN_MIN = 0.85, MOB_SPAWN_MAX = 1.25;  // v15.19: 적 몹 등장 간격 1.4~2.1 → 0.85~1.25초 (약 -46% 단축) — 1단계부터 경쾌하게, 스테이지가 오를수록 더 짧아진다
-  var MOB_MAX_ACTIVE = 5;                           // v15.19: 동시 활성 적 몹 최대 4기 → 5기 (1단계부터 5기)
-  var MOB_BOSS_MAX_ACTIVE = 4;                      // v15.19: 보스전 3기 → 4기
-  var FINALE_MAX_ACTIVE = 7;                        // v15.42: 6단계 파이널 올인 러쉬 전용 — 동시 활성 일반 몹 상한 5 → 7기 (몹 밀도 +40%에 맞춰 자연 증량)
-  var FINALE_BOSS_MAX_ACTIVE = 5;                   // v15.42: 6단계 파이널 올인 러쉬 보스전 — 동시 활성 일반 몹 상한 4 → 5기
+  // v15.45: 1~5단계 몹 스폰 간격도 STAGES[i].spawnMin~spawnMax를 직접 사용 (v15.19의 MOB_SPAWN_MIN/MAX 0.85~1.25 · 0.70초 하한 · 스테이지 감산 · 보스전 ×1.6 완화 · 후반 몹 스폰 ×0.82 제거)
+  // v15.45: 동시 활성 일반 몹 상한은 스테이지별 STAGES.maxActive(일반 6~7기) · STAGES.bossMaxActive(보스전 4~5기) · 6단계는 아래 파이널 상한(7/5) 그대로
+  var FINALE_MAX_ACTIVE = 7;                        // v15.42: 6단계 파이널 올인 러쉬 전용 — 동시 활성 일반 몹 상한 5 → 7기 (v15.45 유지)
+  var FINALE_BOSS_MAX_ACTIVE = 5;                   // v15.42: 6단계 파이널 올인 러쉬 보스전 — 동시 활성 일반 몹 상한 4 → 5기 (v15.45 유지)
   var MOB_FIRST_DELAY = 0.35;                       // v15.19: 게임 시작 후 첫 몹 등장 지연(초) — 0.55 → 0.35 (0.3~0.5초 이내 · 시작하자마자 팡팡)
   var MOB_OPENING_BURST = 3;                        // v15.19: 게임 시작 첫 스폰 때 한꺼번에 3기 동시 등장 (스테이지 1 시작 직후 2~3기)
   var MOB_ZONE_TOP = 0.16, MOB_ZONE_BOTTOM = 0.48;  // 적 몹이 배회하는 화면 상단~중단 구간(비율) — 아래로 돌진하지 않는다!
@@ -3676,32 +3680,32 @@
   var STAGES = [
     { id: 'warmup', label: '🌱 워밍업', toast: '🌱 1단계 워밍업 — 몸풀기 시작!',
       from: 0, speed: 1.15, ramp: 0.004,
-      spawnMin: 0.80, spawnMax: 1.08, wave2: 0.26, wave3: 0,
+      spawnMin: 0.62, spawnMax: 0.84, wave2: 0.35, wave3: 0.04, maxActive: 6, bossMaxActive: 4, // v15.45: 1단계 몹 밀도 +35% (0.80/1.08/0.26/0 → 0.62/0.84/0.35/0.04) · 동시 활성 6/4
       zigAmp: [14, 24], zigFreq: [1.4, 2.0], bounceV: [70, 100], burstDelay: [0.55, 0.8], burstMult: 1.55,
       buffMin: 4.0, buffMax: 6.2, bulletMin: 9.0, bulletMax: 12.5, scoreMult: 1.0 },
     { id: 'sortie', label: '🚀 본격 출격!', toast: '🚀 2단계 본격 출격! 빨라집니다',
       from: 15, speed: 1.40, ramp: 0.008,
-      spawnMin: 0.70, spawnMax: 0.95, wave2: 0.26, wave3: 0.06,
+      spawnMin: 0.58, spawnMax: 0.78, wave2: 0.38, wave3: 0.10, maxActive: 6, bossMaxActive: 5, // v15.45: 2단계 몹 밀도 +35% (0.70/0.95/0.26/0.06 → 0.58/0.78/0.38/0.10) · 동시 활성 6/5
       zigAmp: [26, 42], zigFreq: [1.9, 2.6], bounceV: [90, 130], burstDelay: [0.5, 0.7], burstMult: 1.6,
       buffMin: 4.3, buffMax: 6.5, bulletMin: 7.5, bulletMax: 10.5, scoreMult: 1.15 },
     { id: 'emergency', label: '🚨 비상사태!', toast: '🚨 3단계 비상사태! 한꺼번에 몰려와요',
       from: 30, speed: 1.70, ramp: 0.012,
-      spawnMin: 0.85, spawnMax: 1.15, wave2: 0.34, wave3: 0.12,
+      spawnMin: 0.56, spawnMax: 0.76, wave2: 0.42, wave3: 0.16, maxActive: 7, bossMaxActive: 5, // v15.45: 3단계 몹 밀도 +35% (0.85/1.15/0.34/0.12 → 0.56/0.76/0.42/0.16) · 동시 활성 7/5
       zigAmp: [32, 52], zigFreq: [2.3, 3.1], bounceV: [110, 155], burstDelay: [0.45, 0.62], burstMult: 1.65,
       buffMin: 4.6, buffMax: 6.9, bulletMin: 5.5, bulletMax: 8.5, scoreMult: 1.35 },
     { id: 'dinner', label: '⚡ 저녁 전쟁!', toast: '⚡ 4단계 저녁 전쟁! 혼합 패턴이 쏟아져요',
       from: 45, speed: 1.95, ramp: 0.014,
-      spawnMin: 0.80, spawnMax: 1.10, wave2: 0.36, wave3: 0.14,
+      spawnMin: 0.54, spawnMax: 0.73, wave2: 0.46, wave3: 0.20, maxActive: 7, bossMaxActive: 5, // v15.45: 4단계 몹 밀도 +35% (0.80/1.10/0.36/0.14 → 0.54/0.73/0.46/0.20) · 동시 활성 7/5
       zigAmp: [34, 56], zigFreq: [2.4, 3.2], bounceV: [120, 168], burstDelay: [0.42, 0.59], burstMult: 1.65,
       buffMin: 4.9, buffMax: 7.2, bulletMin: 5.2, bulletMax: 8.2, scoreMult: 1.52 },
     { id: 'rush', label: '🔥 주말 오후 피크타임!', toast: '🔥 5단계 주말 오후 피크타임! 고밀도 폭주 웨이브!',
       from: 60, speed: 2.20, ramp: 0.018,
-      spawnMin: 0.76, spawnMax: 1.05, wave2: 0.38, wave3: 0.16,
+      spawnMin: 0.51, spawnMax: 0.70, wave2: 0.50, wave3: 0.25, maxActive: 7, bossMaxActive: 5, // v15.45: 5단계 몹 밀도 +35% (0.76/1.05/0.38/0.16 → 0.51/0.70/0.50/0.25) · 동시 활성 7/5
       zigAmp: [36, 58], zigFreq: [2.5, 3.3], bounceV: [130, 180], burstDelay: [0.4, 0.56], burstMult: 1.68,
       buffMin: 5.1, buffMax: 7.5, bulletMin: 4.8, bulletMax: 7.6, scoreMult: 1.72 },
     { id: 'finale', label: '👑 파이널 올인 러시!', toast: '👑 6단계 파이널 올인 러시! 마지막 15초 총력전!',
       from: 75, speed: 2.45, ramp: 0.022,
-      spawnMin: 0.48, spawnMax: 0.68, wave2: 0.55, wave3: 0.30, // v15.42: 6단계 파이널 올인 러쉬 몹 스폰 밀도 +40% (0.70·0.98·0.42·0.18 → 0.48·0.68·0.55·0.30)
+      spawnMin: 0.48, spawnMax: 0.68, wave2: 0.55, wave3: 0.30, maxActive: FINALE_MAX_ACTIVE, bossMaxActive: FINALE_BOSS_MAX_ACTIVE, // v15.42: 6단계 파이널 올인 러쉬 몹 스폰 밀도 +40% (0.70·0.98·0.42·0.18 → 0.48·0.68·0.55·0.30) · v15.45: 상한 7/5 유지
       zigAmp: [38, 60], zigFreq: [2.6, 3.4], bounceV: [140, 190], burstDelay: [0.38, 0.52], burstMult: 1.7,
       buffMin: 5.3, buffMax: 7.8, bulletMin: 4.5, bulletMax: 7.0, scoreMult: 1.95 }
   ];
@@ -6239,26 +6243,16 @@
         if (mo.isMob && !mo.isGold && !mo.dead && mo.state !== 'retreat') activeMobs++; // v15.16: 황금 택배 상자는 일반 몹 활성 상한에서 제외
       }
       var bossOn = !!(G.boss && (G.boss.state === 'fight' || G.boss.state === 'enter'));
-      var cap = bossOn ? MOB_BOSS_MAX_ACTIVE : MOB_MAX_ACTIVE;
-      // v15.42: 6단계 파이널 올인 러쉬 — 몹 밀도 상향에 맞춰 화면 동시 활성 상한도 확대 (일반 5→7 · 보스전 4→5)
-      if (G.stageIndex === STAGES.length - 1) cap = bossOn ? FINALE_BOSS_MAX_ACTIVE : FINALE_MAX_ACTIVE;
+      // v15.45: 스테이지별 동시 활성 일반 몹 상한 — 1~5단계 일반 6~7기 / 보스전 4~5기 · 6단계는 기존 파이널 상한 7/5 그대로
+      var cap = bossOn ? st.bossMaxActive : st.maxActive;
       // v15.19: 게임 시작 직후 첫 스폰은 openingBurst기(3기)를 한꺼번에 팡팡! (그 다음부터는 1기씩 · 상한 cap 준수)
       var burst = G.openingBurst > 0 ? G.openingBurst : 1;
       G.openingBurst = 0;
       for (var sp = 0; sp < burst && activeMobs < cap; sp++) { spawnMob(); activeMobs++; }
-      var mobGap;
-      var gapFloor = 0.7;
-      if (G.stageIndex === STAGES.length - 1) {
-        // v15.42: 6단계 파이널 올인 러쉬 전용 — 일반 몹 스폰 간격을 STAGES[5].spawnMin~spawnMax(0.48~0.68초)로 직접 사용 (기존 0.70초 고정·보스전 ×1.6 완화 없이 +40% 밀도)
-        var finSt = STAGES[STAGES.length - 1];
-        mobGap = finSt.spawnMin + Math.random() * (finSt.spawnMax - finSt.spawnMin);
-        gapFloor = finSt.spawnMin;
-      } else {
-        mobGap = (MOB_SPAWN_MIN + Math.random() * (MOB_SPAWN_MAX - MOB_SPAWN_MIN)) * (1 - 0.07 * (G.stageIndex < 0 ? 0 : G.stageIndex));
-        if (isLateBulletStage()) mobGap *= LATE_BULLET_SPAWN_MULT;
-        if (bossOn) mobGap *= 1.6;
-      }
-      G.spawnTimer = Math.max(gapFloor, mobGap);
+      // v15.45: 1~6단계 모두 STAGES[i].spawnMin~spawnMax 간격을 그대로 사용 — 0.70초 하한 floor · 스테이지 감산 · 보스전 ×1.6 · 후반 ×0.82 곱 없음
+      //         (1~5단계 0.62~0.84 → 0.51~0.70초 상승 곡선 · 6단계 파이널 0.48~0.68초는 v15.42 그대로)
+      var mobGap = st.spawnMin + Math.random() * (st.spawnMax - st.spawnMin);
+      G.spawnTimer = Math.max(st.spawnMin, mobGap);
     }
 
     // ---- v15.16: 📦 황금 택배 상자 레어 보너스 몹 — 18 / 42 / 68초에 한 번씩 (한 판 최대 3회) ----
