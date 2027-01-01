@@ -274,6 +274,13 @@
    *           ② 육진대 모임(meeting) 버프 타이머 만료 시 남아 있는 동료 아빠 전원 퇴장 — dismissMatesOnMeetingEnd() · G.mates=[] · G.dadCount=1 · G.mateHitAccum=0 · '👋 육진대 모임 해산! (아빠 ×1)' 팝업 + 가벼운 파티클 · 지속시간 중 다시 먹으면 타이머 갱신 + 동료 유지 · 피격 2방 1명 퇴장(MATE_HIT_LIMIT=2) 그대로
    *           ③ PPL 버프 5종(효과·회복·드랍률)·황금 택배 상자·기부하트·일반 몹 4종·보스·적 총알·v15.39 시작 화면과 엔딩 TOP 10 그대로
    *           · 스플래시 버전 배지 v15.40
+   *    v15.41: 👯 모임 끝나도 동료 1명 남기기 + 👑 막판 15초 '파이널 올인 러시' 점수 ×1.5 + 🥩👨‍👦‍👦 회복 +4 / +5 / +7%!
+   *           ① dismissMatesOnMeetingEnd() — 모임 만료 시 동료가 2명 이상이면 첫 동료(G.mates[0]) 1명만 남기고 나머지(G.mates[1..])만 퇴장 · G.mates=[G.mates[0]] · G.dadCount=2 · G.mateHitAccum=0 · 퇴장하는 자리(i≥1)에만 파티클 · '👋 모임 해산! 1명 남음 (아빠 ×2)' 팝업
+   *           ② 동료가 1명뿐이면 그 1명 그대로 유지(아빠 ×2) · 0명이면 아무 일도 안 함 · 피격 2방 누적 시 1명씩 퇴장(MATE_HIT_LIMIT=2) 그대로 → 마지막 1명도 2방 맞으면 퇴장(아빠 ×1)
+   *           ③ 👑 파이널 올인 러시 보너스 — 남은 시간 15초 이하(DURATION - G.elapsed <= 15 · elapsed >= 75초 · 6단계 '👑 파이널 올인 러시!' 진입과 동시)에 withFever()·직접 계산 경로 모두 최종 점수 ×1.5 (Math.round) · 우정한우 피버(×2/×2.5/×3)와 중첩(최대 ×3×1.5 = ×4.5) · 75초 진입 1회 반투명 배너 '👑 파이널 올인 러시! 막판 15초 점수 ×1.5!' 1.2초 + 상단 타이머 옆 ×1.5 뱃지(남은 15초 동안 유지)
+   *           ④ 우정한우육가공·육진대 모임 엄마 휴식 회복 +1%p — HANWOO_HEAL_LV·MEETING_HEAL_LV [3,4,6] → [4,5,7] (Lv1 +4% · Lv2 +5% · Lv3 MAX +7%) · 팝업·컷인 부제·설명서(game_guide.jpg) 동기화
+   *           ⑤ 돌발 아이 1.5배속(KID_EVENT.speed 262.5)·버프 낙하 속도(×2.15)·크기/드랍률/보스/총알·시작 화면·엔딩 TOP 10 그대로
+   *           · 스플래시 버전 배지 v15.41
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -1462,6 +1469,27 @@
   .fever-chip[hidden] { display: none; }
   @keyframes feverChipPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
   .hud-value.fever { color: #E5383B; }
+  /* v15.41: 👑 파이널 올인 러시(라스트 스퍼트) — 상단 타이머 옆 ×1.5 강조 뱃지 (남은 15초 동안 유지) */
+  .rest-hud .spurt-chip {
+    align-self: center;
+    flex: 0 0 auto;
+    margin-left: 2px;
+    padding: 1px 5px 2px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #FFD166, #FF7A1A 55%, #E5383B);
+    color: #FFFDF5;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 10.5px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(229, 56, 59, 0.42), inset 0 0 0 1.5px rgba(255, 255, 255, 0.7);
+    animation: spurtChipPulse 0.42s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .rest-hud .spurt-chip[hidden] { display: none; }
+  @keyframes spurtChipPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+  .hud-value.spurt { color: #E5383B; text-shadow: 0 0 6px rgba(255, 138, 31, 0.55); }
   /* v14.1: 배너 두 번째 줄 — 왼쪽 엄마 말풍선 · 오른쪽 단계 칩 (사진 프레임 왼편) */
   .rest-sub {
     position: absolute;
@@ -2426,6 +2454,43 @@
     to { box-shadow: 0 6px 18px rgba(255, 143, 177, 0.72), 0 0 0 6px rgba(255, 143, 177, 0.5); }
   }
 
+  /* ---------- v15.41: 👑 파이널 올인 러시(라스트 스퍼트) 배너 — 막판 15초 진입 1회 · 반투명(뒤 게임이 비침) · 1.2초 후 자동 페이드 · 탭 통과 ---------- */
+  .spurt-banner {
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100% - 12px);
+    box-sizing: border-box;
+    padding: 6px 14px 7px;
+    border-radius: 999px;
+    background: linear-gradient(96deg, rgba(255, 122, 26, 0.72) 0%, rgba(229, 56, 59, 0.72) 55%, rgba(255, 122, 26, 0.72) 100%);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    color: #FFFDF5;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(12px, 3.9vw, 15px);
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 2px rgba(120, 20, 0, 0.45);
+    box-shadow: 0 4px 14px rgba(229, 56, 59, 0.4), 0 0 0 3px rgba(255, 209, 102, 0.35);
+    z-index: 6;
+    pointer-events: none;
+  }
+  .spurt-banner[hidden] { display: none; }
+  .spurt-banner.show {
+    animation: spurtBannerIn 1.2s cubic-bezier(0.2, 1.4, 0.35, 1) both;
+  }
+  @keyframes spurtBannerIn {
+    0% { opacity: 0; transform: translate(-50%, -16px) scale(0.8); }
+    10% { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
+    18% { transform: translate(-50%, 0) scale(1); }
+    80% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -6px) scale(0.96); }
+  }
+
   /* ---------- v5: PPL 특수버프 미니 컷인 (v15.29: 1.0초 · 배경만 반투명 rgba 0.70~0.78 · 글씨 선명 · 게임 일시정지 없음 · v15.11: 필드 중앙 중간 황금 크기 대각 밴드 · v15.13: 사진+문구에 딱 맞는 콤팩트 폭 + 제자리 파스텔 페이드/팝) ---------- */
   .ppl-cutin {
     position: absolute;
@@ -2965,7 +3030,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.40</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.41</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3093,6 +3158,7 @@
           <span class="hud-cell" aria-label="남은 시간">
             <span class="hud-label">남은 시간</span>
             <span class="hud-val-line"><span id="hud-time" class="hud-value">90</span><span class="hud-unit">초</span></span>
+            <span class="spurt-chip" id="spurt-chip" hidden aria-label="파이널 올인 러시 점수 1.5배">×1.5</span>
           </span>
           <span class="hud-cell" aria-label="점수">
             <span class="hud-label">점수</span>
@@ -3144,6 +3210,8 @@
         <canvas id="game-canvas"></canvas>
         <!-- v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 경고 띠 (1.2초 · 포인터 통과) -->
         <div class="kid-alert" id="kid-alert" hidden aria-hidden="true"><span id="kid-alert-text">🚨 "엄마~!" 아이가 달려온다! 막아라!</span></div>
+        <!-- v15.41: 👑 파이널 올인 러시 — 막판 15초(75초) 진입 1회 반투명 배너 (1.2초 표시 후 자동 페이드 · 포인터 통과) -->
+        <div class="spurt-banner" id="spurt-banner" hidden aria-hidden="true"><span id="spurt-banner-text">👑 파이널 올인 러시! 막판 15초 점수 ×1.5!</span></div>
         <!-- v14: 엄마 경고 컷인 — v15.11: 필드 가운데에 뜨는 중간 황금 크기 가로 슬림 경고 카드 (1.15초, 게임 일시정지 X, pointer-events: none) -->
         <div class="mom-cutin" id="mom-cutin" hidden aria-hidden="true">
           <div class="mom-cutin-vig" id="mom-cutin-vig" aria-hidden="true"></div>
@@ -3261,7 +3329,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.40';
+  var APP_VERSION = 'v15.41';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -3587,8 +3655,11 @@
   // v14: PPL 버프 5종 고유 효과 상수 (합 100% · 각자 한 가지 특색만!)
   var HANWOO_FEVER_LV = [3.0, 4.2, 5.5];     // v15.27 우정한우육가공: 피버 타임 지속 — Lv1 3.0초 · Lv2 4.2초 · Lv3 MAX 5.5초 (v15.21 4.0/5.5/7.0 → -20~25% 하향)
   var FEVER_MULT_LV = [2, 2.5, 3];           // v15.30: [1.5, 2, 3] → [2, 2.5, 3] — Lv1 ×2 · Lv2 ×2.5 · Lv3 MAX ×3 (모든 점수 획득에 곱해진다 · withFever Math.round 정수)
-  var MEETING_HEAL_LV = [3, 4, 6];           // v15.33 육진대 모임: 동료 아빠 합류(최대 4명) + 엄마 휴식 게이지 회복 — Lv1 +3% · Lv2 +4% · Lv3 MAX +6% (v15.27 4/6/8 → 회복템 2종 소폭 하향)
-  var HANWOO_HEAL_LV = [3, 4, 6];            // v15.33 우정한우육가공: 획득 즉시 엄마 휴식 게이지 회복 — Lv1 +3% · Lv2 +4% · Lv3 MAX +6% (모임과 동일)
+  var LAST_SPURT_TIME = 15;                  // v15.41: 👑 파이널 올인 러시(라스트 스퍼트) — 남은 시간 15초 이하(DURATION - G.elapsed <= 15 · elapsed >= 75초 · 6단계 진입과 동시) 발동
+  var LAST_SPURT_MULT = 1.5;                 // v15.41: 👑 파이널 올인 러시 — 모든 획득 점수 ×1.5 (우정한우 피버 배율과 중첩 · Math.round 정수)
+  var SPURT_BANNER_TIME = 1.2;               // v15.41: 파이널 올인 러시 진입 배너 표시 시간(초) — 1.2초 후 자동 페이드
+  var MEETING_HEAL_LV = [4, 5, 7];           // v15.41 육진대 모임: 동료 아빠 합류(최대 4명) + 엄마 휴식 게이지 회복 — Lv1 +4% · Lv2 +5% · Lv3 MAX +7% (v15.33 3/4/6 → 각 +1%p)
+  var HANWOO_HEAL_LV = [4, 5, 7];            // v15.41 우정한우육가공: 획득 즉시 엄마 휴식 게이지 회복 — Lv1 +4% · Lv2 +5% · Lv3 MAX +7% (모임과 동일 · v15.33 3/4/6 → 각 +1%p)
   var KIMCHIPS_HEART_LV = [10, 14, 18];      // 김칩스: 하트 10/14/18뎀 (하트 공격 강화 전용 · v15.19 5.5/6.5/8.0초)
   var KIMCHIPS_WAYS_LV = [1, 2, 3];          // 김칩스: 1발 / 2갈래 / 3갈래
   var SOOTHAL_ULT_LV = [6, 9, 13];          // v15.25 수달크림: 필살기 게이지 즉시 UP — Lv1 +6% · Lv2 +9% · Lv3 MAX +13% (v15.24 9/13/18 → 추가 하향)
@@ -3936,6 +4007,9 @@
   // v15.1: "엄마~!" 달려가는 아이 경고 띠 · 필살기 안내(스크린리더용)
   var kidAlert = $('kid-alert');
   var kidAlertText = $('kid-alert-text');
+  // v15.41: 👑 파이널 올인 러시 — 상단 타이머 옆 ×1.5 뱃지 · 75초 진입 배너
+  var spurtChip = $('spurt-chip');
+  var spurtBanner = $('spurt-banner');
   var ultHint = $('ult-hint');
   var wrap = $('field-wrap');
   var canvas = $('game-canvas');
@@ -4772,6 +4846,8 @@
     explosions: [],
     buffLv: { hanwoo: 0, kimchips: 0, soothal: 0, sweatshirt: 0, meeting: 0 },
     feverT: 0, // v15.14: 우정한우 피버(점수 2배) 남은 시간(초) — 다른 버프 타이머와 완전히 독립
+    spurtShown: false, // v15.41: 👑 파이널 올인 러시 75초 진입 배너 1회만 표시하기 위한 플래그
+    spurtBannerT: 0,   // v15.41: 파이널 올인 러시 배너 남은 표시 시간(초)
     hitInv: 0,
     autoShots: [],
     autoShotT: 0,
@@ -5461,6 +5537,11 @@
     G.goldSpawned = GOLD_BOX_TIMES.map(function () { return false; }); // v15.16: 황금 택배 상자 스폰 기록 초기화
     G.goldKills = 0;
     hideKidAlert();
+    // v15.41: 👑 파이널 올인 러시 초기화 (판마다 75초 진입 배너 1회 다시 · 뱃지 끄기)
+    G.spurtShown = false;
+    hideLastSpurtBanner();
+    spurtChipOn = null;
+    updateLastSpurtUI();
     G.dad.x = G.W / 2;
     G.dad.y = G.H * DAD_BASE_Y;
     G.dad.tx = G.dad.x;
@@ -5836,6 +5917,11 @@
 
     G.elapsed += dt;
     tickSplash(dt); // v14: 게임 중에도 스플래시 타이머가 남아 있으면 자동 종료
+    // v15.41: 👑 파이널 올인 러시 — 남은 시간 15초 이하(75초) 진입 순간 1회만 배너 연출 (점수 ×1.5는 lastSpurtMult가 상시 판정)
+    if (!G.spurtShown && (DURATION - G.elapsed) <= LAST_SPURT_TIME) {
+      G.spurtShown = true;
+      showLastSpurtBanner();
+    }
     // v9: 배경 크로스페이드 진행(0.8초)
     if (G.bgFade < 1) G.bgFade = Math.min(1, G.bgFade + dt / BG_FADE_TIME);
     // v8: 1945 스타일 스크롤 배경(패럴랙스) — 단계가 올라갈수록 조금씩 빨라지는 전진감
@@ -5891,6 +5977,11 @@
     if (G.pplT > 0) {
       G.pplT -= dt;
       if (G.pplT <= 0) hidePplCutin();
+    }
+    // v15.41: 👑 파이널 올인 러시 배너 — 1.2초 뒤 자동 페이드
+    if (G.spurtBannerT > 0) {
+      G.spurtBannerT -= dt;
+      if (G.spurtBannerT <= 0) hideLastSpurtBanner();
     }
 
     // ---- v15.8: 적 몹 등장 타이머 (동시 활성 1~3기 · 보스전엔 2기) ----
@@ -5959,6 +6050,7 @@
       if (G.feverT <= 0) G.feverT = 0;
     }
     updateFeverUI();
+    updateLastSpurtUI(); // v15.41: 👑 파이널 올인 러시 ×1.5 뱃지 표시 동기화
     // v15.18: 🥚 아빠 스크럼(인간 방패) 타이머 · 막기 스파크 수명
     if (G.scrumT > 0) {
       G.scrumT = Math.max(0, G.scrumT - dt);
@@ -6300,6 +6392,7 @@
     G.comboTimer = 2.4;
     var shotMult = it.isShot ? 1.5 : 1;
     var pts = Math.round(it.score * G.stage.scoreMult * comboMultNow() * shotMult * feverMult()) * 2; // v15.14: 피버 ×2 포함
+    pts = Math.round(pts * lastSpurtMult()); // v15.41: 🔥 라스트 스퍼트 ×1.5
     G.score += pts;
     burstAt(it.x, it.y, it.isShot ? '#FFD166' : it.color, 14);
     spawnImpactRing(it.x, it.y, '#FFD166');
@@ -6321,6 +6414,7 @@
     var crossed = Math.floor(G.combo / 5) > Math.floor(prev / 5);
     if (crossed && G.combo >= 5) {
       var bonus = Math.round(G.combo * 20 * G.stage.scoreMult * feverMult()); // v15.14: 피버 ×2 포함
+      bonus = Math.round(bonus * lastSpurtMult()); // v15.41: 🔥 라스트 스퍼트 ×1.5
       G.score += bonus;
       addPopup(x, y, '회피! +' + bonus, '#E5396B', 16);
       addUlt(ultGainCombo()); // v15.11: 1~3단계 +3% · 4~6단계 +4.5%
@@ -6879,16 +6973,20 @@
   function feverActive() { return G.feverT > 0; }
   // v15.30: 점수 배율 레벨 연동 — 현재 우정한우 레벨의 배율(Lv1 ×2 · Lv2 ×2.5 · Lv3 MAX ×3), 지속 중이 아니면 1
   function feverMult() { return G.feverT > 0 ? FEVER_MULT_LV[clampLv(buffLevel('hanwoo')) - 1] : 1; }
+  // v15.41: 👑 파이널 올인 러시(라스트 스퍼트) — 남은 시간 15초 이하(DURATION - G.elapsed <= 15 · elapsed >= 75초)면 모든 획득 점수 ×1.5 (우정한우 피버 배율과 중첩)
+  function lastSpurtActive() { return (DURATION - G.elapsed) <= LAST_SPURT_TIME; }
+  function lastSpurtMult() { return lastSpurtActive() ? LAST_SPURT_MULT : 1; }
   // v15.14: 모든 점수 획득에 피버 배율을 곱하는 단일 출구 (몹 명중·격파·보스·콤보·이벤트·필살기·수달크림 소정 점수)
   // v15.30: ×2.5 배율에서도 소수점이 남지 않도록 Math.round(pts * m) 정수 처리
-  function withFever(pts) { var m = feverMult(); return Math.round(pts * m); }
+  // v15.41: 🔥 라스트 스퍼트 중이면 피버 배율에 ×1.5를 겹쳐 곱한다 (예: 한우 Lv1 ×2 × 1.5 = ×3 · Lv3 ×3 × 1.5 = ×4.5)
+  function withFever(pts) { var m = feverMult() * lastSpurtMult(); return Math.round(pts * m); }
   function kimchipsHeartDmg(lv) { return KIMCHIPS_HEART_LV[clampLv(lv) - 1]; }   // 10 / 14 / 18 뎀
   function kimchipsWays(lv) { return KIMCHIPS_WAYS_LV[clampLv(lv) - 1]; }        // 1 / 2 / 3 갈래
   // v15.15 수달크림: 필살기 게이지 즉시 UP — Lv1 +12% · Lv2 +17% · Lv3 MAX +24% (전 18/25/35 → 하향)
   function soothalUltGain(lv) { return SOOTHAL_ULT_LV[clampLv(lv) - 1]; }
-  // v15.14 육진대 모임: 엄마 휴식 게이지 소폭 회복 — v15.33 Lv1 +3% · Lv2 +4% · Lv3 MAX +6%
+  // v15.14 육진대 모임: 엄마 휴식 게이지 소폭 회복 — v15.41 Lv1 +4% · Lv2 +5% · Lv3 MAX +7% (v15.33 Lv1 +3% · Lv2 +4% · Lv3 MAX +6%)
   function meetingHeal(lv) { return MEETING_HEAL_LV[clampLv(lv) - 1]; }
-  // v15.33 우정한우육가공: 획득 즉시 엄마 휴식 게이지 회복 — Lv1 +3% · Lv2 +4% · Lv3 MAX +6%
+  // v15.33 우정한우육가공: 획득 즉시 엄마 휴식 게이지 회복 — v15.41 Lv1 +4% · Lv2 +5% · Lv3 MAX +7% (모임과 동일)
   function hanwooHeal(lv) { return HANWOO_HEAL_LV[clampLv(lv) - 1]; }
   function soothalDuration(lv) { return SOOTHAL_DUR_LV[clampLv(lv) - 1]; }      // v15.27: 4.0 / 5.0 / 6.0초 (레벨 유지 타이머)
   // v14: 동료 아빠 합류는 오직 '육진대 모임(meeting)' PPL 전용! (v15.16: 최대 4명 = 메인 1 + 동료 3)
@@ -6953,26 +7051,24 @@
     updateStatusChips();
   }
 
-  // v15.40: ✨ 육진대 모임 해산 — 모임 시간이 끝나면 동료 아빠 전원 퇴장 (G.mates=[] · G.dadCount=1 · G.mateHitAccum=0)
-  //   · 피격 2방 누적 시 1명씩 퇴장(MATE_HIT_LIMIT=2) 로직은 그대로 · 지속시간 중 모임을 다시 먹으면 타이머가 갱신되며 동료도 계속 유지
+  // v15.41: 👯 육진대 모임 해산 — 모임 시간이 끝나면 동료가 2명 이상일 때 첫 동료(G.mates[0]) 1명만 남기고 나머지를 퇴장 (아빠 ×2)
+  //   · n === 1: 그 1명 그대로 유지(아빠 ×2) · n === 0: 아무 일도 안 함 · 피격 2방 누적 시 1명씩 퇴장(MATE_HIT_LIMIT=2) 로직은 그대로
   function dismissMatesOnMeetingEnd(px, py) {
-    var had = (G.mates && G.mates.length) ? G.mates.length : 0;
+    var n = (G.mates && G.mates.length) ? G.mates.length : 0;
     var d = G.dad;
     var i;
-    if (had > 0 && d) {
-      for (i = 0; i < G.mates.length; i++) {
+    if (n > 1 && d) {
+      for (i = 1; i < n; i++) { // 퇴장하는 동료 자리(i >= 1)에만 파티클 — 남는 첫 동료(자리 0)는 그대로
         var slot = DAD_FORMATION[i + 1] || DAD_FORMATION[1];
         var sx = Math.max(24, Math.min(G.W - 24, d.x + slot.dx * d.w));
         var sy = Math.max(60, Math.min(G.doorY - 30, d.y + slot.dy * d.h));
         burstAt(sx, sy, '#9EC5FF', 8);
         spawnImpactRing(sx, sy, '#9EC5FF');
       }
-    }
-    G.mates = [];
-    G.dadCount = 1;
-    G.mateHitAccum = 0;
-    if (had > 0) {
-      addPopup(px, py, '👋 육진대 모임 해산! (아빠 ×1)', '#1650B0', 15);
+      G.mates = [G.mates[0]];
+      G.dadCount = 2;
+      G.mateHitAccum = 0;
+      addPopup(px, py, '👋 모임 해산! 1명 남음 (아빠 ×2)', '#1650B0', 15);
       beep(440, 0.09, 'triangle', 0.06, 0, 320);
     }
   }
@@ -6988,7 +7084,7 @@
     }
     var lv = Math.max(1, G.buffLv[t] || 1);
     if (t === 'hanwoo') {
-      // 🥩 우정한우육가공 (15%) · 일정시간 점수 배율(×2/×2.5/×3 · 3.0/4.2/5.5초) + v15.33 엄마 휴식 게이지 회복(+3/4/6% · 즉시 · 최대 100% 클램프) — 다른 버프와 타이머가 서로 독립이라 동시 중첩 OK
+      // 🥩 우정한우육가공 (15%) · 일정시간 점수 배율(×2/×2.5/×3 · 3.0/4.2/5.5초) + v15.33 엄마 휴식 게이지 회복(+4/5/7% · v15.41 · 즉시 · 최대 100% 클램프) — 다른 버프와 타이머가 서로 독립이라 동시 중첩 OK
       var hDur = buffDuration('hanwoo', lv);
       var hFever = hanwooFeverDur(lv);
       var hHeal = hanwooHeal(lv);
@@ -7029,7 +7125,7 @@
       addPopup(it.x, it.y + 22, lvTag(lv) + ' · 완전 무적 ' + sDur.toFixed(1) + '초', '#1D63DC', 13);
       onDadTransform();
     } else if (t === 'meeting') {
-      // 👨‍👦‍👦 육진대 모임 (v15.32 15%) · 동료 아빠 합류(최대 4명 · v15.16) + 엄마 휴식 게이지 소폭 회복(+3/4/6% · v15.33 하향) — v15.14 추가! 만땅이면 +300점(피버 배율)
+      // 👨‍👦‍👦 육진대 모임 (v15.32 15%) · 동료 아빠 합류(최대 4명 · v15.16) + 엄마 휴식 게이지 소폭 회복(+4/5/7% · v15.41) — v15.14 추가! 만땅이면 +300점(피버 배율)
       var mDur = buffDuration('meeting', lv);
       var mHeal = meetingHeal(lv);
       G.buffs.meeting = Math.max(G.buffs.meeting, mDur);
@@ -7791,6 +7887,7 @@
         continue;
       }
       var pts = it.isShot ? withFever(500) : Math.round((it.score * ULT_WIPE_MULT + ULT_WIPE_BONUS) * G.stage.scoreMult * feverMult()); // v15.14: 피버 ×2 포함
+      if (!it.isShot) pts = Math.round(pts * lastSpurtMult()); // v15.41: 🔥 라스트 스퍼트 ×1.5 (isShot은 위 withFever가 이미 적용)
       addedScore += pts;
       burstAt(it.x, it.y, '#FFD166', 12);
       spawnImpactRing(it.x, it.y, '#FFD166');
@@ -8212,6 +8309,7 @@
     if (G.combo > G.maxCombo) G.maxCombo = G.combo;
     G.comboTimer = 2.4;
     var fever = feverActive();
+    var goldMult = feverMult() * lastSpurtMult(); // v15.41: 🔥 라스트 스퍼트 ×1.5 포함 표시 배율
     var pts = withFever(GOLD_BOX_SCORE); // v15.30: +2,500 · 점수 ×2/×2.5/×3 = +5,000/+6,250/+7,500 (단계·콤보 배율 곱하지 않음 · Math.round 정수)
     G.score += pts;
     addUlt(goldBoxUltGain());            // v15.16: +4% · 후반(4~6단계) ×1.5 = +6%
@@ -8221,7 +8319,7 @@
     starBurstGold(it.x, it.y, 12);
     G.shake = Math.max(G.shake, 0.42);
     var py0 = Math.max(84 * G.sc, it.y - 12 * G.sc);
-    addPopup(it.x, py0, fever ? ('점수 ×' + feverMult() + ' +' + fmtNum(pts) + '!') : ('+' + fmtNum(pts)), fever ? '#E5383B' : '#B87900', 22, true);
+    addPopup(it.x, py0, goldMult > 1 ? ('점수 ×' + goldMult + ' +' + fmtNum(pts) + '!') : ('+' + fmtNum(pts)), goldMult > 1 ? '#E5383B' : '#B87900', 22, true);
     addPopup(it.x, Math.max(84 * G.sc, py0 - 34 * G.sc), '📦✨ 황금 택배 상자 격파!', '#C4830A', 15);
     rollComboMilestone(prev, it.x, Math.max(84 * G.sc, it.y - 46 * G.sc));
     playGoldBoxBreak();
@@ -8244,6 +8342,7 @@
     G.comboTimer = 2.4;
     var bonus = (def && def.bonus) || it.score || 300;
     var pts = Math.round(bonus * G.stage.scoreMult * comboMultNow() * feverMult()); // v15.14: 피버 ×2 포함
+    pts = Math.round(pts * lastSpurtMult()); // v15.41: 🔥 라스트 스퍼트 ×1.5
     G.score += pts;
     burstAt(it.x, it.y, it.color || '#FFE08A', 18);
     burstAt(it.x, it.y, '#FFE08A', 8);
@@ -9333,6 +9432,33 @@
       if (on) feverChip.textContent = '점수 ×' + mult;
     }
     if (hudScore) hudScore.classList.toggle('fever', on);
+  }
+  // v15.41: 👑 파이널 올인 러시 UI — 상단 타이머 옆 ×1.5 뱃지(남은 15초 동안 유지) · 75초 진입 시 1회 반투명 배너 1.2초
+  var spurtChipOn = null; // null = 아직 미동기화 · true/false = 현재 표시 상태
+  function updateLastSpurtUI() {
+    var on = lastSpurtActive();
+    if (on === spurtChipOn) return;
+    spurtChipOn = on;
+    if (spurtChip) spurtChip.hidden = !on;
+    if (hudTime) hudTime.classList.toggle('spurt', on);
+  }
+  function showLastSpurtBanner() {
+    if (spurtBanner) {
+      spurtBanner.hidden = false;
+      spurtBanner.classList.remove('show');
+      void spurtBanner.offsetWidth;
+      spurtBanner.classList.add('show');
+    }
+    G.spurtBannerT = SPURT_BANNER_TIME;
+    beep(660, 0.08, 'triangle', 0.07, 0, 990);
+    beep(990, 0.14, 'triangle', 0.07, 0.09, 1320);
+  }
+  function hideLastSpurtBanner() {
+    if (spurtBanner) {
+      spurtBanner.hidden = true;
+      spurtBanner.classList.remove('show');
+    }
+    G.spurtBannerT = 0;
   }
   function updateGaugeUI() {
     var g = Math.max(0, Math.min(100, G.gauge));
@@ -12423,6 +12549,10 @@
     hidePplCutin();
     hideMomCutin();
     hideKidAlert(); // v15.1: "엄마~!" 돌발 이벤트 경고 띠도 함께 정리
+    hideLastSpurtBanner(); // v15.41: 👑 파이널 올인 러시 배너·뱃지도 함께 정리
+    if (spurtChip) spurtChip.hidden = true;
+    if (hudTime) hudTime.classList.remove('spurt');
+    spurtChipOn = false;
     G.kid = null;
     clearBoss();
     G.rings = [];
