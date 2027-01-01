@@ -224,6 +224,13 @@
    *           ④ 버프 PPL 컷인(.ppl-band) 세로 위치 top 35% → 19%(보스 HP 바 바로 아래) · 엄마 경고 컷인(#mom-cutin) 정중앙(50%) → top 19%(display:block + 카드 absolute 가로 중앙) — 두 컷인 모두 보스 HP 바와 겹치지 않는 상단 높이대
    *           ⑤ 엄마 경고 컷인(#mom-cutin)도 반투명 — 배경·테두리 rgba 0.68~0.76(뒤의 적 총알이 비침) · 글씨·엄마 사진·배지는 opacity 1 + 고대비 text-shadow
    *           · 스플래시 버전 배지 v15.31
+   *    v15.32: ⚖️ 육진대 모임 드랍률·유지시간 너프 + 🌅 엄마 경고 컷인 붉은기 완화 + 🟠 적 총알 주황색!
+   *           ① 육진대 모임 드랍률 20% → 15% (합 100%) — 우정한우 15 유지 · 김칩스 28→30 · 수달크림 22→25 · 맨투맨 15 유지 · 모임 20→15 (BUFF_TABLE · PPL_DEFS.weight 동기화)
+   *           ② 육진대 모임 유지 시간 MEETING_DUR_LV [5.5, 6.8, 8.0] → [5.5, 6.0, 6.5] (Lv1 5.5초 유지 · Lv2 6.0초(-0.8) · Lv3 MAX 6.5초(-1.5))
+   *           ③ 엄마 경고 컷인(.mom-cutin-vig) 붉은 비네팅 알파 약 60% 축소(가장자리 0.24~0.26 · 테두리 0.30~0.34 · 글로우 0.17~0.22) · is-critical 펄스 opacity 0.72/1 → 0.55/0.85 — 시야 확보
+   *           ④ 엄마 경고 카드(.mom-cutin-card) 배경 rgba 알파 추가 하향 — angry 0.72/0.68 → 0.58/0.55 · critical 0.74/0.71/0.68 → 0.60/0.57/0.55 (뒤 적 총알이 더 잘 비침 · 글씨·엄마 사진·배지 opacity 1 + 진한 text-shadow 유지)
+   *           ⑤ 적 총알 색상 레드 #FF2D3F → 주황 #FF6B00 (ENEMY_BULLET_COLOR · BULLET 4종 color · 발사·발악 버스트 파티클 · 설명서 아이콘 🟠 동기화) — 모양·크기·판정·패턴·흰 코어 점 그대로
+   *           · 스플래시 버전 배지 v15.32
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2543,9 +2550,10 @@
     top: 0; right: 0; bottom: 0; left: 0;
     opacity: 0;
   }
-  .mom-cutin.is-annoyed .mom-cutin-vig { background: radial-gradient(ellipse at 50% 50%, rgba(255,150,40,0) 46%, rgba(255,130,30,0.34) 78%, rgba(255,110,20,0.64) 100%); box-shadow: inset 0 0 0 5px rgba(255,150,40,0.75), inset 0 0 34px rgba(255,130,30,0.45); }
-  .mom-cutin.is-angry .mom-cutin-vig { background: radial-gradient(ellipse at 50% 50%, rgba(229,72,77,0) 44%, rgba(229,60,70,0.38) 76%, rgba(200,28,52,0.68) 100%); box-shadow: inset 0 0 0 6px rgba(229,72,77,0.85), inset 0 0 38px rgba(229,60,70,0.5); }
-  .mom-cutin.is-critical .mom-cutin-vig { background: radial-gradient(ellipse at 50% 50%, rgba(150,10,30,0.06) 38%, rgba(150,10,30,0.5) 76%, rgba(110,8,27,0.82) 100%); box-shadow: inset 0 0 0 7px rgba(179,18,46,0.95), inset 0 0 46px rgba(150,10,30,0.62); }
+  /* v15.32: 붉은 비네팅 알파를 기존 대비 약 60% 축소 — 시야를 가리지 않는 은은한 경고 테두리만 (가장자리 0.24~0.26) */
+  .mom-cutin.is-annoyed .mom-cutin-vig { background: radial-gradient(ellipse at 50% 50%, rgba(255,150,40,0) 50%, rgba(255,130,30,0.13) 80%, rgba(255,110,20,0.25) 100%); box-shadow: inset 0 0 0 5px rgba(255,150,40,0.30), inset 0 0 34px rgba(255,130,30,0.17); }
+  .mom-cutin.is-angry .mom-cutin-vig { background: radial-gradient(ellipse at 50% 50%, rgba(229,72,77,0) 50%, rgba(229,60,70,0.14) 80%, rgba(200,28,52,0.24) 100%); box-shadow: inset 0 0 0 6px rgba(229,72,77,0.32), inset 0 0 38px rgba(229,60,70,0.19); }
+  .mom-cutin.is-critical .mom-cutin-vig { background: radial-gradient(ellipse at 50% 50%, rgba(150,10,30,0.02) 42%, rgba(150,10,30,0.16) 80%, rgba(110,8,27,0.26) 100%); box-shadow: inset 0 0 0 7px rgba(179,18,46,0.34), inset 0 0 46px rgba(150,10,30,0.22); }
   .mom-cutin.is-show .mom-cutin-vig {
     -webkit-animation: momVigIn 1.15s ease-out both;
     animation: momVigIn 1.15s ease-out both;
@@ -2561,8 +2569,8 @@
     100% { opacity: 0; }
   }
   @keyframes momVigPulse {
-    0%, 100% { opacity: 0.72; }
-    50% { opacity: 1; }
+    0%, 100% { opacity: 0.55; } /* v15.32: 0.72 → 0.55 */
+    50% { opacity: 0.85; } /* v15.32: 1 → 0.85 */
   }
   /* 필드 중앙 가로 슬림 경고 카드 — 가운데에서 똥! 하고 튀어나오는 팝 바운스 */
   .mom-cutin-card {
@@ -2583,7 +2591,7 @@
     gap: 10px;
     padding: 8px 16px 8px 8px;
     border-radius: 18px;
-    /* v15.31: 배경·테두리만 반투명 rgba(0.68~0.74) — 뒤의 적 총알이 비친다 · 글씨·아이콘은 opacity 1 + 고대비 text-shadow */
+    /* v15.31: 배경·테두리만 반투명 rgba(0.68~0.74) — 뒤의 적 총알이 비친다 · 글씨·아이콘은 opacity 1 + 고대비 text-shadow (v15.32: angry·critical 배경 알파 0.55~0.60 으로 더 투명) */
     border: 4px solid rgba(255, 159, 28, 0.72);
     background: linear-gradient(180deg, rgba(255, 251, 242, 0.72) 0%, rgba(255, 233, 199, 0.68) 100%);
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.52), 0 10px 22px rgba(60, 10, 20, 0.34), 0 4px 0 rgba(120, 30, 10, 0.14);
@@ -2604,8 +2612,8 @@
     100% { opacity: 0; transform: translateY(6px) rotate(0deg) scale(0.96); }
   }
   .mom-cutin.is-annoyed .mom-cutin-card { border-color: rgba(255, 159, 28, 0.72); background: linear-gradient(180deg, rgba(255, 251, 242, 0.72) 0%, rgba(255, 231, 194, 0.68) 100%); color: #4A2000; }
-  .mom-cutin.is-angry .mom-cutin-card { border-color: rgba(229, 72, 77, 0.74); background: linear-gradient(180deg, rgba(255, 245, 242, 0.72) 0%, rgba(255, 215, 207, 0.68) 100%); color: #5A1018; }
-  .mom-cutin.is-critical .mom-cutin-card { border-color: rgba(179, 18, 46, 0.76); background: linear-gradient(180deg, rgba(58, 13, 28, 0.74) 0%, rgba(110, 8, 27, 0.71) 62%, rgba(142, 18, 48, 0.68) 100%); color: #FFF3C4; box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.62), 0 10px 22px rgba(40, 4, 12, 0.42); }
+  .mom-cutin.is-angry .mom-cutin-card { border-color: rgba(229, 72, 77, 0.74); background: linear-gradient(180deg, rgba(255, 245, 242, 0.58) 0%, rgba(255, 215, 207, 0.55) 100%); color: #5A1018; }
+  .mom-cutin.is-critical .mom-cutin-card { border-color: rgba(179, 18, 46, 0.76); background: linear-gradient(180deg, rgba(58, 13, 28, 0.60) 0%, rgba(110, 8, 27, 0.57) 62%, rgba(142, 18, 48, 0.55) 100%); color: #FFF3C4; box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.62), 0 10px 22px rgba(40, 4, 12, 0.42); }
   .mom-cutin.is-critical.is-show .mom-cutin-card {
     -webkit-animation: momCardDrop 1.15s cubic-bezier(0.22, 1.25, 0.36, 1) both, momCardPulse 0.34s ease-in-out 0.38s infinite;
     animation: momCardDrop 1.15s cubic-bezier(0.22, 1.25, 0.36, 1) both, momCardPulse 0.34s ease-in-out 0.38s infinite;
@@ -2698,14 +2706,14 @@
     line-height: 1.06;
     letter-spacing: -0.01em;
     white-space: nowrap;
-    /* v15.31: 반투명 카드 위에서도 선명하게 — 글씨는 opacity 1 + 고대비 text-shadow */
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 6px rgba(255, 255, 255, 0.78);
+    /* v15.32: 더 투명해진 카드 위에서도 선명하게 — 글씨는 opacity 1 + 진한 고대비 text-shadow */
+    text-shadow: 0 1px 0 #FFFFFF, 0 0 2px rgba(255, 255, 255, 0.98), 0 0 8px rgba(255, 255, 255, 0.9);
   }
   .mom-cutin.is-angry .mom-cutin-line {
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 6px rgba(255, 255, 255, 0.78);
+    text-shadow: 0 1px 0 #FFFFFF, 0 0 2px rgba(255, 255, 255, 0.98), 0 0 8px rgba(255, 255, 255, 0.9);
   }
   .mom-cutin.is-critical .mom-cutin-line {
-    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), 0 0 6px rgba(0, 0, 0, 0.55);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.92), 0 0 2px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.8);
   }
   .mom-cutin-sub {
     font-family: 'Pretendard', sans-serif;
@@ -2714,11 +2722,11 @@
     line-height: 1.15;
     letter-spacing: -0.01em;
     white-space: nowrap;
-    opacity: 1; /* v15.31: 글씨는 불투명 + 고대비 text-shadow */
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 5px rgba(255, 255, 255, 0.7);
+    opacity: 1; /* v15.32: 글씨는 불투명 + 진한 고대비 text-shadow */
+    text-shadow: 0 1px 0 #FFFFFF, 0 0 2px rgba(255, 255, 255, 0.95), 0 0 6px rgba(255, 255, 255, 0.85);
   }
   .mom-cutin.is-critical .mom-cutin-sub {
-    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), 0 0 5px rgba(0, 0, 0, 0.45);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.92), 0 0 2px rgba(0, 0, 0, 0.88), 0 0 6px rgba(0, 0, 0, 0.75);
   }
 
   /* ---------- v4: 실사 필살기 컷인 (ult_cutin.webp → gif → poster + ult_cutin.m4a) ---------- */
@@ -2914,7 +2922,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.31</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.32</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3216,7 +3224,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.31';
+  var APP_VERSION = 'v15.32';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -3309,10 +3317,10 @@
   //   v15.25: ⚖️ 적 총알 피해 +2%p 상향 — 맞으면 게이지 -10/-11/-12/-13% · 보스 탄막 -10% · 발악 -8%
   //   v15.10: 크기(반지름)는 약 28% 축소 — 보이는 원(r × 0.82)과 판정(r × 0.82)이 정확히 같은 BULLET_DRAW_MULT를 쓴다
   var BULLET = {
-    pellet:  { type: 'pellet',  name: '적 총알', dmg: 10, speed: 195, r: 18.6 * BULLET_SIZE_MULT, score: 60,  color: '#FF2D3F' },  // v15.25: 8 → 10
-    ring:    { type: 'ring',    name: '적 총알', dmg: 11, speed: 160, r: 19.5 * BULLET_SIZE_MULT, score: 80,  color: '#FF2D3F' },  // v15.25: 9 → 11
-    missile: { type: 'missile', name: '적 총알', dmg: 12, speed: 180, r: 19.5 * BULLET_SIZE_MULT, score: 90,  color: '#FF2D3F' },  // v15.25: 10 → 12
-    bomb:    { type: 'bomb',    name: '적 총알', dmg: 13, speed: 145, r: 20.2 * BULLET_SIZE_MULT, score: 110, color: '#FF2D3F' }   // v15.25: 11 → 13
+    pellet:  { type: 'pellet',  name: '적 총알', dmg: 10, speed: 195, r: 18.6 * BULLET_SIZE_MULT, score: 60,  color: '#FF6B00' },  // v15.25: 8 → 10
+    ring:    { type: 'ring',    name: '적 총알', dmg: 11, speed: 160, r: 19.5 * BULLET_SIZE_MULT, score: 80,  color: '#FF6B00' },  // v15.25: 9 → 11
+    missile: { type: 'missile', name: '적 총알', dmg: 12, speed: 180, r: 19.5 * BULLET_SIZE_MULT, score: 90,  color: '#FF6B00' },  // v15.25: 10 → 12
+    bomb:    { type: 'bomb',    name: '적 총알', dmg: 13, speed: 145, r: 20.2 * BULLET_SIZE_MULT, score: 110, color: '#FF6B00' }   // v15.25: 11 → 13
   };
   // v15.8: 적 몹 운용 — 동시 활성 1~3기(보스전 2기) · 화면 상단~중단 배회 · 8~12초 체류 후 위로 퇴각
   var MOB_SPAWN_MIN = 0.85, MOB_SPAWN_MAX = 1.25;  // v15.19: 적 몹 등장 간격 1.4~2.1 → 0.85~1.25초 (약 -46% 단축) — 1단계부터 경쾌하게, 스테이지가 오를수록 더 짧아진다
@@ -3407,17 +3415,18 @@
   };
   // v14: PPL 버프 5종 합계 100% — v15.15 '고득점·도파민 몰빵': 우정한우 25 · 김칩스 25 · 수달크림 25 · 육진대 모임 15 · 맨투맨 10
   //   (일반 버프 정기모임·소모임·점벙은 완전 삭제 — meeting은 '동료 아빠 합류 전용' PPL로 승격)
-  var BUFF_TABLE = [['hanwoo', 15], ['kimchips', 28], ['soothal', 22], ['sweatshirt', 15], ['meeting', 20]]; // v15.27: 한우 15 · 김칩스 28 · 수달 22 · 맨투맨 15 · 모임 20 = 100
+  var BUFF_TABLE = [['hanwoo', 15], ['kimchips', 30], ['soothal', 25], ['sweatshirt', 15], ['meeting', 15]]; // v15.32: 한우 15 유지 · 김칩스 28→30 · 수달 22→25 · 맨투맨 15 유지 · 모임 20→15 = 100
   // v14: PPL 5종 정의(아이콘·가중치·역할·컷인 문구의 단일 출처) — meeting은 돗자리 모임 사진 스티커 icon_group.png에 연결
   var PPL_DEFS = {
     hanwoo:     { key: 'hanwoo',     name: '우정한우육가공', weight: 15, icon: 'icon_hanwoo.png',   cutinImg: 'icon_hanwoo.png',   aura: '#B3122E', cls: 'ppl-hanwoo',   dad: false, line: '우정한우육가공! 일정시간 점수 ×2~×3!' },
-    kimchips:   { key: 'kimchips',   name: '김칩스',       weight: 28, icon: 'icon_kimchips.png', cutinImg: 'icon_kimchips.png', aura: '#FFB020', cls: 'ppl-kimchips', dad: false, line: '김칩스! 너무 맛있다.' },
-    soothal:    { key: 'soothal',    name: '수달크림',     weight: 22, icon: 'icon_soothal.png',  cutinImg: 'icon_soothal.png',  aura: '#2DD4BF', cls: 'ppl-soothal',  dad: false, line: '수달크림! 필살기 게이지 UP!' },
+    kimchips:   { key: 'kimchips',   name: '김칩스',       weight: 30, icon: 'icon_kimchips.png', cutinImg: 'icon_kimchips.png', aura: '#FFB020', cls: 'ppl-kimchips', dad: false, line: '김칩스! 너무 맛있다.' },
+    soothal:    { key: 'soothal',    name: '수달크림',     weight: 25, icon: 'icon_soothal.png',  cutinImg: 'icon_soothal.png',  aura: '#2DD4BF', cls: 'ppl-soothal',  dad: false, line: '수달크림! 필살기 게이지 UP!' },
     sweatshirt: { key: 'sweatshirt', name: '육진대 맨투맨', weight: 15, icon: 'icon_mtm.png',     cutinImg: 'dad_mtm.png',       aura: '#FFC02E', cls: 'ppl-mtm',      dad: true,  line: '육진대 맨투맨 변신!' },
-    meeting:    { key: 'meeting',    name: '육진대 모임',   weight: 20, icon: 'icon_group.png',   cutinImg: 'icon_group.png',    aura: '#2DA98C', cls: 'ppl-meeting',  dad: false, line: '육진대 모임! 아빠 합류 + 엄마 휴식!' }
+    meeting:    { key: 'meeting',    name: '육진대 모임',   weight: 15, icon: 'icon_group.png',   cutinImg: 'icon_group.png',    aura: '#2DA98C', cls: 'ppl-meeting',  dad: false, line: '육진대 모임! 아빠 합류 + 엄마 휴식!' }
   };
-  // v15.9: 적 총알 1종 — 테두리·글로우·트레일·링 없이 레드 원형 + 중앙 흰 하이라이트 점 (클래식 아케이드 탄알)
-  var ENEMY_BULLET_COLOR = '#FF2D3F';
+  // v15.9: 적 총알 1종 — 테두리·글로우·트레일·링 없이 원형 + 중앙 흰 하이라이트 점 (클래식 아케이드 탄알)
+  // v15.32: 색상 레드 #FF2D3F → 선명한 주황 #FF6B00 (모양·크기·판정·흰 코어 점 그대로)
+  var ENEMY_BULLET_COLOR = '#FF6B00';
   var ENEMY_BULLET_CORE = '#FFFFFF';
   // v15.8: 디버프 상태이상(시야 안개·느려짐·폭주·가짜 말풍선·흔들림) 완전 삭제 — 적 탄막에 맞으면 즉시 게이지만 깎인다!
   // v13: 후반부 약한 자연 피로도(%/s) — 4단계 -0.35 · 5단계 -0.6 · 6단계 -0.85
@@ -3533,7 +3542,7 @@
   var SOOTHAL_ULT_LV = [6, 9, 13];          // v15.25 수달크림: 필살기 게이지 즉시 UP — Lv1 +6% · Lv2 +9% · Lv3 MAX +13% (v15.24 9/13/18 → 추가 하향)
   var SOOTHAL_DUR_LV = [4.0, 5.0, 6.0];      // v15.27 수달크림: 레벨 유지(알약 표시) 타이머 Lv1 4.0초 · Lv2 5.0초 · Lv3 MAX 6.0초 (v15.19 5.5/6.5/8.0 → -20~25% 하향)
   var SHORT_BUFF_DUR_LV = [4.0, 5.0, 6.0];   // v15.27 김칩스·맨투맨(무적) 지속 — Lv1 4.0초 · Lv2 5.0초 · Lv3 MAX 6.0초 (v15.19 5.5/6.5/8.0 → -20~25% 하향)
-  var MEETING_DUR_LV = [5.5, 6.8, 8.0];      // v15.27 육진대 모임 유지 시간 — Lv1 5.5초 · Lv2 6.8초 · Lv3 MAX 8.0초 (v15.19 7.5/9.0/10.5 → -20~25% 하향)
+  var MEETING_DUR_LV = [5.5, 6.0, 6.5];      // v15.32 육진대 모임 유지 시간 — Lv1 5.5초 유지 · Lv2 6.0초(-0.8) · Lv3 MAX 6.5초(-1.5) (v15.27 5.5/6.8/8.0 에서 Lv2·3만 하향)
   var PPL_CUTIN_TIME = 1.0;     // v15.29: PPL 미니 컷인 길이(초) 1.3 → 1.0 — CSS pplBandPop 1.0s와 완벽 동기화 (v15.2 1.5 → 1.3 → 1.0)
   var PPL_AURA = { sweatshirt: '#FFC02E', kimchips: '#FFB020', soothal: '#2DD4BF', hanwoo: '#B3122E', meeting: '#2DA98C' };
   // v14: 게임 실행 스플래시 오프닝 상수
@@ -5698,7 +5707,7 @@
     }
     mob.fireCount = (mob.fireCount || 0) + 1;
     mob.fireKick = 0.22;
-    burstAt(mob.x, mob.y + mob.r * 0.4, BULLET[mob.shot] ? BULLET[mob.shot].color : '#FF2D3F', 4);
+    burstAt(mob.x, mob.y + mob.r * 0.4, BULLET[mob.shot] ? BULLET[mob.shot].color : '#FF6B00', 4);
     beep(mob.shot === 'bomb' ? 300 : (mob.shot === 'ring' ? 420 : 480), 0.06, 'square', 0.035, 0, 220);
   }
 
@@ -6730,7 +6739,7 @@
     if (type === 'sweatshirt' || type === 'shield') return SHORT_BUFF_DUR_LV[lv - 1]; // v15.27: 4.0 / 5.0 / 6.0초 완전 무적
     if (type === 'kimchips') return SHORT_BUFF_DUR_LV[lv - 1];                      // v15.27: 4.0 / 5.0 / 6.0초 하트 강화
     if (type === 'hanwoo') return hanwooFeverDur(lv) + 1.0;                    // v15.27: 피버 지속(3.0/4.2/5.5) + 1초 레벨 유지 타이머 (피버 자체는 G.feverT가 따로 관리)
-    if (type === 'meeting') return MEETING_DUR_LV[lv - 1];                     // v15.27: 모임 유지 5.5 / 6.8 / 8.0초
+    if (type === 'meeting') return MEETING_DUR_LV[lv - 1];                     // v15.32: 모임 유지 5.5 / 6.0 / 6.5초
     if (type === 'soothal') return soothalDuration(lv);                        // v15.27: 4.0 / 5.0 / 6.0초 레벨 유지 타이머 (필살기 게이지 UP은 획득 순간 즉시!)
     return 0;
   }
@@ -6858,7 +6867,7 @@
       addPopup(it.x, it.y + 22, lvTag(lv) + ' · 완전 무적 ' + sDur.toFixed(1) + '초', '#1D63DC', 13);
       onDadTransform();
     } else if (t === 'meeting') {
-      // 👨‍👦‍👦 육진대 모임 (20%) · 동료 아빠 합류(최대 4명 · v15.16) + 엄마 휴식 게이지 소폭 회복(+4/6/8% · v15.27 너프) — v15.14 추가! 만땅이면 +300점(피버 배율)
+      // 👨‍👦‍👦 육진대 모임 (v15.32 15%) · 동료 아빠 합류(최대 4명 · v15.16) + 엄마 휴식 게이지 소폭 회복(+4/6/8% · v15.27 너프) — v15.14 추가! 만땅이면 +300점(피버 배율)
       var mDur = buffDuration('meeting', lv);
       var mHeal = meetingHeal(lv);
       G.buffs.meeting = Math.max(G.buffs.meeting, mDur);
@@ -8882,7 +8891,7 @@
       shot.vx *= BOSS_BARRAGE_SPEED_MULT;
       shot.vy *= BOSS_BARRAGE_SPEED_MULT;
     }
-    burstAt(ox, oy, '#FF2D3F', 10);
+    burstAt(ox, oy, ENEMY_BULLET_COLOR, 10);
     spawnImpactRing(ox, oy, '#FF8FB1');
     playBossLastStand();
   }
@@ -10393,14 +10402,14 @@
   }
 
   // ======================= v15.9: 적 총알 1종 — 클래식 아케이드 탄알 =======================
-  //   테두리·글로우·트레일·링 없이, 레드(#FF2D3F) 원형 + 중앙 흰 하이라이트 점 하나뿐인 1945 스타일 탄알.
+  //   테두리·글로우·트레일·링 없이, 주황(#FF6B00 · v15.32) 원형 + 중앙 흰 하이라이트 점 하나뿐인 1945 스타일 탄알.
   //   적 몹 4종·보스가 쏘는 모든 탄이 같은 모양이며, 차이는 발사 패턴/속도/개수/피격 데미지로만 난다.
   function drawEnemyBullet(ctx, it, sc, bob) {
     bob = bob || 0;
     var r = it.r;
     ctx.save();
     ctx.translate(it.x, it.y + bob);
-    // 레드 원형 몸통 — 테두리·그림자 없음 (v15.10: 판정과 같은 BULLET_DRAW_MULT 배율)
+    // 주황 원형 몸통(v15.32 #FF6B00) — 테두리·그림자 없음 (v15.10: 판정과 같은 BULLET_DRAW_MULT 배율)
     ctx.fillStyle = ENEMY_BULLET_COLOR;
     ctx.beginPath();
     ctx.arc(0, 0, r * BULLET_DRAW_MULT, 0, Math.PI * 2);
