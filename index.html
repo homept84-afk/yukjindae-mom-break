@@ -265,6 +265,10 @@
    *           ① it.kind === 'buff'(PPL 버프 5종)만 — 낙하 속도 ×1.55 → ×2.15(BUFF_FALL_SPEED_MULT · 105~125 → ×2.15 = 약 226~269 px/s×speedScale · 바닥 도달 약 2.1초) · 첫 바닥 대각선 킥 80~120 → 110~165*sc
    *           ② 2회 바운스·깜빡임 1.5초·스쿼시·maxLife 12초·버프 크기(-15%)·몹 크기(+12%)·드랍률·회복·보호 항목 등 v15.37 이하 그대로
    *           · 스플래시 버전 배지 v15.38
+   *    v15.39: 🧹 시작 화면 '명예의 전당 TOP 5' 카드 제거 — 설명서(game_guide.jpg) 카드가 시작 화면의 마지막!
+   *           ① 시작 화면 HTML .board-card(명예의 전당 TOP 5 · 최고 기록 · #rank-list-start) 삭제 + renderStart()의 그 표시 로직과 DOM 참조 3개(best-score · best-mins · rank-list-start) 삭제
+   *           ② 엔딩 실시간 TOP 10 스코어보드(#screen-result · .rank-live-card · renderRankList · Apps Script GET/POST) · 로컬 최고 기록 저장(ykd_best_score · ykd_best_mins · ykd_rank_1~10) · 밸런스 · 설명서(game_guide.jpg) 그대로
+   *           · 스플래시 버전 배지 v15.39
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2956,7 +2960,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.38</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.39</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3058,13 +3062,7 @@
         <img class="start-guide-img" id="start-guide-img" src="game_guide.jpg" alt="육진대: 엄마 자유시간 지키기 게임 설명서 — 게임 방법, 스페셜 PPL 버프 5종, 적 몹 4종, 돌발 이벤트 한눈에 보기" width="1080" height="2034" decoding="async" />
       </div>
 
-      <div class="board-card">
-        <div class="board-head">
-          <h2 class="board-title">명예의 전당 TOP 5</h2>
-          <div class="best-line">최고 기록 <strong id="best-score">0점</strong> · <strong id="best-mins">0분</strong></div>
-        </div>
-        <ol id="rank-list-start" class="rank-list"></ol>
-      </div>
+      <!-- v15.39: 시작 화면 '명예의 전당 TOP 5' 카드 제거 — 설명서(game_guide.jpg) 아래가 깔끔하게 마무리 -->
     </div>
   </section>
 
@@ -3258,7 +3256,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.38';
+  var APP_VERSION = 'v15.39';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -3909,9 +3907,7 @@
   var nickInput = $('nick-input');
   var regionChips = $('region-chips');
   var btnStart = $('btn-start');
-  var bestScoreEl = $('best-score');
-  var bestMinsEl = $('best-mins');
-  var rankListStart = $('rank-list-start');
+  // v15.39: 시작 화면 명예의 전당 카드 제거 — best-score · best-mins · rank-list-start DOM 참조 삭제
 
   var hudTime = $('hud-time');
   var hudScore = $('hud-score');
@@ -5254,15 +5250,7 @@
   function renderStart() {
     nickInput.value = myNick || '';
     updateChipUI();
-    var topScore = bestScore;
-    var topMins = bestMins;
-    for (var i = 0; i < ranks.length; i++) {
-      if (ranks[i].score > topScore) topScore = ranks[i].score;
-      if (ranks[i].mins > topMins) topMins = ranks[i].mins;
-    }
-    bestScoreEl.textContent = topScore.toLocaleString() + '점';
-    bestMinsEl.textContent = topMins + '분';
-    renderRankList(rankListStart, null, ranks.slice(0, 5));
+    // v15.39: 명예의 전당 TOP 5 카드 제거 — 최고 기록·랭킹 목록 표시 삭제 (엔딩 실시간 TOP 10은 그대로)
   }
 
   (function bindStart() {
