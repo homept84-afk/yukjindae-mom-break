@@ -237,6 +237,12 @@
    *           ② 회복템 2종 균형 조정(사용자 요청) — MEETING_HEAL_LV [4, 6, 8] → [3, 4, 6] · HANWOO_HEAL_LV [3, 4, 6] (둘 다 Lv1 +3% · Lv2 +4% · Lv3 MAX +6%)
    *           ③ 문구 동기화 — 한우 획득 팝업 'Lv · 초 · 엄마 휴식 +3/4/6%' · PPL 컷인 부제 '일정시간 점수 ×2 + 회복 +3% · 3.0초 · Lv1' (모임 부제 자동 +3/4/6%) · 설명서(game_guide.jpg) 한우 행 '+ 엄마 휴식 +3 / +4 / +6%' · 모임 행 +3 / +4 / +6%
    *           · 스플래시 버전 배지 v15.33
+   *    v15.34: ✨ 구석템·이동 해제 — ① 메인 아빠 좌우 이동 제한 완화(벽 끝까지!) + ② 동료 아빠도 PPL 버프 획득! (피격 판정은 메인 아빠 19.27px 그대로!)
+   *           ① dadSquadExtent() — 동료 수와 무관하게 메인 아빠 기준(d.w * 0.34 · 기존 솔로 기준)만 반환 → 메인 아빠가 혼자일 때와 똑같이 화면 좌우 벽 끝까지 이동 가능(동료 3명 합류 시 89px → 23.7px 안쪽까지)
+   *              · 좌우 구석템 획득·구석 회피 가능! 동료 아빠가 가장자리에서 화면 끝에 살짝 걸리는 건 자연스럽게 허용
+   *           ② 버프(PPL) 줍기 판정 확장 — 메인 아빠(기존 pickR + it.r * 1.15) + 모든 동료 아빠(dadSquadPositions()[1..] · pickR + it.r) 중 하나라도 닿으면 획득 · applyBuff(it)
+   *              · 적 총알·보스 탄막 피격 판정은 절대 그대로 — 메인 아빠만 G.dadHitR = 27 * DAD_DRAW_SCALE * G.sc = 19.27px (동료 아빠에 닿아도 피격 없음)
+   *           · 스플래시 버전 배지 v15.34
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2928,7 +2934,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.33</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.34</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3230,7 +3236,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.33';
+  var APP_VERSION = 'v15.34';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -6059,8 +6065,19 @@
       var d2 = dx * dx + dy * dy;
       if (it.isBuff) {
         // v10: PPL·버프는 아빠가 가서 먹으면 발동 (안 먹고 지나가면 조용히 사라짐)
-        var bReach = pickR + it.r * 1.15; // v13: 버프 줍기 판정을 살짝 넓혀 슬림화된 회복을 챙기기 쉽게
-        if (d2 <= bReach * bReach) {
+        // v15.34: 버프(PPL) 줍기 판정만 메인 + 모든 동료 아빠로 확장! — 동료 아빠가 닿아도 버프 획득 (적 총알 피격 판정은 아래 else 그대로 메인 아빠만 · 절대 확장 금지!)
+        var bReach = pickR + it.r * 1.15; // v13: 메인 아빠 버프 줍기 판정(기존 유지) — 살짝 넓혀 챙기기 쉽게
+        var bGot = (d2 <= bReach * bReach);
+        if (!bGot) {
+          var bSquad = dadSquadPositions(); // [0] = 메인 아빠(위에서 이미 검사) · [1..] = 동료 아빠
+          var bMateReach = pickR + it.r; // v15.34: 동료 아빠 픽업 반경 = pickR + it.r (메인과 같은 hitR 기준 · pickR 수준 공정)
+          for (var bm = 1; bm < bSquad.length; bm++) {
+            var bdx = it.x - bSquad[bm].x;
+            var bdy = it.y - bSquad[bm].y;
+            if (bdx * bdx + bdy * bdy <= bMateReach * bMateReach) { bGot = true; break; }
+          }
+        }
+        if (bGot) {
           it.dead = true;
           applyBuff(it);
         }
@@ -7994,18 +8011,13 @@
     return out;
   }
 
-  // v12: 분대 좌우 폭(드래그 클램프용) — 동료가 있으면 화면 밖으로 나가지 않게 여유 확보
+  // v12: 분대 좌우 폭(드래그 클램프용) — v15.34: 동료 수와 무관하게 메인 아빠 기준(d.w * 0.34 · 기존 솔로 기준)만 반환!
+  //   → 메인 아빠가 혼자일 때와 똑같이 화면 좌우 벽 끝까지 자유롭게 이동(좌우 구석템 획득·구석 회피 가능)
+  //   · 동료 아빠가 가장자리에서 화면 끝에 살짝 걸리는 건 자연스럽게 허용 (동료 3명 합류 시 89px → 23.7px 안쪽까지)
   function dadSquadExtent() {
     var d = G.dad;
     if (!d) return 0;
-    var ext = d.w * 0.34;
-    var n = Math.min(DAD_MAX_COUNT - 1, G.mates ? G.mates.length : 0);
-    for (var i = 0; i < n; i++) {
-      var s = DAD_FORMATION[i + 1] || DAD_FORMATION[1];
-      var e = Math.abs(s.dx) * d.w + d.w * DAD_SUB_SCALE * 0.52; // v15.16: 동료 반폭(0.5)+여유 — 4명 대열도 화면 밖 잘림 0
-      if (e > ext) ext = e;
-    }
-    return ext;
+    return d.w * 0.34;
   }
 
   // v14: 메인 아빠 하트 데미지 — 평소 7, 김칩스 지속 중엔 Lv1 10 · Lv2 14 · Lv3 18뎀 (하트 공격 강화 전용)
