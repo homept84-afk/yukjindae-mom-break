@@ -337,9 +337,14 @@
    *           ⑥ 기존 70%/40% 상단 반투명 엄마 경고 카드(#mom-cutin)는 트리거 비활성화(더 이상 뜨지 않음 · 엄마 상단 프로필 사진·말풍선·상태 HUD는 그대로) → 엄마 컷인은 50%·20% 대각선 임팩트 2종만 · 다른 로직/수치 불변 · 스플래시 버전 배지 v15.51
    *    v15.52: 🔗 로딩 화면 다크 독 우측 배지 '문의 : 육진대' → '육진대 바로가기' 링크 버튼!
    *           ① 로딩 화면 하단 다크 독 우측 배지(#loading-tip-badge)를 span → a 태그로 교체 — 문구 '육진대 바로가기' · href=https://cafe.naver.com/koreanpapaofficial?tc=shared_link · target="_blank" rel="noopener" (새 탭으로 육진대 네이버 카페 열림)
-   *           ② 옆에 카톡 공지방 알약 버튼(#loading-tip-notice · '공지방' · 카톡 노랑) 추가 — href=https://open.kakao.com/o/gst5Pxvi · target="_blank" rel="noopener" · .loading-tip-links로 두 버튼 나란히(gap 5px)
+   *           ② 옆에 카톡 공지방 알약 버튼(#loading-tip-notice · '공지방' → v15.53 '육진대 카톡방' · 카톡 노랑) 추가 — href=https://open.kakao.com/o/gst5Pxvi · target="_blank" rel="noopener" · .loading-tip-links로 두 버튼 나란히(gap 5px)
    *           ③ 두 버튼 작은 알약(12.5px · padding 4/9/5px · nowrap)으로 맞춰 390×844·360×780에서 좌측 '로딩 중… 99%'와 겹침/줄바꿈/오버플로우 0 실측 확인 · 표시 갱신 코드도 '육진대 바로가기'로 맞춤
    *           ④ 링크 스타일(밑줄 없음)만 추가 — 다른 로직/수치/UI 전부 불변 · 스플래시 버전 배지 v15.52
+   *    v15.53: 💬 로딩 독 카톡 버튼 문구 '공지방' → '육진대 카톡방' + 두 버튼 반짝임!
+   *           ① #loading-tip-notice 문구 '공지방' → '육진대 카톡방' (href=https://open.kakao.com/o/gst5Pxvi · 노랑 알약 · target="_blank" rel="noopener" 그대로)
+   *           ② 두 버튼(.loading-tip-badge)에 2.6초 주기 쉬머 스윕(::after 대각선 흰 하이라이트 · z-index -1로 글자 뒤 통과 → 가독성 100%) + 버튼 색에 맞는 은은한 글로우 펄스(민트 / 카톡 노랑) · animation-delay 0s / 1.3s로 번갈아 반짝
+   *           ③ 360px에서도 '로딩 중… 99%' + '육진대 바로가기' + '육진대 카톡방' 모두 1줄 유지되도록 버튼 글자·패딩·간격 미세 조정 — 다른 로직/수치/UI 전부 불변 · 스플래시 버전 배지 v15.53
+   *           ④ 클릭 유도 손가락 오버레이(.tip-tap) — 흰 장갑 포인터 SVG + 빨간 동심원 탭 링(#ff3b30 · border 2.5px) · 두 버튼 우하단을 2.2초씩 번갈아 '톡! 톡!' 탭(4.4초 주기 · cafe 0s / kakao 2.2s) · pointer-events none으로 버튼 클릭 방해 0 · 독 overflow visible, 쉬머는 버튼 overflow hidden 안에서만
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -1400,6 +1405,7 @@
   .loading-tip-dock {
     width: 100%;
     box-sizing: border-box;
+    overflow: visible; /* v15.53: 클릭 유도 손가락·리플이 독 밖으로 자연스럽게 (쉬머는 버튼 내부 overflow hidden) */
     background: rgba(14, 22, 40, 0.86);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
@@ -1429,13 +1435,17 @@
     white-space: nowrap;
   }
   /* v15.52: 독 우측 버튼 2개(육진대 카페 바로가기 + 카톡 공지방) — 작고 깔끔한 알약 링크 버튼 나란히 */
+  /* v15.53: 카톡 버튼 '육진대 카톡방' + 두 버튼 2.6초 주기 쉬머 스윕·글로우 펄스(0s / 1.3s 번갈아) · 360px 1줄 유지를 위해 11px · padding 4/5/5 · letter-spacing 0 · gap 3 */
   .loading-tip-links {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 3px;
     flex-shrink: 0;
   }
   .loading-tip-badge {
+    position: relative;
+    z-index: 0;
+    overflow: hidden;
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
@@ -1443,21 +1453,112 @@
     text-decoration: none;
     font-family: 'Jua', 'Pretendard', sans-serif;
     font-weight: 400;
-    font-size: 12.5px;
+    font-size: 11px;
     line-height: 1.1;
-    letter-spacing: 0.01em;
+    letter-spacing: 0;
     color: #0B3D22;
     background: linear-gradient(180deg, #D9F7E3 0%, #8FE3B0 100%);
     border: 1.5px solid #FFFFFF;
     border-radius: 999px;
-    padding: 4px 9px 5px;
+    padding: 4px 5px 5px;
     white-space: nowrap;
     box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+    animation: loadingBadgeGlowMint 2.6s ease-in-out infinite;
   }
-  .loading-tip-badge:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28); }
+  .loading-tip-badge::after {
+    content: '';
+    position: absolute;
+    top: 1px; bottom: 1px; left: 0;
+    width: 46%;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 100%);
+    transform: translateX(-170%) skewX(-18deg);
+    opacity: 0;
+    animation: loadingBadgeShimmer 2.6s ease-in-out infinite;
+  }
+  .loading-tip-badge:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28); animation: none; }
   .loading-tip-badge-kakao {
     color: #3A2400;
     background: linear-gradient(180deg, #FFF3B8 0%, #FFD84D 100%);
+    animation: loadingBadgeGlowKakao 2.6s ease-in-out 1.3s infinite;
+  }
+  .loading-tip-badge-kakao::after { animation-delay: 1.3s; }
+  @keyframes loadingBadgeShimmer {
+    0% { transform: translateX(-170%) skewX(-18deg); opacity: 0; }
+    6% { opacity: 1; }
+    34% { transform: translateX(330%) skewX(-18deg); opacity: 1; }
+    38%, 100% { transform: translateX(330%) skewX(-18deg); opacity: 0; }
+  }
+  @keyframes loadingBadgeGlowMint {
+    0%, 100% { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28), 0 0 0 0 rgba(116, 242, 196, 0); }
+    45% { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28), 0 0 12px 3px rgba(116, 242, 196, 0.72); }
+    70% { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28), 0 0 6px 1px rgba(116, 242, 196, 0.36); }
+  }
+  @keyframes loadingBadgeGlowKakao {
+    0%, 100% { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28), 0 0 0 0 rgba(255, 216, 77, 0); }
+    45% { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28), 0 0 12px 3px rgba(255, 216, 77, 0.78); }
+    70% { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28), 0 0 6px 1px rgba(255, 216, 77, 0.4); }
+  }
+  /* v15.53: 클릭 유도 손가락 오버레이 — 흰 장갑 포인터 + 빨간 탭 링이 두 버튼을 2.2초씩 번갈아 '톡! 톡!' (pointer-events none) */
+  .tip-link-wrap {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .tip-tap {
+    position: absolute;
+    right: -14px;
+    bottom: -24px;
+    width: 46px;
+    height: 52px;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0;
+    animation: tipTapShow 4.4s linear infinite;
+  }
+  .tip-tap-kakao { right: -6px; animation-delay: 2.2s; }
+  .tip-ring {
+    position: absolute;
+    left: 4px;
+    top: 2px;
+    width: 30px;
+    height: 30px;
+    z-index: 2;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 2.5px solid #ff3b30;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75), 0 0 8px rgba(255, 59, 48, 0.6);
+    opacity: 0;
+    transform-origin: 50% 50%;
+    animation: tipRing 1.1s ease-out infinite;
+  }
+  .tip-ring-2 { animation-delay: 0.55s; }
+  .tip-finger {
+    position: absolute;
+    left: 6px;
+    top: 10px;
+    width: 36px;
+    height: 43px;
+    z-index: 1;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+    transform-origin: 60% 15%;
+    animation: tipFingerTap 1.1s ease-in-out infinite;
+  }
+  @keyframes tipTapShow {
+    0% { opacity: 0; transform: translateY(-3px) scale(0.92); }
+    4% { opacity: 1; transform: translateY(0) scale(1); }
+    44% { opacity: 1; transform: translateY(0) scale(1); }
+    50%, 100% { opacity: 0; transform: translateY(2px) scale(0.96); }
+  }
+  @keyframes tipRing {
+    0% { transform: scale(0.35); opacity: 0.95; }
+    15% { opacity: 0.95; }
+    100% { transform: scale(1.45); opacity: 0; }
+  }
+  @keyframes tipFingerTap {
+    0%, 22%, 50%, 72%, 100% { transform: translate(0, 0); }
+    10%, 60% { transform: translate(1px, 4px); }
   }
   .loading-tip-bar {
     width: 100%;
@@ -3742,7 +3843,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.52</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.53</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -3808,8 +3909,30 @@
         <div class="loading-tip-dock-top">
           <p class="loading-tip-label" id="loading-tip-label">로딩 중… 0%</p>
           <div class="loading-tip-links">
-            <a class="loading-tip-badge" id="loading-tip-badge" href="https://cafe.naver.com/koreanpapaofficial?tc=shared_link" target="_blank" rel="noopener">육진대 바로가기</a>
-            <a class="loading-tip-badge loading-tip-badge-kakao" id="loading-tip-notice" href="https://open.kakao.com/o/gst5Pxvi" target="_blank" rel="noopener">공지방</a>
+            <span class="tip-link-wrap">
+              <a class="loading-tip-badge" id="loading-tip-badge" href="https://cafe.naver.com/koreanpapaofficial?tc=shared_link" target="_blank" rel="noopener">육진대 바로가기</a>
+              <span class="tip-tap tip-tap-cafe" id="tip-tap-cafe" aria-hidden="true">
+                <span class="tip-ring"></span>
+                <span class="tip-ring tip-ring-2"></span>
+                <svg class="tip-finger" viewBox="0 0 40 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                  <path d="M11.5 21 V9.5 a4.2 4.2 0 0 1 8.4 0 V19 c0 1 .4 1.6 1.4 1.6 c4.2 -1.4 8.9 0 11 3.2 c1.3 2 1.5 4.3 1.5 7 v4.5 c0 6.8 -5.4 12 -12.3 12 h-5 c-4.2 0 -7.4 -2 -9.5 -5.8 l-3.6 -7 c-1.1 -2.2 -0.4 -4.6 1.8 -5.5 c1.9 -0.8 4 -0.1 5.3 1.6 z" fill="#FFFFFF" stroke="#1F2937" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+                  <path d="M24.5 26.5 c3.4 0 5.6 1.8 6 5" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M22.5 32.5 c3.2 0 5 1.5 5.5 4.2" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </span>
+            <span class="tip-link-wrap">
+              <a class="loading-tip-badge loading-tip-badge-kakao" id="loading-tip-notice" href="https://open.kakao.com/o/gst5Pxvi" target="_blank" rel="noopener">육진대 카톡방</a>
+              <span class="tip-tap tip-tap-kakao" id="tip-tap-kakao" aria-hidden="true">
+                <span class="tip-ring"></span>
+                <span class="tip-ring tip-ring-2"></span>
+                <svg class="tip-finger" viewBox="0 0 40 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                  <path d="M11.5 21 V9.5 a4.2 4.2 0 0 1 8.4 0 V19 c0 1 .4 1.6 1.4 1.6 c4.2 -1.4 8.9 0 11 3.2 c1.3 2 1.5 4.3 1.5 7 v4.5 c0 6.8 -5.4 12 -12.3 12 h-5 c-4.2 0 -7.4 -2 -9.5 -5.8 l-3.6 -7 c-1.1 -2.2 -0.4 -4.6 1.8 -5.5 c1.9 -0.8 4 -0.1 5.3 1.6 z" fill="#FFFFFF" stroke="#1F2937" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+                  <path d="M24.5 26.5 c3.4 0 5.6 1.8 6 5" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M22.5 32.5 c3.2 0 5 1.5 5.5 4.2" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </span>
           </div>
         </div>
         <div class="loading-tip-bar" id="loading-tip-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="loading-tip-fill" id="loading-tip-fill"></span></div>
@@ -4079,7 +4202,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.52';
+  var APP_VERSION = 'v15.53';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
