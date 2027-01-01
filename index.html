@@ -393,6 +393,11 @@
    *           ① 슬라이드 3·4·5·6 사진 프레임을 좌우 14px 패딩 밖으로 확장 — 화면 가장자리 여백 8px까지(width +12px · 좌우 margin -6px) · 프레임 폭은 그대로 min(100%, 100cqh × 비율)이라 비율 유지(잘림/왜곡 0%)
    *           ② 슬라이드 3·4·5·6을 위로 8px 올림(margin-top -8px · margin-bottom 96→104px로 컨테이너 높이 100cqh 유지) — 상단 여백 확보 · 아래 여유 확대 · 사진 → 10px → 자막 → 구매 버튼 → TIP → 독 규칙 그대로
    *           ③ 다른 로직/수치/UI/링크/간격/6.0초 로딩/로딩 PPL #1·#2·LOADING_TIPS/game_guide.jpg/컷인 5종 전부 불변 · 스플래시 버전 배지 v15.63
+   *    v15.64: 🥩 실시간 TOP 10 평균 이하 따라잡기 보정 — 우정한우 드랍률 17% → 22% (초반 5초·평균 이상 페이스는 기존 그대로)!
+   *           ① getTop10AvgScore() — 실시간 랭킹 읽기(GET ?action=list) 결과(liveTop)를 우선 재사용하고, 없으면 앱 시작 시 조용히 1회 미리 읽어 세션 캐시 · 실패/빈 배열/오프라인/fetch 불가는 안전 폴백 300,000 · 판 시작 시 G.top10Avg에 캐시(플레이 도중 네트워크 요청 0)
+   *           ② 동적 우정한우 드랍률(pickBuffType) — t = clamp(G.elapsed, 0, 90) · paceScore = G.top10Avg × (t / 90) · t >= 5초 && G.score < paceScore일 때만 보정 테이블 사용:
+   *              우정한우 17→22 (+5%p) · 김칩스 26→23 · 수달크림 25→23 · 맨투맨 15 유지 · 육진대 모임 17 유지 = 합 100 (평균 이상 페이스는 기존 17/26/25/15/17 그대로 · 초반 0~5초 중립 · 유저 UI 문구 없음)
+   *           ③ QA용 window.__YKD_CATCHUP__ 디버그 스냅샷(마지막 추첨 상태·테이블·샘플링 훅) 추가 · 이미지 자산·밸런스·로딩 PPL #0~#6·필살기 5종·game_guide.jpg 전부 불변 · 스플래시 버전 배지 v15.64
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -3928,7 +3933,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.63</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.64</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -4312,7 +4317,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.63';
+  var APP_VERSION = 'v15.64';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
@@ -4510,6 +4515,11 @@
   // v14: PPL 버프 5종 합계 100% — v15.15 '고득점·도파민 몰빵': 우정한우 25 · 김칩스 25 · 수달크림 25 · 육진대 모임 15 · 맨투맨 10
   //   (일반 버프 정기모임·소모임·점벙은 완전 삭제 — meeting은 '동료 아빠 합류 전용' PPL로 승격)
   var BUFF_TABLE = [['hanwoo', 17], ['kimchips', 26], ['soothal', 25], ['sweatshirt', 15], ['meeting', 17]]; // v15.35: 한우 15→17 · 김칩스 30→26 · 수달 25 유지 · 맨투맨 15 유지 · 모임 15→17 = 100
+  // v15.64: 🥩 TOP 10 평균 이하 따라잡기 보정 테이블 — 초반 5초 이후 현재 점수가 예상 페이스(TOP10 평균 × t/90)보다 낮을 때만 사용
+  //   우정한우 17→22 · 김칩스 26→23 · 수달크림 25→23 · 맨투맨 15 · 모임 17 = 합 100 (기본 BUFF_TABLE·PPL_DEFS.weight는 그대로)
+  var BUFF_TABLE_CATCHUP = [['hanwoo', 22], ['kimchips', 23], ['soothal', 23], ['sweatshirt', 15], ['meeting', 17]];
+  var TOP10_AVG_FALLBACK = 300000; // v15.64: TOP 10을 못 불러오면(오프라인·빈 목록·fetch 불가) 쓰는 안전 폴백 평균
+  var CATCHUP_AFTER_T = 5;         // v15.64: 초반 0~5초는 보정 없음(중립 17%)
   // v14: PPL 5종 정의(아이콘·가중치·역할·컷인 문구의 단일 출처) — meeting은 돗자리 모임 사진 스티커 icon_group.png에 연결
   var PPL_DEFS = {
     hanwoo:     { key: 'hanwoo',     name: '우정한우육가공', weight: 17, icon: 'icon_hanwoo.png',   cutinImg: 'icon_hanwoo.png',   aura: '#B3122E', cls: 'ppl-hanwoo',   dad: false, line: '우정한우육가공! 일정시간 점수 ×2~×3!' },
@@ -5933,6 +5943,7 @@
     elapsed: 0,
     lastTs: 0,
     score: 0,
+    top10Avg: 0, // v15.64: 판 시작 시 캐시한 실시간 TOP 10 평균 점수 (따라잡기 보정 기준 · 0이면 폴백 300,000)
     combo: 0,
     maxCombo: 0,
     comboTimer: 0,
@@ -6313,6 +6324,50 @@
     return dedupeTopByPlayer(out); // v15.22: 서버 TOP 10 안의 닉네임+지역 중복 제거(최고 점수 1건만)
   }
 
+  // ======================= v15.64: 🥩 실시간 TOP 10 평균 점수 (따라잡기 보정 기준) =======================
+  //  - 기존 실시간 랭킹 읽기(GET ?action=list) 결과(liveTop)를 우선 재사용하고, 아직 없으면 앱 시작 시 조용히 1회만 미리 받아 세션 캐시에 둔다.
+  //  - 실패·빈 배열·오프라인·fetch 불가 환경에서는 안전 폴백 TOP10_AVG_FALLBACK(300,000)으로 동작한다.
+  //  - 판 시작 시 G.top10Avg에 캐시 → 플레이 도중 네트워크 요청 0.
+  var top10AvgCache = null;    // 성공적으로 구한 TOP 10 평균 (세션 캐시)
+  var top10AvgLoading = false; // 시작 시 미리 읽기 중복 방지
+
+  function computeTop10AvgScore(list) {
+    if (!list || typeof list.length !== 'number') return 0;
+    var sum = 0, n = 0;
+    for (var i = 0; i < list.length && i < 10; i++) {
+      var s = Number(list[i] && list[i].score) || 0;
+      if (s > 0) { sum += s; n++; }
+    }
+    return n > 0 ? Math.round(sum / n) : 0;
+  }
+
+  function getTop10AvgScore() {
+    if (isLiveRanking() && liveTop && liveTop.length) {
+      var liveAvg = computeTop10AvgScore(liveTop);
+      if (liveAvg > 0) { top10AvgCache = liveAvg; return liveAvg; }
+    }
+    if (top10AvgCache !== null) return top10AvgCache;
+    return TOP10_AVG_FALLBACK;
+  }
+
+  function prefetchTop10Avg() {
+    if (top10AvgCache !== null || top10AvgLoading) return;
+    if (!isLiveRanking() || typeof fetch !== 'function') return;
+    top10AvgLoading = true;
+    var url = RANKING_API_URL + (RANKING_API_URL.indexOf('?') >= 0 ? '&' : '?') + 'action=list&t=' + (new Date().getTime());
+    try {
+      fetch(url, { method: 'GET', cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          top10AvgLoading = false;
+          if (res && res.ok && res.top && typeof res.top.length === 'number' && res.top.length > 0) {
+            var avg = computeTop10AvgScore(res.top);
+            if (avg > 0) top10AvgCache = avg;
+          }
+        }, function () { top10AvgLoading = false; });
+    } catch (e) { top10AvgLoading = false; }
+  }
+
   // v15.12: 랭킹 카드 동기화 상태 배지 — 연결 전/중/완료/실패를 한눈에
   function liveRankStatus() {
     if (!isLiveRanking()) return { text: '추후 업데이트 예정', live: false };
@@ -6589,6 +6644,9 @@
     G.elapsed = 0;
     G.duration = DURATION;
     G.score = 0;
+    // v15.64: 판 시작 시 TOP 10 평균 캐시(플레이 도중 네트워크 요청 0) — 아직 없으면 시작 시 조용히 1회 미리 읽기
+    prefetchTop10Avg();
+    G.top10Avg = getTop10AvgScore();
     G.combo = 0;
     G.maxCombo = 0;
     G.comboTimer = 0;
@@ -6991,11 +7049,34 @@
     beep(mob.shot === 'bomb' ? 300 : (mob.shot === 'ring' ? 420 : 480), 0.06, 'square', 0.035, 0, 220);
   }
 
+  // ======================= v15.64: 🥩 TOP 10 평균 이하 따라잡기 보정 =======================
+  //  - 진행 시간 t(0~90초) 기준 예상 페이스 paceScore = G.top10Avg × (t / 90)
+  //  - t >= 5초이고 현재 점수 G.score < paceScore일 때만 보정 테이블(BUFF_TABLE_CATCHUP): 우정한우 17→22 (+5%p) · 김칩스 26→23 · 수달크림 25→23 · 맨투맨 15 · 모임 17 = 합 100
+  //  - 평균 이상 페이스(score >= paceScore)와 초반 0~5초는 기존 BUFF_TABLE(17/26/25/15/17) 그대로 — 유저 UI 문구 없는 숨은 보정
+  function catchupPace(t, score, avg) {
+    var tt = Math.min(DURATION, Math.max(0, Number(t) || 0));
+    var a = (Number(avg) > 0) ? Number(avg) : TOP10_AVG_FALLBACK;
+    var paceScore = a * (tt / DURATION);
+    var active = tt >= CATCHUP_AFTER_T && (Number(score) || 0) < paceScore;
+    return { t: tt, top10Avg: a, paceScore: paceScore, active: active };
+  }
+  function buffTableFor(t, score, avg) {
+    return catchupPace(t, score, avg).active ? BUFF_TABLE_CATCHUP : BUFF_TABLE;
+  }
+  function pickBuffType() {
+    var p = catchupPace(G.elapsed, G.score, G.top10Avg);
+    var table = p.active ? BUFF_TABLE_CATCHUP : BUFF_TABLE;
+    if (typeof window !== 'undefined' && window.__YKD_CATCHUP__) {
+      window.__YKD_CATCHUP__.last = { t: p.t, score: G.score, top10Avg: p.top10Avg, paceScore: p.paceScore, active: p.active, table: table };
+    }
+    return pickWeighted(table, null);
+  }
+
   // v11: 버프·PPL — 위→아래로 부드럽게 내려오며, 아빠가 먹으면 발동.
   // v15.2: PPL 버프 5종은 하늘 위에서 천천히 둥실둥실 독립적으로 내려온다! (디버프 격파 드롭 없음)
   function spawnBuff(forcedType) {
     // v7: 중복 버프 허용 — 직전 버프 연속 배제 없이 매번 독립 확률로 뽑는다
-    var type = forcedType || pickWeighted(BUFF_TABLE, null);
+    var type = forcedType || pickBuffType(); // v15.64: TOP 10 평균 이하 페이스면 우정한우 확률 보정(22%)
     G.lastBuff = type;
     var def = BUFF[type];
     var sc = G.sc;
@@ -14194,6 +14275,26 @@
   updateSoundUI();
   renderStart();
   updateUltUI();
+  // v15.64: 🥩 따라잡기 보정 QA용 디버그 스냅샷 — 마지막 추첨 상태·테이블·샘플링 훅 (게임 동작에는 관여하지 않음)
+  if (typeof window !== 'undefined') {
+    window.__YKD_CATCHUP__ = {
+      FALLBACK_AVG: TOP10_AVG_FALLBACK,
+      CATCHUP_AFTER_T: CATCHUP_AFTER_T,
+      BASE_TABLE: BUFF_TABLE,
+      CATCHUP_TABLE: BUFF_TABLE_CATCHUP,
+      last: null,
+      snapshot: function () {
+        var p = catchupPace(G.elapsed, G.score, G.top10Avg);
+        return { t: p.t, score: G.score, top10Avg: G.top10Avg, paceScore: p.paceScore, active: p.active };
+      },
+      isCatchupAt: function (t, score, avg) { return catchupPace(t, score, avg).active; },
+      pickFor: function (t, score, avg) { return pickWeighted(buffTableFor(t, score, avg), null); },
+      getTop10AvgScore: getTop10AvgScore,
+      setCacheForTest: function (v) { top10AvgCache = (v === null) ? null : Number(v); },
+      prefetch: prefetchTop10Avg
+    };
+  }
+  prefetchTop10Avg(); // v15.64: 앱 시작 시 실시간 TOP 10 평균을 조용히 1회 미리 읽어 둔다 (실패 시 폴백 300,000)
   showSplash(); // v14: 앱 진입 직후 스플래시 오프닝 (1.7초 자동 종료 · 탭하면 즉시 스킵)
 })();
 </script>
