@@ -138,7 +138,7 @@
    *              #1 핵심 팁 카드(PPL 5종 + 필살기) · #2 loading_ppl_1.jpg(육진대 소모임 준비중!) · #3 loading_ppl_2.jpg(2026 육진대 1년 동안 누적 아빠 456명·아이 435명 — 인스타 아이콘 열 제거·상단 잘린 줄 크롭) · #4 loading_ppl_3.jpg(미니두두 × 육진대 커플 맨투맨 — 상하단 UI 크롭·2/15 배지 제거)
    *              · #5 loading_ppl_4.jpg(즐거운 소모임 · 용산가족공원.서울 — 사진 위 진한 반투명 캡션 배너 '🌳 즐거운 소모임' + '용산가족공원 · 서울')
    *              · #6 loading_ppl_5.jpg(육진대 모임 · 아빠 모임 육진대.서울 — 전원 얼굴 모자이크 처리 · 캡션 배너 '👨‍👦‍👦 육진대 모임' + '아빠 모임 육진대 · 서울')
-   *              · 하단 진한 반투명 독에 16px 두꺼운 진행 바 + '로딩 중… N%' 실시간 퍼센트 + '문의 : 육진대' 배지
+   *              · 하단 진한 반투명 독에 16px 두꺼운 진행 바 + '로딩 중… N%' 실시간 퍼센트 + '육진대 바로가기' 배지(v15.52)
    *           ⑤ 보스 PHASE 2 (HP 50% 이하) 각성 외형 — 5종 보스 전부 붉게 이글거리는 눈(글로우+빛줄기) · 다크/붉은 악마 뿔 한 쌍 · 펄럭이는 박쥐/악마 날개 한 쌍을 Canvas로 직접 그려 추가
    *           ⑥ 🥚 이스터에그 '육진대 아빠 스크럼(인간 방패!)' — 육진대 모임(meeting) PPL 획득 시 15% 확률 · 3.5초간 육진대 아빠 7명이 화면 가로 가득 1열 스크럼 + 시안/골드 방패 에너지 띠로 내려오는 모든 적 총알을 팅! 팅! 막아냄(피격 0 · 황금 스파크 +100점 피버 배율) + 웅장한 팡파레 + '🥚 이스터에그! 육진대 아빠들 전원 집결!!'
    *           ⑦ 우정한우 피버 배율 레벨 연동 — FEVER_MULT_LV [2, 3, 4] (Lv1 ×2 · Lv2 ×3 · Lv3 MAX ×4) · feverMult() · HUD 🔥×2/×3/×4 · 컷인/팝업 '피버! 점수 ×2/×3/×4!' · 황금 택배 상자 FEVER +5,000/+7,500/+10,000! · 로딩 팁 '피버 ×2~×4' · 설명서(game_guide.jpg) 동기화
@@ -335,6 +335,11 @@
    *           ④ 로딩(스플래시) 화면 하단 한 줄 꿀팁(TIP) 10종 — 스플래시·로딩 화면 하단에 반투명 파스텔 알약으로 매 로딩마다 랜덤 1개(연속 중복 방지) · 로딩 화면은 2.2초마다 부드럽게 교체 · 버전 배지/진행 바독과 겹침 0
    *           ⑤ 로딩 PPL 사진 바로 아래 '🛒 구경하기 / 바로 구매하기' 알약 버튼 — 항목별 LOADING_PPL_BUY[slideId].buyUrl 구조(현재 전부 빈 값 → 클릭 시 '🔗 구매 링크 준비 중이에요!' 토스트) · URL을 채우면 target="_blank" rel="noopener"로 바로 열림 · TIP·PPL 사진·다크 로딩 바와 겹침 0 (핵심 팁 카드 슬라이드 0은 버튼 숨김)
    *           ⑥ 기존 70%/40% 상단 반투명 엄마 경고 카드(#mom-cutin)는 트리거 비활성화(더 이상 뜨지 않음 · 엄마 상단 프로필 사진·말풍선·상태 HUD는 그대로) → 엄마 컷인은 50%·20% 대각선 임팩트 2종만 · 다른 로직/수치 불변 · 스플래시 버전 배지 v15.51
+   *    v15.52: 🔗 로딩 화면 다크 독 우측 배지 '문의 : 육진대' → '육진대 바로가기' 링크 버튼!
+   *           ① 로딩 화면 하단 다크 독 우측 배지(#loading-tip-badge)를 span → a 태그로 교체 — 문구 '육진대 바로가기' · href=https://cafe.naver.com/koreanpapaofficial?tc=shared_link · target="_blank" rel="noopener" (새 탭으로 육진대 네이버 카페 열림)
+   *           ② 옆에 카톡 공지방 알약 버튼(#loading-tip-notice · '공지방' · 카톡 노랑) 추가 — href=https://open.kakao.com/o/gst5Pxvi · target="_blank" rel="noopener" · .loading-tip-links로 두 버튼 나란히(gap 5px)
+   *           ③ 두 버튼 작은 알약(12.5px · padding 4/9/5px · nowrap)으로 맞춰 390×844·360×780에서 좌측 '로딩 중… 99%'와 겹침/줄바꿈/오버플로우 0 실측 확인 · 표시 갱신 코드도 '육진대 바로가기'로 맞춤
+   *           ④ 링크 스타일(밑줄 없음)만 추가 — 다른 로직/수치/UI 전부 불변 · 스플래시 버전 배지 v15.52
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -1381,7 +1386,7 @@
     color: #C2255C;
     letter-spacing: 0.01em;
   }
-  /* v15.18: 하단 진행 바 독 — 사진·카드 어떤 화면 위에서도 한눈에 보이게 진한 반투명 카드 + 두꺼운 바 + '로딩 중… N%' + '문의 : 육진대' */
+  /* v15.18: 하단 진행 바 독 — 사진·카드 어떤 화면 위에서도 한눈에 보이게 진한 반투명 카드 + 두꺼운 바 + '로딩 중… N%' + '육진대 바로가기' 링크(v15.52) */
   .loading-tip-foot {
     position: absolute;
     left: 0; right: 0; bottom: 0;
@@ -1423,18 +1428,36 @@
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     white-space: nowrap;
   }
+  /* v15.52: 독 우측 버튼 2개(육진대 카페 바로가기 + 카톡 공지방) — 작고 깔끔한 알약 링크 버튼 나란히 */
+  .loading-tip-links {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
   .loading-tip-badge {
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
     font-family: 'Jua', 'Pretendard', sans-serif;
-    font-size: 13.5px;
+    font-weight: 400;
+    font-size: 12.5px;
     line-height: 1.1;
-    color: #3A2400;
-    background: linear-gradient(180deg, #FFF0B8 0%, #FFD166 100%);
+    letter-spacing: 0.01em;
+    color: #0B3D22;
+    background: linear-gradient(180deg, #D9F7E3 0%, #8FE3B0 100%);
     border: 1.5px solid #FFFFFF;
     border-radius: 999px;
-    padding: 5px 11px 6px;
+    padding: 4px 9px 5px;
     white-space: nowrap;
     box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+  }
+  .loading-tip-badge:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28); }
+  .loading-tip-badge-kakao {
+    color: #3A2400;
+    background: linear-gradient(180deg, #FFF3B8 0%, #FFD84D 100%);
   }
   .loading-tip-bar {
     width: 100%;
@@ -3719,7 +3742,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.51</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.52</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -3727,7 +3750,7 @@
   <!-- ================= v15.7: 시작하기 → 5.0초(v15.18) 로딩중... 미니 튜토리얼 (#screen-loading-tip) =================
        v15.18: 4종 풀 매 판 랜덤 1장(연속 중복 방지) — #1 핵심 팁 카드(PPL 5종 + 필살기) · #2 loading_ppl_1.jpg(육진대 소모임 준비중!) ·
        #3 loading_ppl_2.jpg(2026 육진대 1년 누적) · #4 loading_ppl_3.jpg(미니두두 × 육진대 커플 맨투맨)
-       하단 진한 반투명 독: '로딩 중… N%' + 0→100% 선형(5.0초) 두꺼운 진행 바 + '문의 : 육진대' 배지 · 중간 스킵 불가 -->
+       하단 진한 반투명 독: '로딩 중… N%' + 0→100% 선형(5.0초) 두꺼운 진행 바 + '육진대 바로가기' 카페 링크 배지(v15.52) · 중간 스킵 불가 -->
   <section id="screen-loading-tip" class="screen loading-tip" aria-label="로딩 중… 잠시 후 자동으로 시작됩니다">
     <div class="loading-tip-inner">
       <div class="lt-slide lt-slide-tip is-on" id="lt-slide-0">
@@ -3784,7 +3807,10 @@
       <div class="loading-tip-dock">
         <div class="loading-tip-dock-top">
           <p class="loading-tip-label" id="loading-tip-label">로딩 중… 0%</p>
-          <span class="loading-tip-badge" id="loading-tip-badge">문의 : 육진대</span>
+          <div class="loading-tip-links">
+            <a class="loading-tip-badge" id="loading-tip-badge" href="https://cafe.naver.com/koreanpapaofficial?tc=shared_link" target="_blank" rel="noopener">육진대 바로가기</a>
+            <a class="loading-tip-badge loading-tip-badge-kakao" id="loading-tip-notice" href="https://open.kakao.com/o/gst5Pxvi" target="_blank" rel="noopener">공지방</a>
+          </div>
         </div>
         <div class="loading-tip-bar" id="loading-tip-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="loading-tip-fill" id="loading-tip-fill"></span></div>
         <p class="loading-tip-skip">잠시 후 자동으로 시작됩니다...</p>
@@ -4053,7 +4079,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.51';
+  var APP_VERSION = 'v15.52';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -5880,7 +5906,7 @@
     LOAD_TIP.tipIdx = pickLoadingTip();
     LOAD_TIP.tipNext = LOADING_TIP_PERIOD;
     applyLoadingTip(LOAD_TIP.tipIdx, false);
-    if (loadingTipBadge && loadingTipBadge.textContent !== '문의 : 육진대') loadingTipBadge.textContent = '문의 : 육진대';
+    if (loadingTipBadge && loadingTipBadge.textContent !== '육진대 바로가기') loadingTipBadge.textContent = '육진대 바로가기'; // v15.52: 로딩 독 우측 배지 = 육진대 카페 바로가기 링크
     showScreen('loading');
     updateLoadingTipUI(); // 재시작 시 0%에서 깔끔히 다시 차오르게 리셋(scaleX(0) · '로딩 중… 0%')
     loadingTipEl.classList.remove('is-in');
