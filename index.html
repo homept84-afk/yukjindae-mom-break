@@ -328,6 +328,13 @@
    *           ④ 한 판당 딱 1회 — G.momCutinFired[2] + G.momDangerShown 이중 게이트 (회복으로 20% 위로 올라갔다 다시 내려와도 재발동 0 · 새 판 initGame()에서만 false 초기화)
    *           ⑤ 안전 처리 — 이미 G.spurtFreezeT > 0 이거나 필살기 재생 중(G.ultActive)·기존 70/40% 엄마 컷인·PPL 컷인이 진행 중이면 겹침/멈춤 누적 없이 끝난 뒤 출력 (showMomDangerCutin 자체도 재진입 가드) · PPL 컷인이 뜨면 엄마 위기 컷인은 깔끔히 정리
    *           ⑥ 기존 70%/40% 엄마 경고 컷인(#mom-cutin) 그대로 유지(정지 없음) · 필살기 "육.진.대~!"·파이널 올인 러시(showLastSpurtCutin) 그대로 · 그 외 밸런스/로직/수치 전부 불변 (v15.49 진동 11곳 · v15.48 김칩스 [16,16,20] · AUTO_SHOT_DMG 14 · v15.46 피격/보스 HP · v15.45 몹 밀도 · v15.44 미니 배지 · 회복 [4,5,7]) · 스플래시 버전 배지 v15.50
+   *    v15.51: 💬 엄마 컷인 50%·20% 임팩트 2종 + 서브 멘트 교체 + 로딩 하단 TIP 10종!
+   *           ① #mom-danger-cutin 서브 멘트 '조금만 더 버텨요!' → '내가 누워도 눈은 다 떴다?!'
+   *           ② 50% 절반 돌파 대각선 임팩트 컷인 추가 — 같은 #mom-danger-cutin에 .is-half 테마(오렌지/앰버 반투명 띠 + 집중선 · mom_annoyed.jpg) · 배지 '😤 주의 · 절반 돌파!' · 메인 '휴식 50%?!' · 서브 '똑바로 육아 안 해?!' · 0.8초 히트스톱(G.momDangerFreezeT 재사용 · G.elapsed 90초 시간 안 깎임) · 약 1.05초 표시 · 진동 navigator.vibrate([40, 30, 70])
+   *           ③ 50% 한 판 딱 1회 — G.momHalfShown 이중 게이트(initGame()에서만 false 초기화 · 회복 후 재하락 재발동 0) · 이미 spurtFreezeT/momDangerFreezeT/ultActive 진행 중이면 큐 대기 후 출력(정지 시간 합산 금지) · 20%는 그대로(1.0초 정지 · 로즈-핑크 · mom_angry.jpg · momDangerShown 1회성 · 1.2초 표시) · 서브 멘트 '내가 누워도 눈은 다 떴다?!'
+   *           ④ 로딩(스플래시) 화면 하단 한 줄 꿀팁(TIP) 10종 — 스플래시·로딩 화면 하단에 반투명 파스텔 알약으로 매 로딩마다 랜덤 1개(연속 중복 방지) · 로딩 화면은 2.2초마다 부드럽게 교체 · 버전 배지/진행 바독과 겹침 0
+   *           ⑤ 로딩 PPL 사진 바로 아래 '🛒 구경하기 / 바로 구매하기' 알약 버튼 — 항목별 LOADING_PPL_BUY[slideId].buyUrl 구조(현재 전부 빈 값 → 클릭 시 '🔗 구매 링크 준비 중이에요!' 토스트) · URL을 채우면 target="_blank" rel="noopener"로 바로 열림 · TIP·PPL 사진·다크 로딩 바와 겹침 0 (핵심 팁 카드 슬라이드 0은 버튼 숨김)
+   *           ⑥ 기존 70%/40% 상단 반투명 엄마 경고 카드(#mom-cutin)는 트리거 비활성화(더 이상 뜨지 않음 · 엄마 상단 프로필 사진·말풍선·상태 HUD는 그대로) → 엄마 컷인은 50%·20% 대각선 임팩트 2종만 · 다른 로직/수치 불변 · 스플래시 버전 배지 v15.51
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -1146,6 +1153,39 @@
     letter-spacing: 0.02em;
     opacity: 0.75;
   }
+  /* ---------- v15.51: 로딩(스플래시) 화면 하단 한 줄 꿀팁(TIP) — 반투명 파스텔 알약 · 매 로딩마다 랜덤 1개 · 로딩 화면은 2.2초마다 부드럽게 전환 ---------- */
+  .splash-tip {
+    position: absolute;
+    bottom: calc(max(26px, env(safe-area-inset-bottom)) + 26px);
+    left: 16px; right: 16px;
+    margin: 0 auto;
+    width: -moz-fit-content;
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    padding: 6px 15px 7px;
+    border-radius: 999px;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.76);
+    border: 1.5px solid rgba(127, 190, 255, 0.5);
+    box-shadow: 0 4px 14px rgba(29, 99, 220, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(12px, 3.5vw, 13.5px);
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    color: #2F4E86;
+    text-align: center;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .splash-screen.is-in .splash-tip {
+    -webkit-animation: splashTipIn 0.45s ease 0.5s both;
+    animation: splashTipIn 0.45s ease 0.5s both;
+  }
+  @keyframes splashTipIn {
+    0% { opacity: 0; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
 
   /* ---------- v15.7: 시작하기 → 5.0초(v15.18) 로딩중... 미니 튜토리얼 (#screen-loading-tip) ----------
      v15.18: 4종 풀(핵심 팁 카드 + loading_ppl_1~3.jpg) 매 판 랜덤 1장(연속 중복 방지) · 5.0초 · 중간 스킵 불가 · 0→100% 선형 진행 바 ---------- */
@@ -1424,6 +1464,109 @@
     color: rgba(255, 255, 255, 0.78);
     text-align: center;
     letter-spacing: 0.01em;
+  }
+  /* v15.51: 로딩 화면 하단 한 줄 꿀팁(TIP) — 진행 바 독 바로 위 반투명 파스텔 알약 · 2.2초마다 부드럽게 교체 */
+  .loading-tip-line {
+    width: -moz-fit-content;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 8px;
+    padding: 5px 14px 6px;
+    border-radius: 999px;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.84);
+    border: 1.5px solid rgba(127, 190, 255, 0.55);
+    box-shadow: 0 4px 14px rgba(29, 99, 220, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(12px, 3.5vw, 13.5px);
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    color: #2F4E86;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  .loading-tip.is-in .loading-tip-line {
+    -webkit-animation: splashTipIn 0.4s ease 0.2s both;
+    animation: splashTipIn 0.4s ease 0.2s both;
+  }
+  .loading-tip.is-in .loading-tip-line.is-swap {
+    -webkit-animation: splashTipIn 0.5s ease both;
+    animation: splashTipIn 0.5s ease both;
+  }
+  /* v15.51: 로딩 PPL 사진 바로 아래 구매 버튼 — 알약 CTA · buyUrl을 채우면 바로(target="_blank" rel="noopener") 열림 · 비어 있으면 '구매 링크 준비 중' 토스트 */
+  .loading-buy-row {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin: 0 auto 8px;
+  }
+  .loading-buy-row[hidden] { display: none; }
+  .loading-buy-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 7px 20px 8px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 255, 255, 0.96);
+    background: linear-gradient(180deg, #FFE27A 0%, #FFB43D 100%);
+    box-shadow: 0 6px 16px rgba(255, 140, 30, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(13px, 3.8vw, 15px);
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    color: #4A2600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  .loading-tip.is-in .loading-buy-btn {
+    -webkit-animation: splashTipIn 0.4s ease 0.16s both;
+    animation: splashTipIn 0.4s ease 0.16s both;
+  }
+  .loading-buy-btn:active { transform: scale(0.96); }
+  .loading-buy-btn.is-soon {
+    background: linear-gradient(180deg, #FFEBAD 0%, #FFC76A 100%);
+    box-shadow: 0 4px 12px rgba(255, 140, 30, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  .loading-buy-toast {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    margin: 0 0 6px 0;
+    transform: translateX(-50%);
+    padding: 4px 12px 5px;
+    border-radius: 999px;
+    background: rgba(20, 28, 48, 0.92);
+    color: #FFF6D8;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 12.5px;
+    line-height: 1.25;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(10, 16, 34, 0.35);
+    pointer-events: none;
+    z-index: 6;
+  }
+  .loading-buy-toast[hidden] { display: none; }
+  .loading-buy-toast.is-show {
+    -webkit-animation: buyToastPop 1.5s ease both;
+    animation: buyToastPop 1.5s ease both;
+  }
+  @keyframes buyToastPop {
+    0% { opacity: 0; transform: translateX(-50%) translateY(6px) scale(0.9); }
+    14% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    80% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-4px) scale(0.98); }
   }
 
   /* ---------- Game screen ---------- */
@@ -2989,6 +3132,53 @@
     0% { opacity: 0; transform: translateY(10px) scale(0.8); }
     100% { opacity: 1; transform: translateY(0) scale(1); }
   }
+  /* ---------- v15.51: 😤 엄마 게이지 50% 절반 돌파 임팩트 컷인 — 같은 #mom-danger-cutin에 .is-half 테마(오렌지/앰버 대각선 띠 + 집중선 + mom_annoyed.jpg) · 0.8초 히트스톱 · 약 1.05초 표시 · 한 판 딱 1회 ---------- */
+  .mom-danger-cutin.is-half.is-show {
+    -webkit-animation: momDangerCutinLife 1.05s ease-out both;
+    animation: momDangerCutinLife 1.05s ease-out both;
+  }
+  .mom-danger-cutin.is-half .mom-danger-flash {
+    background: radial-gradient(ellipse at 50% 32%, rgba(255, 196, 92, 0.38) 0%, rgba(255, 150, 30, 0.20) 44%, rgba(230, 110, 10, 0) 78%);
+  }
+  .mom-danger-cutin.is-half .mom-danger-rays {
+    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 226, 160, 0.58) 0deg 1.1deg, rgba(255, 160, 40, 0) 1.1deg 4.7deg);
+  }
+  .mom-danger-cutin.is-half.is-show .mom-danger-rays {
+    -webkit-animation: momDangerRaysIn 1.05s ease-out both;
+    animation: momDangerRaysIn 1.05s ease-out both;
+  }
+  .mom-danger-cutin.is-half .mom-danger-band {
+    background: linear-gradient(103deg, rgba(255, 152, 28, 0.10) 0%, rgba(255, 140, 20, 0.62) 12%, rgba(224, 98, 10, 0.74) 50%, rgba(255, 174, 48, 0.64) 88%, rgba(255, 152, 28, 0.10) 100%);
+    border-top-color: rgba(255, 244, 214, 0.96);
+    border-bottom-color: rgba(255, 244, 214, 0.96);
+    box-shadow: 0 0 28px rgba(255, 150, 30, 0.55), 0 4px 18px rgba(80, 34, 0, 0.34), inset 0 0 26px rgba(255, 214, 130, 0.45);
+  }
+  .mom-danger-cutin.is-half .mom-danger-streaks {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 246, 224, 0.46) 50%, rgba(255, 255, 255, 0) 100%);
+  }
+  .mom-danger-cutin.is-half .mom-danger-badge {
+    border-color: rgba(255, 170, 60, 0.95);
+    color: #8A3A00;
+    box-shadow: 0 2px 10px rgba(70, 30, 0, 0.35), 0 0 14px rgba(255, 180, 80, 0.6);
+  }
+  .mom-danger-cutin.is-half .mom-danger-photo {
+    box-shadow: 0 0 0 2px rgba(224, 98, 10, 0.85), 0 6px 16px rgba(60, 24, 0, 0.5), 0 0 18px rgba(255, 160, 50, 0.78);
+  }
+  .mom-danger-cutin.is-half .mom-danger-rest {
+    text-shadow: -3px -3px 0 #2E1404, 3px -3px 0 #2E1404, -3px 3px 0 #2E1404, 3px 3px 0 #2E1404, -3px 0 0 #2E1404, 3px 0 0 #2E1404, 0 -3px 0 #2E1404, 0 3px 0 #2E1404, 0 6px 0 #A04A06, 0 8px 0 rgba(60, 26, 0, 0.85), 0 0 14px rgba(255, 200, 120, 0.9);
+  }
+  .mom-danger-cutin.is-half .mom-danger-pct {
+    text-shadow: -4.5px -4.5px 0 #2A1103, 4.5px -4.5px 0 #2A1103, -4.5px 4.5px 0 #2A1103, 4.5px 4.5px 0 #2A1103, -4.5px 0 0 #2A1103, 4.5px 0 0 #2A1103, 0 -4.5px 0 #2A1103, 0 4.5px 0 #2A1103, -3px -5px 0 #2A1103, 3px -5px 0 #2A1103, 0 11px 0 #A04A06, 0 16px 0 #5A2604, 0 22px 14px rgba(30, 12, 0, 0.85), 0 0 24px rgba(255, 210, 130, 0.95), 0 0 50px rgba(255, 140, 20, 0.85);
+  }
+  .mom-danger-cutin.is-half .mom-danger-pct::after {
+    background: linear-gradient(180deg, #FFFBE0 0%, #FFF06A 24%, #FFD21A 46%, #FFA42A 70%, #FF6A1C 92%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .mom-danger-cutin.is-half .mom-danger-sub {
+    color: #FFF9E6;
+    text-shadow: -1.5px -1.5px 0 #5A2804, 1.5px -1.5px 0 #5A2804, -1.5px 1.5px 0 #5A2804, 1.5px 1.5px 0 #5A2804, 0 2px 0 rgba(70, 30, 0, 0.85), 0 0 10px rgba(255, 190, 100, 0.85);
+  }
 
   /* ---------- v5: PPL 특수버프 미니 컷인 (v15.29: 1.0초 · 배경만 반투명 rgba 0.70~0.78 · 글씨 선명 · 게임 일시정지 없음 · v15.11: 필드 중앙 중간 황금 크기 대각 밴드 · v15.13: 사진+문구에 딱 맞는 콤팩트 폭 + 제자리 파스텔 페이드/팝) ---------- */
   .ppl-cutin {
@@ -3529,7 +3719,8 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.50</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.51</span>
+    <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3585,6 +3776,11 @@
       </div>
     </div>
     <div class="loading-tip-foot">
+      <div class="loading-buy-row" id="loading-buy-row">
+        <a class="loading-buy-btn is-soon" id="loading-buy-btn" href="#" role="button" aria-disabled="true">🛒 구경하기 / 바로 구매하기</a>
+        <span class="loading-buy-toast" id="loading-buy-toast" hidden>🔗 구매 링크 준비 중이에요!</span>
+      </div>
+      <p class="loading-tip-line" id="loading-tip-line">TIP : 보스 점수가 많으니 꼭 잡아요</p>
       <div class="loading-tip-dock">
         <div class="loading-tip-dock-top">
           <p class="loading-tip-label" id="loading-tip-label">로딩 중… 0%</p>
@@ -3735,7 +3931,7 @@
               <div class="mom-danger-photo"><img class="mom-danger-img" id="mom-danger-img" src="mom_angry.jpg" alt="" /></div>
               <div class="mom-danger-hit">
                 <div class="mom-danger-title" id="mom-danger-title"><span class="mom-danger-rest">휴식</span><span class="mom-danger-pct" id="mom-danger-pct" data-text="20%!!">20%!!</span></div>
-                <div class="mom-danger-sub" id="mom-danger-sub">조금만 더 버텨요!</div>
+                <div class="mom-danger-sub" id="mom-danger-sub">내가 누워도 눈은 다 떴다?!</div>
               </div>
             </div>
           </div>
@@ -3857,7 +4053,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.50';
+  var APP_VERSION = 'v15.51';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -4111,6 +4307,17 @@
   var MOM_DANGER_CUTIN_TIME = 1.2;   // 컷인 표시 시간(초) — CSS momDangerCutinLife 1.2s와 동기
   var MOM_DANGER_FREEZE_TIME = 1.0;  // 히트스톱(게임 정지) 시간(초) — G.elapsed 90초 플레이 시간에서 깎지 않음
   var MOM_DANGER_IMG = 'mom_angry.jpg'; // 20% 경고 이미지 그대로 (기존 MOM_CUTIN_LEVELS[2].img)
+  // v15.51: 😤 엄마 게이지 50% 절반 돌파 임팩트 컷인(#mom-danger-cutin.is-half · 오렌지/앰버) — 0.8초 히트스톱 · 약 1.05초 표시 · 한 판 딱 1회
+  var MOM_HALF_AT = 50;              // 50% 이하 진입 순간 발동 (기존 70/40% 카드와 별개)
+  var MOM_HALF_CUTIN_TIME = 1.05;    // 컷인 표시 시간(초) — CSS momDangerCutinLife 1.05s와 동기
+  var MOM_HALF_FREEZE_TIME = 0.8;    // 히트스톱(게임 정지) 시간(초) — G.elapsed 90초 플레이 시간에서 깎지 않음
+  var MOM_HALF_IMG = 'mom_annoyed.jpg'; // 50% 경고 이미지 (mom_annoyed.jpg)
+  var MOM_DANGER_BADGE_TEXT = '⚠️ 엄마 깨기 직전!';
+  var MOM_DANGER_PCT_TEXT = '20%!!';
+  var MOM_DANGER_SUB_TEXT = '내가 누워도 눈은 다 떴다?!';
+  var MOM_HALF_BADGE_TEXT = '😤 주의 · 절반 돌파!';
+  var MOM_HALF_PCT_TEXT = '50%?!';
+  var MOM_HALF_SUB_TEXT = '똑바로 육아 안 해?!';
   // v10: 회피 슈팅 밸런스 상수
   var HIT_IFRAME_TIME = 0.45;   // 피격 직후 짧은 무적 깜빡임(i-frame) — 겹친 탄막 연타 방지
   var DODGE_GAUGE = 0;          // v13: 회피로는 게이지 회복 0% — 피격 시에만 깎인다! (쫀득한 밸런스)
@@ -4639,18 +4846,101 @@
   // v15.50: 😱 엄마 위기(게이지 20%) 전용 풀임팩트 컷인
   var momDangerCutin = $('mom-danger-cutin');
   var momDangerImg = $('mom-danger-img');
+  var momDangerBadgeEl = $('mom-danger-badge');
+  var momDangerPctEl = $('mom-danger-pct');
+  var momDangerSubEl = $('mom-danger-sub');
   // v14: 스플래시 오프닝 DOM
   var splashEl = $('splash-screen');
   var splashLogo = $('splash-logo');
   var splashCredit = $('splash-credit');
   var splashVersion = $('splash-version'); // v15.6: 스플래시 버전 배지
+  var splashTip = $('splash-tip'); // v15.51: 스플래시 하단 한 줄 꿀팁(TIP)
+  var loadingTipLine = $('loading-tip-line'); // v15.51: 로딩 화면 하단 한 줄 꿀팁(TIP)
+  // v15.51: 로딩 PPL 사진 바로 아래 구매 버튼 — 항목별 buyUrl만 채우면 바로(target="_blank" rel="noopener") 열린다 (빈 값이면 '구매 링크 준비 중' 안내)
+  var loadingBuyRow = $('loading-buy-row');
+  var loadingBuyBtn = $('loading-buy-btn');
+  var loadingBuyToast = $('loading-buy-toast');
+  var LOADING_PPL_BUY = {
+    0: null, // 핵심 팁 카드 — 구매 대상 없음 (버튼 숨김)
+    1: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: '' }, // 육진대 소모임 준비중
+    2: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: '' }, // 2026 육진대 1년 누적
+    3: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: '' }, // 미니두두 × 육진대 커플 맨투맨
+    4: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: '' }, // 용산가족공원 소모임
+    5: { label: '🛒 구경하기 / 바로 구매하기', buyUrl: '' }  // 육진대 모임
+  };
+  var loadingBuyToastTimer = 0;
+  function applyLoadingBuy(slideId) {
+    if (!loadingBuyRow || !loadingBuyBtn) return;
+    var item = LOADING_PPL_BUY[slideId];
+    hideLoadingBuyToast();
+    if (!item) { loadingBuyRow.hidden = true; return; }
+    loadingBuyRow.hidden = false;
+    loadingBuyBtn.textContent = item.label || '🛒 구경하기 / 바로 구매하기';
+    var url = (item.buyUrl || '').replace(/^\s+|\s+$/g, '');
+    if (url) {
+      loadingBuyBtn.setAttribute('href', url);
+      loadingBuyBtn.setAttribute('target', '_blank');
+      loadingBuyBtn.setAttribute('rel', 'noopener');
+      loadingBuyBtn.removeAttribute('aria-disabled');
+      loadingBuyBtn.classList.remove('is-soon');
+    } else {
+      loadingBuyBtn.setAttribute('href', '#');
+      loadingBuyBtn.removeAttribute('target');
+      loadingBuyBtn.removeAttribute('rel');
+      loadingBuyBtn.setAttribute('aria-disabled', 'true');
+      loadingBuyBtn.classList.add('is-soon');
+    }
+  }
+  function hideLoadingBuyToast() {
+    if (loadingBuyToastTimer && typeof clearTimeout === 'function') { clearTimeout(loadingBuyToastTimer); loadingBuyToastTimer = 0; }
+    if (loadingBuyToast) { loadingBuyToast.hidden = true; loadingBuyToast.classList.remove('is-show'); }
+  }
+  function showLoadingBuyToast() {
+    if (!loadingBuyToast) return;
+    if (loadingBuyToastTimer && typeof clearTimeout === 'function') { clearTimeout(loadingBuyToastTimer); loadingBuyToastTimer = 0; }
+    loadingBuyToast.hidden = false;
+    loadingBuyToast.classList.remove('is-show');
+    void loadingBuyToast.offsetWidth;
+    loadingBuyToast.classList.add('is-show');
+    if (typeof setTimeout === 'function') {
+      loadingBuyToastTimer = setTimeout(function () {
+        loadingBuyToastTimer = 0;
+        if (loadingBuyToast) { loadingBuyToast.hidden = true; loadingBuyToast.classList.remove('is-show'); }
+      }, 1500);
+    }
+  }
+  if (loadingBuyBtn) {
+    loadingBuyBtn.addEventListener('click', function (e) {
+      var item = LOADING_PPL_BUY[LOAD_TIP.slideId];
+      var url = item && item.buyUrl ? String(item.buyUrl).replace(/^\s+|\s+$/g, '') : '';
+      if (!url) {
+        if (e && e.preventDefault) e.preventDefault();
+        showLoadingBuyToast();
+      } // buyUrl이 채워지면 기본 a[target=_blank rel=noopener] 동작으로 바로 열린다
+    });
+  }
+  // v15.51: 로딩(스플래시) 화면 하단 한 줄 꿀팁 10종 — 매 로딩마다 랜덤 1개(연속 중복 방지) · 로딩 화면은 2.2초마다 부드럽게 전환
+  var LOADING_TIPS = [
+    'TIP : 보스 점수가 많으니 꼭 잡아요',
+    'TIP : 보스에 필살기를 몰아쓰세요',
+    'TIP : 버프는 잘 챙기세요',
+    'TIP : 막판 15초 파이널 올인 러쉬는 점수 1.5배!',
+    'TIP : 우정한우랑 파이널이 겹치면 최대 4.5배!',
+    'TIP : 버프는 바닥에서 2번 튕겨요! 끝까지 주워요!',
+    'TIP : 총알을 아슬아슬 피하면 니어서치 1.5배!',
+    'TIP : 한우·모임으로 엄마 휴식 게이지를 회복해요!',
+    'TIP : 돌발 "엄마~!" 아이를 막으면 엄마 휴식 +2%!',
+    'TIP : 보스 3마리 다 잡으면 총 +15% 회복 보너스!'
+  ];
+  var LOADING_TIP_PERIOD = 2.2;
+  var lastLoadingTipIdx = -1;
   // v15.7: 2.0초 로딩중... 미니 튜토리얼 DOM
   var loadingTipEl = $('screen-loading-tip');
   var loadingTipFill = $('loading-tip-fill');
   var loadingTipBar = $('loading-tip-bar');
   var loadingTipLabel = $('loading-tip-label');
   var loadingTipBadge = $('loading-tip-badge');
-  var LOAD_TIP = { active: false, t: 0, lastTs: null, rafId: 0, timerId: 0, slideId: 0 };
+  var LOAD_TIP = { active: false, t: 0, lastTs: null, rafId: 0, timerId: 0, slideId: 0, tipIdx: 0, tipNext: 2.2 };
   // v15.18: 로딩 화면 6종 풀(0: 핵심 팁 카드 · 1~5: loading_ppl_1~5.jpg — #5 즐거운 소모임 · 용산가족공원.서울 / #6 육진대 모임 · 아빠 모임 육진대.서울) — 매 판 랜덤 1장, 연속 중복 방지
   var LOADING_SLIDE_COUNT = 6;
   var lastLoadingSlideId = -1;
@@ -5399,6 +5689,8 @@
     momDangerQueued: false, // v15.50: 20% 임팩트 컷인 표시 대기(필살기·PPL·기존 컷인·히트스톱 종료 뒤 출력)
     momDangerCutinT: 0,    // v15.50: 엄마 위기 컷인 남은 표시 시간(초)
     momDangerFreezeT: 0,   // v15.50: 엄마 위기 컷인 히트스톱 남은 시간(초) — 1.0초 동안 게임 진행 정지
+    momHalfShown: false,   // v15.51: 😤 엄마 게이지 50% 절반 돌파 임팩트 컷인 1회 게이트 — 판당 딱 1회만 (회복 후 재하락에도 재발동 0 · initGame에서만 false 초기화)
+    momHalfQueued: false,  // v15.51: 50% 임팩트 컷인 표시 대기(필살기·파이널 히트스톱·기존 엄마 컷인·PPL 컷인 종료 뒤 출력)
     hitInv: 0,
     autoShots: [],
     autoShotT: 0,
@@ -5482,6 +5774,8 @@
   //  육진대 공식 로고 팝인 + '제작 : 승찬아빠 · 서울' — 약 1.7초 뒤 부드럽게 페이드아웃되어 시작 화면 노출, 탭/클릭하면 즉시 스킵!
   function showSplash() {
     if (splashVersion) splashVersion.textContent = APP_VERSION; // v15.6: 버전 배지는 APP_VERSION 하나로 관리
+    // v15.51: 스플래시 하단 한 줄 꿀팁 — 열릴 때마다 3종 중 랜덤 1개
+    if (splashTip) splashTip.textContent = LOADING_TIPS[Math.floor(Math.random() * LOADING_TIPS.length)];
     if (!splashEl) return;
     if (splashTimerId && typeof clearTimeout === 'function') { clearTimeout(splashTimerId); splashTimerId = 0; }
     splashEl.hidden = false;
@@ -5549,6 +5843,23 @@
     lastLoadingSlideId = pick;
     return pick;
   }
+  // v15.51: 로딩 화면 하단 TIP — 직전 TIP을 뺀 2종 중 랜덤(연속 중복 방지) · 표시만 바꾸고 페이드인 애니메이션을 다시 튼다
+  function pickLoadingTip() {
+    var pool = [];
+    for (var i = 0; i < LOADING_TIPS.length; i++) if (i !== lastLoadingTipIdx) pool.push(i);
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    lastLoadingTipIdx = pick;
+    return pick;
+  }
+  function applyLoadingTip(idx, swap) {
+    if (!loadingTipLine) return;
+    loadingTipLine.textContent = LOADING_TIPS[idx] || LOADING_TIPS[0];
+    loadingTipLine.classList.remove('is-swap');
+    if (swap) {
+      void loadingTipLine.offsetWidth;
+      loadingTipLine.classList.add('is-swap');
+    }
+  }
   function applyLoadingSlide(id) {
     for (var i = 0; i < LOADING_SLIDE_COUNT; i++) {
       var el = $('lt-slide-' + i);
@@ -5564,6 +5875,11 @@
     if (!loadingTipEl) { LOAD_TIP.active = false; startGame(); return; } // 방어: 로딩 화면 DOM이 없으면 바로 시작
     LOAD_TIP.slideId = pickLoadingSlide();
     applyLoadingSlide(LOAD_TIP.slideId);
+    applyLoadingBuy(LOAD_TIP.slideId); // v15.51: 로딩 PPL 사진 아래 구매 버튼 (항목별 buyUrl)
+    // v15.51: 로딩 하단 TIP — 열릴 때마다 랜덤 1개로 시작 → 2.2초마다 부드럽게 교체
+    LOAD_TIP.tipIdx = pickLoadingTip();
+    LOAD_TIP.tipNext = LOADING_TIP_PERIOD;
+    applyLoadingTip(LOAD_TIP.tipIdx, false);
     if (loadingTipBadge && loadingTipBadge.textContent !== '문의 : 육진대') loadingTipBadge.textContent = '문의 : 육진대';
     showScreen('loading');
     updateLoadingTipUI(); // 재시작 시 0%에서 깔끔히 다시 차오르게 리셋(scaleX(0) · '로딩 중… 0%')
@@ -5586,6 +5902,14 @@
   function tickLoadingTip(dt) {
     if (!LOAD_TIP.active) return;
     LOAD_TIP.t += (dt || 0);
+    // v15.51: 2.2초마다 로딩 하단 TIP 부드럽게 교체 (5.0초 로딩 끝 무렵에는 새 TIP이 잘리지 않게 교체 중단)
+    if (LOAD_TIP.t >= LOAD_TIP.tipNext) {
+      LOAD_TIP.tipNext += LOADING_TIP_PERIOD;
+      if (LOAD_TIP.tipNext <= LOADING_TIP_TIME - 0.35) {
+        LOAD_TIP.tipIdx = pickLoadingTip();
+        applyLoadingTip(LOAD_TIP.tipIdx, true);
+      }
+    }
     updateLoadingTipUI();
     if (LOAD_TIP.t >= LOADING_TIP_TIME) finishLoadingTip();
   }
@@ -5596,6 +5920,7 @@
     updateLoadingTipUI();
     if (LOAD_TIP.rafId && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(LOAD_TIP.rafId); LOAD_TIP.rafId = 0; }
     if (LOAD_TIP.timerId && typeof clearTimeout === 'function') { clearTimeout(LOAD_TIP.timerId); LOAD_TIP.timerId = 0; }
+    hideLoadingBuyToast(); // v15.51: 구매 링크 안내 토스트도 함께 정리
     if (loadingTipEl) loadingTipEl.classList.remove('is-in');
     startGame(); // 로딩이 끝난 뒤에야 initGame() → 90초 타이머 · BGM · 1단계 시작!
   }
@@ -6046,6 +6371,9 @@
     G.momDangerQueued = false;
     G.momDangerCutinT = 0;
     G.momDangerFreezeT = 0;
+    // v15.51: 😤 50% 절반 돌파 임팩트 컷인 초기화 — 새 판에서만 다시 1회 발동 가능 (momHalfShown = false)
+    G.momHalfShown = false;
+    G.momHalfQueued = false;
     hideMomDangerCutin();
     G.momLineTimer = 3.4;
     G.momLastLine = { calm: -1, annoyed: -1, angry: -1 };
@@ -10232,38 +10560,67 @@
     G.momDangerCutinT = 0;
     G.momDangerFreezeT = 0;
   }
-  function showMomDangerCutin() {
+  // v15.51: #mom-danger-cutin 하나를 두 테마로 재활용 — 'danger'(20% · 레드/로즈-핑크 · mom_angry.jpg) / 'half'(50% · 오렌지/앰버 · mom_annoyed.jpg)
+  function setMomImpactContent(mode) {
+    var half = mode === 'half';
+    if (momDangerCutin) {
+      if (half) momDangerCutin.classList.add('is-half');
+      else momDangerCutin.classList.remove('is-half');
+    }
+    if (momDangerImg) { momDangerImg.src = half ? MOM_HALF_IMG : MOM_DANGER_IMG; momDangerImg.alt = ''; }
+    if (momDangerBadgeEl) momDangerBadgeEl.textContent = half ? MOM_HALF_BADGE_TEXT : MOM_DANGER_BADGE_TEXT;
+    if (momDangerPctEl) {
+      var pctTxt = half ? MOM_HALF_PCT_TEXT : MOM_DANGER_PCT_TEXT;
+      momDangerPctEl.textContent = pctTxt;
+      momDangerPctEl.setAttribute('data-text', pctTxt);
+    }
+    if (momDangerSubEl) momDangerSubEl.textContent = half ? MOM_HALF_SUB_TEXT : MOM_DANGER_SUB_TEXT;
+  }
+  function showMomImpactCutin(mode) {
+    var half = mode === 'half';
     if (!momDangerCutin) return;
-    // v15.50: 이미 다른 히트스톱·컷인이 재생 중이면 겹침·멈춤 누적 없이 안전하게 건너뛴다 (프리즈 시간은 새로 쌓지 않음)
+    // v15.50/15.51: 이미 다른 히트스톱·컷인이 재생 중이면 겹침·멈춤 누적 없이 안전하게 건너뛴다 (프리즈 시간은 새로 쌓지 않음)
     if (G.ultActive || G.spurtFreezeT > 0 || G.momDangerFreezeT > 0) return;
-    if (momDangerImg) { momDangerImg.src = MOM_DANGER_IMG; momDangerImg.alt = ''; }
+    setMomImpactContent(mode);
     momDangerCutin.hidden = false;
     momDangerCutin.classList.remove('is-show');
     void momDangerCutin.offsetWidth;
     momDangerCutin.classList.add('is-show');
-    G.momDangerCutinT = MOM_DANGER_CUTIN_TIME;
-    G.momDangerFreezeT = MOM_DANGER_FREEZE_TIME;
-    try { if (navigator.vibrate) navigator.vibrate([60, 40, 120]); } catch (e) {} // v15.50: 엄마 위기 컷인 진입 진동 — 울림-쉼-강하게!
-    // v15.50: 짧은 경고 사이렌 비프 (음소거 시 beep→getAC가 null이라 자동 무음)
-    beep(880, 0.1, 'square', 0.09, 0);
-    beep(660, 0.1, 'square', 0.09, 0.11);
-    beep(1040, 0.18, 'sawtooth', 0.10, 0.22, 1318);
+    G.momDangerCutinT = half ? MOM_HALF_CUTIN_TIME : MOM_DANGER_CUTIN_TIME;
+    G.momDangerFreezeT = half ? MOM_HALF_FREEZE_TIME : MOM_DANGER_FREEZE_TIME;
+    if (half) {
+      try { if (navigator.vibrate) navigator.vibrate([40, 30, 70]); } catch (e) {} // v15.51: 50% 절반 돌파 컷인 진동 — 툭-쉼-묵직하게!
+      // v15.51: 짧은 경고 비프 (음소거 시 beep→getAC가 null이라 자동 무음)
+      beep(740, 0.1, 'square', 0.09, 0);
+      beep(560, 0.1, 'square', 0.09, 0.11);
+      beep(880, 0.16, 'sawtooth', 0.09, 0.22, 1050);
+    } else {
+      try { if (navigator.vibrate) navigator.vibrate([60, 40, 120]); } catch (e) {} // v15.50: 엄마 위기 컷인 진입 진동 — 울림-쉼-강하게!
+      // v15.50: 짧은 경고 사이렌 비프 (음소거 시 beep→getAC가 null이라 자동 무음)
+      beep(880, 0.1, 'square', 0.09, 0);
+      beep(660, 0.1, 'square', 0.09, 0.11);
+      beep(1040, 0.18, 'sawtooth', 0.10, 0.22, 1318);
+    }
   }
-  // 임계치(70/40/20%) 돌파 감지 — 한 판에 단계별 1회, 동시에 여러 단계면 가장 심각한 것만 깔끔히 교체
-  // v15.50: 20% 임계치는 기존 카드 대신 전용 임팩트 컷인으로 라우팅 (momCutinFired[2] + momDangerShown 이중 게이트 → 회복 후 재하락에도 재발동 0)
+  function showMomDangerCutin() { showMomImpactCutin('danger'); }
+  function showMomHalfCutin() { showMomImpactCutin('half'); }
+  // 임계치 돌파 감지 — v15.51: 엄마 컷인은 50%·20% 대각선 임팩트 2종만 (각 판당 1회)
+  //   기존 70%/40% 상단 반투명 카드(#mom-cutin)는 트리거 비활성화(더 이상 뜨지 않음 — HUD 엄마 상태·말풍선은 그대로)
+  //   20%는 momCutinFired[2] + momDangerShown 이중 게이트, 50%는 momHalfShown 이중 게이트 (회복 후 재하락에도 재발동 0)
+  //   같은 프레임에 50%와 20%가 함께 걸리면 더 심각한 20% 컷인만
   function checkMomCutin() {
     if (!G.running) return;
-    var worst = -1;
-    for (var i = 0; i < MOM_CUTIN_LEVELS.length; i++) {
-      if (!G.momCutinFired[i] && G.gauge <= MOM_CUTIN_LEVELS[i].at) {
-        G.momCutinFired[i] = true;
-        worst = i;
-      }
+    var halfNow = false;
+    if (!G.momHalfShown && G.gauge <= MOM_HALF_AT) {
+      G.momHalfShown = true;
+      halfNow = true;
     }
-    if (worst === MOM_DANGER_LEVEL) {
+    if (!G.momCutinFired[MOM_DANGER_LEVEL] && G.gauge <= MOM_CUTIN_LEVELS[MOM_DANGER_LEVEL].at) {
+      G.momCutinFired[MOM_DANGER_LEVEL] = true;
       if (!G.momDangerShown) { G.momDangerShown = true; G.momDangerQueued = true; }
-    } else if (worst >= 0) {
-      G.momCutinQueue = [worst];
+      G.momHalfQueued = false; // v15.51: 같은 프레임에 20%까지 걸리면 더 심각한 20% 위기 컷인만
+    } else if (halfNow) {
+      G.momHalfQueued = true;  // v15.51: 50% 절반 돌파 임팩트 컷인 대기
     }
   }
   function updateMomCutin(dt) {
@@ -10274,9 +10631,14 @@
     if (G.momCutinCd > 0) G.momCutinCd = Math.max(0, G.momCutinCd - dt);
     checkMomCutin();
     // 필살기 컷인·PPL 컷인 중에는 대기 — 끝나면 곧바로 출력
-    if (G.momCutinQueue.length && G.momCutinT <= 0 && G.momCutinCd <= 0 && !G.ultActive && !(G.pplT > 0)) {
+    if (G.momCutinQueue.length && G.momCutinT <= 0 && G.momCutinCd <= 0 && !G.ultActive && !(G.pplT > 0) && G.momDangerCutinT <= 0) {
       var lvIdx = G.momCutinQueue.shift();
       showMomCutin(lvIdx);
+    }
+    // v15.51: 😤 50% 절반 돌파 임팩트 컷인 — 필살기·파이널 히트스톱·기존 엄마 컷인·PPL 컷인이 모두 끝난 뒤 안전하게 출력 (20% 컷인이 페이드아웃 중이면 다 끝난 뒤)
+    if (G.momHalfQueued && !G.ultActive && G.spurtFreezeT <= 0 && G.momDangerFreezeT <= 0 && G.momDangerCutinT <= 0 && G.momCutinT <= 0 && !(G.pplT > 0)) {
+      G.momHalfQueued = false;
+      showMomHalfCutin();
     }
     // v15.50: 😱 20% 엄마 위기 임팩트 컷인 — 필살기·파이널 히트스톱·기존 엄마 컷인·PPL 컷인이 모두 끝난 뒤 안전하게 출력
     if (G.momDangerQueued && !G.ultActive && G.spurtFreezeT <= 0 && G.momDangerFreezeT <= 0 && G.momCutinT <= 0 && !(G.pplT > 0)) {
