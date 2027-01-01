@@ -269,6 +269,11 @@
    *           ① 시작 화면 HTML .board-card(명예의 전당 TOP 5 · 최고 기록 · #rank-list-start) 삭제 + renderStart()의 그 표시 로직과 DOM 참조 3개(best-score · best-mins · rank-list-start) 삭제
    *           ② 엔딩 실시간 TOP 10 스코어보드(#screen-result · .rank-live-card · renderRankList · Apps Script GET/POST) · 로컬 최고 기록 저장(ykd_best_score · ykd_best_mins · ykd_rank_1~10) · 밸런스 · 설명서(game_guide.jpg) 그대로
    *           · 스플래시 버전 배지 v15.39
+   *    v15.40: 🏃 돌발 "엄마~!" 아이 이동 속도 1.5배 UP + ✨ 육진대 모임 시간 끝나면 동료 아빠도 함께 퇴장!
+   *           ① KID_EVENT.speed 175 → 262.5 px/s (×1.5) — 하강 속도(|vy|)만 1.5배 · 스폰 주기(12/20/40/58/79초)·경고 1.2초·보상(+1,500점 · 필살기 +12% · 게이지 +2%)·놓침 패널티(-4%)·크기/히트박스·지그재그(sway·turnVx) 그대로
+   *           ② 육진대 모임(meeting) 버프 타이머 만료 시 남아 있는 동료 아빠 전원 퇴장 — dismissMatesOnMeetingEnd() · G.mates=[] · G.dadCount=1 · G.mateHitAccum=0 · '👋 육진대 모임 해산! (아빠 ×1)' 팝업 + 가벼운 파티클 · 지속시간 중 다시 먹으면 타이머 갱신 + 동료 유지 · 피격 2방 1명 퇴장(MATE_HIT_LIMIT=2) 그대로
+   *           ③ PPL 버프 5종(효과·회복·드랍률)·황금 택배 상자·기부하트·일반 몹 4종·보스·적 총알·v15.39 시작 화면과 엔딩 TOP 10 그대로
+   *           · 스플래시 버전 배지 v15.40
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2960,7 +2965,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.39</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.40</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3256,7 +3261,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.39';
+  var APP_VERSION = 'v15.40';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -3479,7 +3484,7 @@
     warn: 1.2,
     hp: 75,          // 내구력(하위 호환) — v15.4 gameplay에선 총알이 닿지 않아 깎이지 않음
     r: 26,           // 기본 판정 반지름(px) — 일반 디버프(~16)보다 살짝 큰 크기 (v15.2: 아이 크기는 그대로 유지)
-    speed: 175,      // v15.18: 아래로 달리는 속도(px/s) 135 → 175 (+30% 더 쫄깃하게!)
+    speed: 262.5,    // v15.40: 아래로 달리는 속도(px/s) 175 → 262.5 (×1.5 — 더 쫄깃하게!)
     swayAmp: 30,     // v15.18: 변칙 지그재그 — 좌우 사인 흔들림 진폭(px)
     swayFreq: 4.6,   // v15.18: 변칙 지그재그 — 좌우 사인 흔들림 주기(rad/s)
     turnPulseMin: 0.42, // v15.18: 갑작스러운 좌우 꺾기(방향 전환) 펄스 간격 최소(초)
@@ -6943,7 +6948,33 @@
       addPopup(px, py, '⏳ ' + label + ' 종료', '#8A5A2B', 13);
       beep(380, 0.1, 'triangle', 0.06, 0, 260);
     }
+    // v15.40: ✨ 육진대 모임 시간이 끝나면 남아 있는 동료 아빠도 함께 퇴장!
+    if (tkey === 'meeting') dismissMatesOnMeetingEnd(px, py - 24 * G.sc);
     updateStatusChips();
+  }
+
+  // v15.40: ✨ 육진대 모임 해산 — 모임 시간이 끝나면 동료 아빠 전원 퇴장 (G.mates=[] · G.dadCount=1 · G.mateHitAccum=0)
+  //   · 피격 2방 누적 시 1명씩 퇴장(MATE_HIT_LIMIT=2) 로직은 그대로 · 지속시간 중 모임을 다시 먹으면 타이머가 갱신되며 동료도 계속 유지
+  function dismissMatesOnMeetingEnd(px, py) {
+    var had = (G.mates && G.mates.length) ? G.mates.length : 0;
+    var d = G.dad;
+    var i;
+    if (had > 0 && d) {
+      for (i = 0; i < G.mates.length; i++) {
+        var slot = DAD_FORMATION[i + 1] || DAD_FORMATION[1];
+        var sx = Math.max(24, Math.min(G.W - 24, d.x + slot.dx * d.w));
+        var sy = Math.max(60, Math.min(G.doorY - 30, d.y + slot.dy * d.h));
+        burstAt(sx, sy, '#9EC5FF', 8);
+        spawnImpactRing(sx, sy, '#9EC5FF');
+      }
+    }
+    G.mates = [];
+    G.dadCount = 1;
+    G.mateHitAccum = 0;
+    if (had > 0) {
+      addPopup(px, py, '👋 육진대 모임 해산! (아빠 ×1)', '#1650B0', 15);
+      beep(440, 0.09, 'triangle', 0.06, 0, 320);
+    }
   }
 
   // v15.18: 피격 시 버프 Lv -1 다운(downgradeBuffOnHit) 완전 삭제 — 버프는 지속시간 만료로만 자연 종료!
