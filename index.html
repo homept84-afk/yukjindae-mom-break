@@ -311,6 +311,9 @@
    *           ① 평타 하트 데미지 AUTO_SHOT_DMG 10→14 (+40% · 보스 맨몸 약 25초→약 17초 · 칭얼 1방·컨디션 2방·급야근 4방·고열 5방 컷)
    *           ② 김칩스 Lv1 역전 방지 — KIMCHIPS_HEART_LV [10,14,18]→[14,14,18] (Lv1 14뎀 1발 · Lv2 14뎀 2갈래=28 · Lv3 18뎀 3갈래=54 그대로)
    *           ③ 그 외 게임 로직/수치(v15.46 피격 5/6/7/8%·보스 5%·발악 4%·보스 HP 1,900/1,900/1,800 · 일반 몹 4종 HP 10/24/44/68·발사 주기 1.65~3.1초 그대로, v15.45 1~6단계 몹 밀도·상한, v15.44 상단 미니 배지·스피커 제거, v15.42 파이널 컷인·프리즈·보스 +5% 회복, 모임 1명 남기기, 회복 [4,5,7], 설명서 등) 전부 그대로 · 스플래시 버전 배지 v15.47
+   *    v15.48: 🍿 김칩스 하트 데미지 상향!
+   *           ① KIMCHIPS_HEART_LV [14,14,18]→[16,16,20] (Lv1 16뎀 1발 · Lv2 16뎀 2갈래=32 · Lv3 20뎀 3갈래=60)
+   *           ② 그 외 게임 로직/수치(AUTO_SHOT_DMG 14 · v15.46 피격/보스 HP · v15.45 몹 밀도 · v15.44 미니 배지·스피커 제거 · v15.42 파이널 컷인/프리즈/보스 +5% 회복 · 모임 1명 남기기 · 회복 [4,5,7] · 설명서 등) 전부 그대로 · 스플래시 버전 배지 v15.48
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -3254,7 +3257,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.47</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.48</span>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
 
@@ -3566,7 +3569,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.47';
+  var APP_VERSION = 'v15.48';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   var LOADING_TIP_TIME = 5.0;
@@ -3902,7 +3905,7 @@
   var SPURT_FREEZE_TIME = 1.0;               // v15.42: 컷인 히트스톱 — 75초 진입 순간 게임 진행(elapsed·몹·총알·보스·피격)을 1.0초 멈춤 (90초 플레이 시간에서 깎지 않음)
   var MEETING_HEAL_LV = [4, 5, 7];           // v15.41 육진대 모임: 동료 아빠 합류(최대 4명) + 엄마 휴식 게이지 회복 — Lv1 +4% · Lv2 +5% · Lv3 MAX +7% (v15.33 3/4/6 → 각 +1%p)
   var HANWOO_HEAL_LV = [4, 5, 7];            // v15.41 우정한우육가공: 획득 즉시 엄마 휴식 게이지 회복 — Lv1 +4% · Lv2 +5% · Lv3 MAX +7% (모임과 동일 · v15.33 3/4/6 → 각 +1%p)
-  var KIMCHIPS_HEART_LV = [14, 14, 18];      // v15.47: Lv1 10 → 14 — 평타 14뎀보다 약해지지 않게 역전 방지 · 김칩스: 하트 14/14/18뎀 (Lv2 14뎀×2갈래 · Lv3 18뎀×3갈래 · 하트 공격 강화 전용)
+  var KIMCHIPS_HEART_LV = [16, 16, 20];      // v15.48: [14,14,18] → [16,16,20] · 김칩스: 하트 16/16/20뎀 (Lv1 16뎀 1발 · Lv2 16뎀×2갈래=32 · Lv3 20뎀×3갈래=60 · 하트 공격 강화 전용)
   var KIMCHIPS_WAYS_LV = [1, 2, 3];          // 김칩스: 1발 / 2갈래 / 3갈래
   var SOOTHAL_ULT_LV = [6, 9, 13];          // v15.25 수달크림: 필살기 게이지 즉시 UP — Lv1 +6% · Lv2 +9% · Lv3 MAX +13% (v15.24 9/13/18 → 추가 하향)
   var SOOTHAL_DUR_LV = [4.0, 5.0, 6.0];      // v15.27 수달크림: 레벨 유지(알약 표시) 타이머 Lv1 4.0초 · Lv2 5.0초 · Lv3 MAX 6.0초 (v15.19 5.5/6.5/8.0 → -20~25% 하향)
@@ -7243,7 +7246,7 @@
   // v15.30: ×2.5 배율에서도 소수점이 남지 않도록 Math.round(pts * m) 정수 처리
   // v15.41: 🔥 라스트 스퍼트 중이면 피버 배율에 ×1.5를 겹쳐 곱한다 (예: 한우 Lv1 ×2 × 1.5 = ×3 · Lv3 ×3 × 1.5 = ×4.5)
   function withFever(pts) { var m = feverMult() * lastSpurtMult(); return Math.round(pts * m); }
-  function kimchipsHeartDmg(lv) { return KIMCHIPS_HEART_LV[clampLv(lv) - 1]; }   // 14 / 14 / 18 뎀 (v15.47 Lv1 10 → 14)
+  function kimchipsHeartDmg(lv) { return KIMCHIPS_HEART_LV[clampLv(lv) - 1]; }   // 16 / 16 / 20 뎀 (v15.48 상향)
   function kimchipsWays(lv) { return KIMCHIPS_WAYS_LV[clampLv(lv) - 1]; }        // 1 / 2 / 3 갈래
   // v15.15 수달크림: 필살기 게이지 즉시 UP — Lv1 +12% · Lv2 +17% · Lv3 MAX +24% (전 18/25/35 → 하향)
   function soothalUltGain(lv) { return SOOTHAL_ULT_LV[clampLv(lv) - 1]; }
@@ -7361,7 +7364,7 @@
       addPopup(it.x, it.y + 22, lvTag(lv) + ' · ' + hFever.toFixed(1) + '초 · 엄마 휴식 +' + hHeal + '%', '#B45309', 13);
       starBurstGold(it.x, it.y - 6 * G.sc, 8);
     } else if (t === 'kimchips') {
-      // 🍿 김칩스 (28%) · 하트 공격 강화 전용 — 4.0 / 5.0 / 6.0초 메인 아빠 하트 강화 (v15.47 14뎀 1발 · 14뎀 2갈래 · 18뎀 3갈래)
+      // 🍿 김칩스 (28%) · 하트 공격 강화 전용 — 4.0 / 5.0 / 6.0초 메인 아빠 하트 강화 (v15.48 16뎀 1발 · 16뎀 2갈래 · 20뎀 3갈래)
       var kDur = buffDuration('kimchips', lv);
       var kDmg = kimchipsHeartDmg(lv);
       var kWays = kimchipsWays(lv);
@@ -8513,7 +8516,7 @@
     return d.w * 0.34;
   }
 
-  // v14: 메인 아빠 하트 데미지 — v15.47 평소 14, 김칩스 지속 중엔 Lv1 14 · Lv2 14 · Lv3 18뎀 (하트 공격 강화 전용 · Lv1 최소 14뎀으로 역전 방지)
+  // v14: 메인 아빠 하트 데미지 — v15.48 평소 14, 김칩스 지속 중엔 Lv1 16 · Lv2 16 · Lv3 20뎀 (하트 공격 강화 전용)
   function heartShotDamage() {
     if (G.buffs.kimchips > 0) return kimchipsHeartDmg(buffLevel('kimchips'));
     return AUTO_SHOT_DMG;
@@ -8846,7 +8849,7 @@
         G.autoShotT += AUTO_SHOT_INTERVAL;
         guard++;
         G.autoShotIdx++;
-        // v14: 김칩스 하트 공격 강화 전용 — v15.47 Lv1 14뎀 1발 · Lv2 14뎀 2갈래 · Lv3 18뎀 3갈래 (지속 4/5/6초)
+        // v14: 김칩스 하트 공격 강화 전용 — v15.48 Lv1 16뎀 1발 · Lv2 16뎀 2갈래 · Lv3 20뎀 3갈래 (지속 4/5/6초)
         var power = (G.buffs.kimchips > 0);
         var hDmg = heartShotDamage();
         var hWays = power ? kimchipsWays(buffLevel('kimchips')) : 1;
