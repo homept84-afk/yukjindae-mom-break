@@ -430,6 +430,7 @@
    *    v15.86: 🪜 고착 대칭 계단(0/8/12%) + ⚡ 역전 찬스 랜덤 시각(15.0~70.0초) + 🚨 "엄마~!" 자유 랜덤 5회(12~85초 · 최소 6초 간격) — ① STAGNATION_MID_SCORE_MULT 1.08 신설(고착 버프 ON 4~6위 +8%) · applyLeaderCapScore(): var stag/isLower/isMid 후 if (isLower) Math.max(mult, stag ? STAGNATION_SCORE_MULT(1.12) : LOWER_RANK_SCORE_MULT(1.08)) · else if (isMid) Math.max(mult, stag ? STAGNATION_MID_SCORE_MULT(1.08) : MID_RANK_SCORE_MULT(1.04)) · else if (stag) Math.max(mult, STAGNATION_SCORE_MULT)(라이벌 6명 미만 폴백) · Math.max 유지(곱 없음 · 상한 클램프 전 · 100% 스텔스) → 신선 0/4/8% · 고착 0/8/12% ② ⚡ 역전 찬스 육진대 로고 상자 단일 판정 시각 랜덤화 — REVERSAL_SPAWN_AT 35.0 고정 → REVERSAL_SPAWN_MIN 15.0 · REVERSAL_SPAWN_MAX 70.0 · initRivalRun()에서 판당 1회 G.reversalSpawnAt = 15.0 + Math.random() × 55.0 롤 · updateRivalSystem() 조건 G.elapsed >= G.reversalSpawnAt · 자격 규칙 100% 그대로(1~3위 0 · 10위 미만 100% 1개 · 4~10위 REVERSAL_RANK4TO10_CHANCE 0.50 G.reversalMidRoll 1개 · 판당 최대 1개) · 스냅샷 reversalSpawnAt 추가 ③ 🚨 "엄마~!" 돌발 아이 출현 시각 완전 자유 랜덤 5회 — rollKidEventTimes(): [12.0, 85.0] 여유 구간(slack 49)에서 5점 균등 샘플 → 정렬 → +i×6.0+12.0 → 오름차순 5개(최소 간격 6.0초 · 재시도 루프 0) · KID_EVENT.times [20,40,58,78,84] 폴백 유지 · initGame에서 G.kidTimes = rollKidEventTimes() · 스폰 판정 (G.kidTimes || KID_EVENT.times) · warn 1.2 · speed 262.5 · score 1,500 · ultGain 12 · gaugeHeal 4 · gaugePenalty 4 · 75.0초 파이널 러시 규칙 그대로 ④ ⚡ 필살기 보스 강타 25%~45% 랜덤(평균 35% 동일) — ULT_BOSS_DMG_MIN 0.25 · ULT_BOSS_DMG_MAX 0.45 신설(ULT_BOSS_DMG_PCT 0.35 유지) · applyUltImpact(): ultPct = 0.25 + Math.random() × 0.20 · bossDmg = Math.max(1, Math.round(G.boss.maxHp × ultPct)) · G.ultBossDmgPct 기록 후 damageBoss(bossDmg, ..., 1) · CRITICAL! 팝업 -35% 고정 → 실제 굴림 % 표시 · ⑤ 📦 황금 택배 상자·보스 등장 시각 랜덤 — rollGoldBoxTimes(): [12.0, 80.0] 여유 구간(slack 48)에서 3점 균등 샘플 → 정렬 → +i×10.0+12.0 → 최소 간격 10.0초 3개(재시도 0) · initGame에서 G.goldTimes = rollGoldBoxTimes() · 황금 상자 스폰 판정 (G.goldTimes || GOLD_BOX_TIMES) · GOLD_BOX_TIMES [18,42,68] 폴백 유지 · BOSS_WINDOWS [[12.0,18.0],[43.0,50.0],[75.0,81.0]](보스1 12~18초 · 보스2 43~50초 · 보스3 75~81초 · 간격 최소 25/25초) · G.bossSchedule = windows.map(w => { enterAt: 구간 랜덤(소수 2자리), warningAt: enterAt - 0.5 }) 판당 1회 롤 · 보스 경고/스폰 판정 (G.bossSchedule[i] ? .warningAt/.enterAt : BOSS_SEQ[i]) · BOSS_SEQ maxHp 1900/1900/1800 · reward 12,000 · gaugeHeal 5 · comboBonus 5/8/10 · 패턴 100% 그대로 ⑥ 🪜 1단계 워밍업 15초 → 10초 단축 — STAGES sortie from 15 → 10 (난이도 곡선 0/10/30/45/60/75초 · 3~6단계 30/45/60/75 100% 불변) ⑦ 그 외 로직 전부 v15.85 그대로(20%/25% · 1위 + 25,860 ×0 하드 캡 · 3.0초 하락 · version.json 게이트 · game_guide.jpg 불변) · version.json v15.86 · 스플래시 버전 배지 v15.86
    *    v15.87: 👑 MEGA UPDATE — 보스 8종 로스터(일반 7종: 칭얼 대장 · 컨디션 5% 대장 · 고열 38.5°C 대장 · 드러눕는 아기 · 안아~안아 아기 · 놀자!놀자! 아기 · 카시트 탈출 닌자 + 레어 특수 보스 '진노한 엄마' 7% · HP ×1.5 · 공격 데미지 ×1.5(6%) · 5갈래/링 브레스 · 격파 +30,000점 · 올버프 +1Lv · 엄마 휴식 +10% · 전용 컷인 배너 `🚨 위험~ 위험~ 진노한 엄마가 왔다!!` + 화면 흔들림) — ① 보스별 고유 탄막 패턴(wail·ring·bombs·shockwave·aim3·zigzag·dash3·breath) + 대사 확충 ② PHASE 2 각성(HP 50% 이하 · 붉은 눈/날개 오라 · 발사 간격 ×0.78 · 탄 +1 · 탄각 ×1.25) ③ 보스 말풍선 대형화(굵은 흰 박스 + 진한 테두리 · 보스 머리 위 · 모든 총알·오라 위 최상단 z-order) ④ 필살기 보스 방패막이 10%(피해 ×0.5 · 파란 육각 방패 1.4초 · 큰 말풍선 `막았지롱~😜` 1.4초) ⑤ 일반 몹 8종 교체(급야근 유령 1,100 · 기저귀 폭탄 몹 900 · 레고 지뢰 몹 1,000 · 우유 엎지름 몹 700 · 주말 회사 카톡 몹 1,300 · 사라진 양말 유령 850 · 브로콜리 괴수 1,200 · 유튜브 틀어줘 몬스터 1,400 · 황금 택배 상자 그대로) + 몹 말풍선 강화(확률 45% · 동시 3기 · 쿨다운 2.4~4.0초 · 2.0~2.4초 표시 · 흰 바탕 + 굵은 진한 테두리 · 8종 각 5~6줄) ⑥ BOSS_WINDOWS [[12.0,18.0],[42.0,48.0],[71.0,80.0]] ⑦ 스텔스 점수 4단 계단(신규 +12%/+16% · 7~10위 +8%/+12% · 4~6위 +4%/+8% · 1~3위 0%) ⑧ 역전 로고 1~3위 20% 추가(4~10위 50% · 신규 100%) · version.json v15.87 · 스플래시 버전 배지 v15.87
    *    v15.88: 🎨 파스텔 수채화 배경 7종 — ① 매 판 시작(initGame) 시 일반 배경 6종(☀️ 따뜻한 거실 낮 bg_livingroom_day · 🌅 노을 놀이터 bg_playground_sunset · 🌙 새벽 수유방 bg_nursery_night · 🛒 마트 과자/장난감 코너 bg_mart_aisle · 🚗 주말 고속도로 차 안 bg_car_highway · ☕ 키즈카페 주말 대란 bg_kidscafe) 중 1종을 균등 랜덤으로 골라 G.runBgKey로 고정(판 전체 배경 · 스테이지별 배경 교체 삭제 · 7종 전부 시작 시 미리 로드) ② 🚨 특수 보스 '진노한 엄마'(angry_mom) 경고 시작 시 0.5초 크로스페이드로 전용 배경 bg_angry_mom_messy_room.jpg(어질러진 거실) 전환 · 격파(또는 후퇴·새 판 시작) 시 G.runBgKey로 0.5초 크로스페이드 복귀 ③ 배경 7종 480×854 JPG q82 최적화 · 옛 배경 11종(bg_jungle~bg_worldking) 미니앱 폴더에서 제외(80파일 상한) ④ 🛡️ 필살기 보스 방패막이 확률 10% → 20%(ULT_BOSS_SHIELD_CHANCE 0.10 → 0.20 · 피해 절반·파란 육각 방패 1.4초·`막았지롱~😜` 그대로) ⑤ 그 외 v15.87 게임플레이·보스·몹·버프·스텔스 계단·하드 캡·방패막이·checkLatestVersion() 100% 그대로 · version.json v15.88 · 스플래시 버전 배지 v15.88
+   *    v15.89: 🧒👧 남매 돌발 + 📈 오리지널 점수 곡선 — ① "엄마~!" 돌발 아이 2프레임 시트(kid_boy_sheet_2f.png · kid_girl_sheet_2f.png · 512×256 · 256×256 프레임 ×2) · rollKidKind() 남자아이 40% · 여자아이 40% · 남매(둘 다) 20% · G.kidEvents[] 최대 2명 동시 출현(남매는 좌우 반대 레인 · 여자아이 58sc 위에서 출발) · 0.16초마다 frameIdx 0↔1(sx = frameIdx × 256 · 좌우 반전 없음) · 고대비 말풍선(흰 바탕 + #14224A 굵은 외곽선 + 진한 굵은 글씨 · KID_SAY_BOY 5종 · KID_SAY_GIRL 5종) · 남매 동시 경고 "🚨 남매 동시 출격! 다 막아라!" · 아이당 +1,500점/+12%/+4%(둘 다 막으면 2배 = +3,000점/+24%/+8%) ② lastSpurtMult() 항상 1(종반 ×1.5 스파이크 제거 · withFever·황금상자 표시 배율 포함) · STAGES[*].scoreMult 1.00/1.10/1.20/1.30/1.40/1.50 · FEVER_MULT_LV [2, 2.5, 3] 유지 · 최대 배율 1.5 × 1 × 3.0 = 4.5(기존 8.78) ③ HUD ×1.5 칩 삭제 · 파이널 컷인 문구 정리("돌격!" · "마지막 15초 · 총력전!") · 로딩 TIP 1.5배 문구 최신화 · kid_run.png 삭제(removed_old_assets 백업) ④ 그 외 v15.88 100% 그대로(보스 8종 · PHASE 2 · 방패 20% · 몹 8종+말풍선 · 배경 7종 · 계단 0/8/12/16% · 로고 상자 · 하드 캡 · checkLatestVersion()) · version.json v15.89 · 스플래시 버전 배지 v15.89
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -4165,7 +4166,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.88</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.89</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -4349,7 +4350,6 @@
           <span class="hud-cell" aria-label="남은 시간">
             <span class="hud-label">남은 시간</span>
             <span class="hud-val-line"><span id="hud-time" class="hud-value">90</span><span class="hud-unit">초</span></span>
-            <span class="spurt-chip" id="spurt-chip" hidden aria-label="파이널 올인 러시 점수 1.5배">×1.5</span>
           </span>
           <span class="hud-cell" aria-label="점수">
             <span class="hud-label">점수</span>
@@ -4415,8 +4415,8 @@
           <div class="spurt-band" id="spurt-band">
             <div class="spurt-streaks" aria-hidden="true"></div>
             <div class="spurt-title" id="spurt-title">👑 파이널 올인 러쉬</div>
-            <div class="spurt-score" id="spurt-score"><span class="spurt-score-word">점수</span><span class="spurt-x" id="spurt-x" data-text="×1.5">×1.5</span><span class="spurt-score-word">배</span></div>
-            <div class="spurt-sub" id="spurt-sub">막판 15초!</div>
+            <div class="spurt-score" id="spurt-score"><span class="spurt-x" id="spurt-x" data-text="돌격!">돌격!</span></div>
+            <div class="spurt-sub" id="spurt-sub">마지막 15초 · 총력전!</div>
           </div>
         </div>
         <!-- v15.50: 😱 엄마 위기(게이지 20%) 전용 풀임팩트 컷인 — 파이널 올인 러시 스타일 · 레드/로즈-핑크 대각선 반투명 띠 + 집중선 · 1.0초 히트스톱 · 약 1.2초 표시 후 자동 페이드 · 포인터 통과 · 한 판 1회 -->
@@ -4561,7 +4561,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.88';
+  var APP_VERSION = 'v15.89';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
@@ -4704,6 +4704,7 @@
   // v15.6: 보스 탄막 피격 데미지 — 한 곳 상수로 관리(-8% → -6%) · v15.14: -5% · v15.16: -7% · v15.19: -5% (밸런스 확정) · v15.21: -7% (적 총알 +2%p 상향) · v15.23: -8% · v15.25: -10% · v15.43: -8% · v15.45: -7% · v15.46: -5% · v15.59: -4%
   var BOSS_SHOT_DMG = 4; // v15.43: 10 → 8 · v15.45: 8 → 7 · v15.46: 7 → 5 · v15.59: 5 → 4
   // v15.86: 90초 6단계 난이도 곡선 (0/10/30/45/60/75초 — 1단계 워밍업 15→10초 단축 · 3~6단계 30/45/60/75 불변)
+  // v15.89: 📈 오리지널 점수 곡선 — scoreMult 1.00 → 1.10 → 1.20 → 1.30 → 1.40 → 1.50 (부드러운 완만 상승 · 종반 ×1.5 스퍼트 배율 폐기)
   var STAGES = [
     { id: 'warmup', label: '🌱 워밍업', toast: '🌱 1단계 워밍업 — 몸풀기 시작!',
       from: 0, speed: 1.15, ramp: 0.004,
@@ -4714,27 +4715,27 @@
       from: 10, speed: 1.40, ramp: 0.008, // v15.86: 1단계 워밍업 15→10초 단축(2단계 10~30초 · 12~18초 보스1과 연결)
       spawnMin: 0.58, spawnMax: 0.78, wave2: 0.38, wave3: 0.10, maxActive: 6, bossMaxActive: 5, // v15.45: 2단계 몹 밀도 +35% (0.70/0.95/0.26/0.06 → 0.58/0.78/0.38/0.10) · 동시 활성 6/5
       zigAmp: [26, 42], zigFreq: [1.9, 2.6], bounceV: [90, 130], burstDelay: [0.5, 0.7], burstMult: 1.6,
-      buffMin: 4.3, buffMax: 6.5, bulletMin: 7.5, bulletMax: 10.5, scoreMult: 1.15 },
+      buffMin: 4.3, buffMax: 6.5, bulletMin: 7.5, bulletMax: 10.5, scoreMult: 1.1 },
     { id: 'emergency', label: '🚨 비상사태!', toast: '🚨 3단계 비상사태! 한꺼번에 몰려와요',
       from: 30, speed: 1.70, ramp: 0.012,
       spawnMin: 0.56, spawnMax: 0.76, wave2: 0.42, wave3: 0.16, maxActive: 7, bossMaxActive: 5, // v15.45: 3단계 몹 밀도 +35% (0.85/1.15/0.34/0.12 → 0.56/0.76/0.42/0.16) · 동시 활성 7/5
       zigAmp: [32, 52], zigFreq: [2.3, 3.1], bounceV: [110, 155], burstDelay: [0.45, 0.62], burstMult: 1.65,
-      buffMin: 4.6, buffMax: 6.9, bulletMin: 5.5, bulletMax: 8.5, scoreMult: 1.35 },
+      buffMin: 4.6, buffMax: 6.9, bulletMin: 5.5, bulletMax: 8.5, scoreMult: 1.2 },
     { id: 'dinner', label: '⚡ 저녁 전쟁!', toast: '⚡ 4단계 저녁 전쟁! 혼합 패턴이 쏟아져요',
       from: 45, speed: 1.95, ramp: 0.014,
       spawnMin: 0.54, spawnMax: 0.73, wave2: 0.46, wave3: 0.20, maxActive: 7, bossMaxActive: 5, // v15.45: 4단계 몹 밀도 +35% (0.80/1.10/0.36/0.14 → 0.54/0.73/0.46/0.20) · 동시 활성 7/5
       zigAmp: [34, 56], zigFreq: [2.4, 3.2], bounceV: [120, 168], burstDelay: [0.42, 0.59], burstMult: 1.65,
-      buffMin: 4.9, buffMax: 7.2, bulletMin: 5.2, bulletMax: 8.2, scoreMult: 1.52 },
+      buffMin: 4.9, buffMax: 7.2, bulletMin: 5.2, bulletMax: 8.2, scoreMult: 1.3 },
     { id: 'rush', label: '🔥 주말 오후 피크타임!', toast: '🔥 5단계 주말 오후 피크타임! 고밀도 폭주 웨이브!',
       from: 60, speed: 2.20, ramp: 0.018,
       spawnMin: 0.51, spawnMax: 0.70, wave2: 0.50, wave3: 0.25, maxActive: 7, bossMaxActive: 5, // v15.45: 5단계 몹 밀도 +35% (0.76/1.05/0.38/0.16 → 0.51/0.70/0.50/0.25) · 동시 활성 7/5
       zigAmp: [36, 58], zigFreq: [2.5, 3.3], bounceV: [130, 180], burstDelay: [0.4, 0.56], burstMult: 1.68,
-      buffMin: 5.1, buffMax: 7.5, bulletMin: 4.8, bulletMax: 7.6, scoreMult: 1.72 },
+      buffMin: 5.1, buffMax: 7.5, bulletMin: 4.8, bulletMax: 7.6, scoreMult: 1.4 },
     { id: 'finale', label: '👑 파이널 올인 러시!', toast: '👑 6단계 파이널 올인 러시! 마지막 15초 총력전!',
       from: 75, speed: 2.45, ramp: 0.022,
       spawnMin: 0.48, spawnMax: 0.68, wave2: 0.55, wave3: 0.30, maxActive: FINALE_MAX_ACTIVE, bossMaxActive: FINALE_BOSS_MAX_ACTIVE, // v15.42: 6단계 파이널 올인 러쉬 몹 스폰 밀도 +40% (0.70·0.98·0.42·0.18 → 0.48·0.68·0.55·0.30) · v15.45: 상한 7/5 유지
       zigAmp: [38, 60], zigFreq: [2.6, 3.4], bounceV: [140, 190], burstDelay: [0.38, 0.52], burstMult: 1.7,
-      buffMin: 5.3, buffMax: 7.8, bulletMin: 4.5, bulletMax: 7.0, scoreMult: 1.95 }
+      buffMin: 5.3, buffMax: 7.8, bulletMin: 4.5, bulletMax: 7.0, scoreMult: 1.5 }
   ];
   // v15.87: 🧸 6단계 적 몹 8종 가중치 — 모든 스테이지에서 8종 전부 출현(합계 100)
   //   milk(4% 펠릿) · sock(4%) · diaper(5% 링) · lego(4% 3팬) · overtime(6% 미사일) · broccoli(5% 3링) · kakao(6% 유도 미사일 2) · youtube(7% 폭탄 2)
@@ -4833,6 +4834,7 @@
   //   · v15.16: 낙하 속도 100 → 135 px/s (약 +35% 스피드 업 — 더 쫄깃하게!) · 육진대 모임 최대 4명(나 + 동료 3명)
   //   · v15.4: 총알·레이저·미사일 피격 불가! 오직 아빠가 직접 달려가 몸으로 안아 막아야 성공!
   //   · 성공 (아빠가 직접 안아 막음): +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +4% (v15.57 · +2% → +4%)
+  //   · v15.89: 남매 동시 출현(20%)이면 아이마다 각각 적용 — 둘 다 막으면 2배(+3,000점 · 필살기 +24% · 게이지 +8%)
   //   · 실패 (힐링룸 문턱 도착): 엄마 휴식 게이지 -8% (v15.6) + 엄마 화남 리액션
   var KID_EVENT = {
     times: [20.0, 40.0, 58.0, 78.0, 84.0], // v15.86: 폴백/참고용 — 실제 판은 G.kidTimes = rollKidEventTimes() (12~85초 완전 자유 랜덤 5회 · 최소 6초 간격)
@@ -4861,9 +4863,24 @@
     pts.sort(function(a, b) { return a - b; });
     return pts.map(function(p, i) { return +(minT + p + i * minGap).toFixed(2); });
   }
-  var KID_RUN_FRAME = 0.21; // v15.4: 다다다 달리기 2프레임 좌우 반전 간격(초) — 0.20~0.22초마다 ctx.scale(-1, 1)
-  var KID_BUBBLE_TEXT = '엄마~!';
+  // v15.89: 🧒👧 남매 돌발 — 2프레임 시트(kid_boy_sheet_2f.png · kid_girl_sheet_2f.png · 512×256 = 256×256 프레임 2장)
+  //   · rollKidKind(): 남자아이 40% · 여자아이 40% · 남매(둘 다) 20%
+  //   · 0.16초마다 frameIdx 0 ↔ 1 — sx = frameIdx × 256 (좌우 반전 없음)
+  //   · 고대비 말풍선(흰 바탕 + 굵은 #14224A 외곽선 + 진한 굵은 글씨) — 남/여 각 5종 대사
+  var KID_FRAME_TIME = 0.16; // v15.89: 2프레임 시트 교차 간격(초) — sx = frameIdx * frameW (0 ↔ 1)
+  var KID_FRAME_W = 256, KID_FRAME_H = 256; // v15.89: 시트 512×256 = 256×256 프레임 2장
+  var KID_SAY_BOY = ['엄마~!', '나 배고파!', '장난감 사 줘!', '안아 줘~!', '같이 놀자!!'];
+  var KID_SAY_GIRL = ['엄마~!', '보고 싶었어!', '공주님 해 줘!', '머리 묶어 줘!', '까까 줘~!'];
   var KID_ALERT_TEXT = '🚨 "엄마~!" 아이가 달려온다! 막아라!';
+  var KID_ALERT_BOTH_TEXT = '🚨 남매 동시 출격! 다 막아라!';
+  var KID_ROLL_BOY = 0.40;  // v15.89: 남자아이 단독 출현 확률
+  var KID_ROLL_GIRL = 0.40; // v15.89: 여자아이 단독 출현 확률 (나머지 0.20 = 남매 둘 다)
+  function rollKidKind() {
+    var r = Math.random();
+    if (r < KID_ROLL_BOY) return 'boy';
+    if (r < KID_ROLL_BOY + KID_ROLL_GIRL) return 'girl';
+    return 'both';
+  }
   // v13: 엄마 상태 대형 중앙 컷인(#mom-cutin) — 70%/40%/20% 임계치 돌파 시 1.15초 경고 밴드 (한 판에 단계별 1회 · 쿨다운 8초)
   var MOM_CUTIN_TIME = 1.15;
   var MOM_CUTIN_CD = 8.0;
@@ -4970,7 +4987,7 @@
   var HANWOO_FEVER_LV = [3.0, 4.2, 5.5];     // v15.27 우정한우육가공: 피버 타임 지속 — Lv1 3.0초 · Lv2 4.2초 · Lv3 MAX 5.5초 (v15.21 4.0/5.5/7.0 → -20~25% 하향)
   var FEVER_MULT_LV = [2, 2.5, 3];           // v15.30: [1.5, 2, 3] → [2, 2.5, 3] — Lv1 ×2 · Lv2 ×2.5 · Lv3 MAX ×3 (모든 점수 획득에 곱해진다 · withFever Math.round 정수)
   var LAST_SPURT_TIME = 15;                  // v15.41: 👑 파이널 올인 러시(라스트 스퍼트) — 남은 시간 15초 이하(DURATION - G.elapsed <= 15 · elapsed >= 75초 · 6단계 진입과 동시) 발동
-  var LAST_SPURT_MULT = 1.5;                 // v15.41: 👑 파이널 올인 러시 — 모든 획득 점수 ×1.5 (우정한우 피버 배율과 중첩 · Math.round 정수)
+  var LAST_SPURT_MULT = 1;                   // v15.89: 종반 스퍼트 배율 ×1.5 폐기 → 1 (lastSpurtMult()는 항상 1 · 점수는 스테이지 곡선 1.00~1.50이 전부)
   var SPURT_CUTIN_TIME = 1.2;                // v15.42: 파이널 올인 러시 ×1.5 컷인 표시 시간(초) — 1.2초 후 자동 페이드
   var SPURT_FREEZE_TIME = 1.0;               // v15.42: 컷인 히트스톱 — 75초 진입 순간 게임 진행(elapsed·몹·총알·보스·피격)을 1.0초 멈춤 (90초 플레이 시간에서 깎지 않음)
   var MEETING_HEAL_LV = [5, 6, 8];           // v15.59 육진대 모임: 동료 아빠 합류(최대 4명) + 엄마 휴식 게이지 회복 — Lv1 +5% · Lv2 +6% · Lv3 MAX +8% (v15.41 4/5/7 → 각 +1%p)
@@ -5416,7 +5433,6 @@
   var kidAlert = $('kid-alert');
   var kidAlertText = $('kid-alert-text');
   // v15.42: 👑 파이널 올인 러시 — 상단 타이머 옆 ×1.5 뱃지 · 75초 진입 필살기급 컷인
-  var spurtChip = $('spurt-chip');
   var spurtCutin = $('spurt-cutin');
   // v15.65: 🎯 바로 위 순위 추월 알림 칩 · 비차단 토스트
   var rivalChip = $('rival-chip');
@@ -5591,7 +5607,7 @@
   var LOADING_TIPS = [
     'TIP : 고기(점수X2~3배) 후 보스를 잡으면 점수가 팡팡~!!',
     'TIP : 우정한우랑 파이널이 겹치면 최대 4.5배!',
-    'TIP : 막판 15초 파이널 올인 러쉬는 점수 1.5배!',
+    'TIP : 막판 15초는 6단계 파이널 스테이지! 점수 1.5배!',
     'TIP : "엄마~!" 달려오는 아기 안으면 +1,500점·필살기+12%·회복+4%!',
     'TIP : 육진대 모임은 버프 효과+엄마 회복!',
     'TIP : 버프는 3단계까지 중첩! 바닥에서 2번 튕겨요!'
@@ -6208,20 +6224,23 @@
   var imgDad = new Image();       // v5: 기본 평상복 아빠 (집콕 홈웨어)
   var imgDadMtm = new Image();    // v5: 육진대 맨투맨 변신 아빠
   var imgKid = new Image();
-  var imgKidRun = new Image();   // v15.3: "엄마~!" 달려오는 파스텔 전신 SD 아이 캐릭터 (kid_run.png)
+  var imgKidBoy = new Image();   // v15.89: "엄마~!" 달려오는 남자아이 2프레임 시트 (kid_boy_sheet_2f.png · 512×256 · 256×256 ×2)
+  var imgKidGirl = new Image();  // v15.89: "엄마~!" 달려오는 여자아이 2프레임 시트 (kid_girl_sheet_2f.png · 512×256 · 256×256 ×2)
   var imgScrumBanner = new Image(); // v15.20: 공식 '육진대 · 육아에 진심인 대디' 긴 가로 현수막 (yukjindae_banner.png)
-  var imgMomOk = false, imgDadOk = false, imgDadMtmOk = false, imgKidOk = false, imgKidRunOk = false, imgScrumBannerOk = false;
+  var imgMomOk = false, imgDadOk = false, imgDadMtmOk = false, imgKidOk = false, imgKidBoyOk = false, imgKidGirlOk = false, imgScrumBannerOk = false;
   imgMom.onload = function () { imgMomOk = true; };
   imgDad.onload = function () { imgDadOk = true; };
   imgDadMtm.onload = function () { imgDadMtmOk = true; };
   imgKid.onload = function () { imgKidOk = true; };
-  imgKidRun.onload = function () { imgKidRunOk = true; };
+  imgKidBoy.onload = function () { imgKidBoyOk = true; };
+  imgKidGirl.onload = function () { imgKidGirlOk = true; };
   imgScrumBanner.onload = function () { imgScrumBannerOk = true; };
   imgMom.src = 'mom_relax.jpg';
   imgDad.src = 'dad_casual.png';
   imgDadMtm.src = 'dad_mtm.png';
   imgKid.src = 'kid_cute.png';
-  imgKidRun.src = 'kid_run.png';
+  imgKidBoy.src = 'kid_boy_sheet_2f.png';
+  imgKidGirl.src = 'kid_girl_sheet_2f.png';
   imgScrumBanner.src = SCRUM_BANNER_SRC;
 
   // v12: 동료 아빠 4종 (서로 다른 얼굴 — dad_mate_1~4.png)
@@ -6449,8 +6468,8 @@
     bossArcs: [],
     bossDeathTheme: '',
     lastBossDeathTheme: '',
-    // v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 상태
-    kid: null,
+    // v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 상태 (v15.89: G.kidEvents[] — 남매 동시 출현 최대 2명)
+    kidEvents: [],
     kidTimes: KID_EVENT.times.slice(), // v15.86: 판당 1회 자유 랜덤 롤된 "엄마~!" 출현 시각 5개 (initGame에서 재롤 · 초기값은 폴백)
     kidSpawned: KID_EVENT.times.map(function () { return false; }),
     kidWarnT: 0,
@@ -7698,7 +7717,7 @@
     G.lastBossDeathTheme = '';
     stopBgm();
     // v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 초기화 (v15.86: 판당 1회 완전 자유 랜덤 5회 — 12~85초 · 최소 6초 간격)
-    G.kid = null;
+    G.kidEvents = []; // v15.89: 남매 동시 출현 대비 배열
     G.kidTimes = rollKidEventTimes();
     G.kidSpawned = G.kidTimes.map(function () { return false; });
     G.kidWarnT = 0;
@@ -8185,12 +8204,12 @@
     }
     var kidTimes = (G.kidTimes || KID_EVENT.times); // v15.86: 판당 1회 랜덤 롤된 출현 시각(폴백 KID_EVENT.times)
     for (var kq = 0; kq < kidTimes.length; kq++) {
-      if (!G.kidSpawned[kq] && G.elapsed >= kidTimes[kq] && !G.kid && (!G.boss || G.elapsed >= 75.0)) {
+      if (!G.kidSpawned[kq] && G.elapsed >= kidTimes[kq] && G.kidEvents.length === 0 && (!G.boss || G.elapsed >= 75.0)) {
         G.kidSpawned[kq] = true;
-        spawnKidEvent();
+        spawnKidEvent(); // v15.89: rollKidKind() — 남 40% · 여 40% · 남매 20% (남매는 좌우 반대 레인에 2명 동시 출현)
       }
     }
-    if (G.kid) updateKid(dt);
+    if (G.kidEvents.length) updateKids(dt); // v15.89: 동시에 최대 2명 갱신
 
     if (G.toastTimer > 0) {
       G.toastTimer -= dt;
@@ -9027,8 +9046,9 @@
   //   · v15.4: 총알·레이저·미사일 피격 불가! 아이는 깔끔하게 통과하며, 아빠가 앞에서 몸으로 안아 막으면(via='hug') 성공!
   //   · 성공: +1,500점 · G.ult = Math.min(100, G.ult + 12) · 게이지 +4% (v15.57 · +2% → +4%) · 하트 폭발!
   //   · 실패(힐링룸 문턱 도착): 게이지 -8% (v15.6) · 엄마 화남 리액션!
-  function showKidAlert() {
-    if (kidAlertText && kidAlertText.textContent !== KID_ALERT_TEXT) kidAlertText.textContent = KID_ALERT_TEXT;
+  function showKidAlert(alertText) {
+    var msg = alertText || KID_ALERT_TEXT;
+    if (kidAlertText && kidAlertText.textContent !== msg) kidAlertText.textContent = msg;
     if (!kidAlert) return;
     kidAlert.hidden = false;
     kidAlert.classList.remove('show');
@@ -9043,16 +9063,28 @@
     }
     G.kidWarnT = 0;
   }
-  function spawnKidEvent() {
+  // v15.89: 아이 1명 생성 — gender('boy'|'girl') · 지정된 좌우 레인 [laneMin, laneMax] 안에서만 이동
+  function makeKidRunner(gender, laneMin, laneMax, startYOffset, dual) {
     var sc = G.sc;
     var r = KID_EVENT.r * sc;
     var swayAmp = KID_EVENT.swayAmp * sc;
-    var minX = r + swayAmp + 8 * sc;
-    var maxX = G.W - r - swayAmp - 8 * sc;
-    if (maxX < minX) { swayAmp = 0; minX = r + 6 * sc; maxX = Math.max(minX, G.W - r - 6 * sc); }
-    var bx = minX + Math.random() * (maxX - minX);
-    var k = {
-      x: bx, baseX: bx, y: -r, r: r,
+    var freeMin = laneMin, freeMax = laneMax;
+    if (dual) {
+      // v15.89: 남매 동시 출현 — 레인 폭이 좁으므로 사인 흔들림을 레인 안쪽으로 안전 클램프(레인 밖 이탈 0)
+      var laneSpan = freeMax - freeMin;
+      swayAmp = Math.max(0, Math.min(swayAmp, laneSpan * 0.5 - 2 * sc));
+    } else {
+      freeMin = laneMin + swayAmp + 8 * sc;
+      freeMax = laneMax - swayAmp - 8 * sc;
+      if (freeMax < freeMin) { swayAmp = 0; freeMin = laneMin + 6 * sc; freeMax = Math.max(freeMin, laneMax - 6 * sc); }
+    }
+    var bx = freeMin + Math.random() * Math.max(0, freeMax - freeMin);
+    var says = (gender === 'girl') ? KID_SAY_GIRL : KID_SAY_BOY;
+    return {
+      gender: gender,
+      say: says[Math.floor(Math.random() * says.length)], // v15.89: 남/여 각 5종 대사 중 랜덤 1줄
+      dual: !!dual,
+      x: bx, baseX: bx, y: -r - (startYOffset || 0), r: r,
       hp: KID_EVENT.hp, maxHp: KID_EVENT.hp,
       age: 0, phase: Math.random() * Math.PI * 2,
       swayAmp: swayAmp, swayFreq: KID_EVENT.swayFreq,
@@ -9061,15 +9093,40 @@
       dir: (Math.random() < 0.5 ? -1 : 1),
       turnT: KID_EVENT.turnPulseMin + Math.random() * (KID_EVENT.turnPulseMax - KID_EVENT.turnPulseMin),
       turnVx: 0, turnAmp: 1, turnFlash: 0,
-      minX: r + 6 * sc, maxX: Math.max(r + 6 * sc, G.W - r - 6 * sc),
+      minX: laneMin, maxX: Math.max(laneMin, laneMax),
       hitFlash: 0, hitPop: 0,
       resolved: false
     };
-    G.kid = k;
-    if (G.kidStats) G.kidStats.spawned++;
-    showKidAlert();
+  }
+  // v15.89: 🧒👧 남매 돌발 출현 — kind 미지정 시 rollKidKind(): boy 40% · girl 40% · both 20%
+  //   both: 남자아이 왼쪽 레인 · 여자아이 오른쪽 레인(중앙 간격 r+16sc 확보) · 여자아이는 58sc 위(약 0.22초 뒤)에서 출발
+  function spawnKidEvent(kind) {
+    if (kind !== 'boy' && kind !== 'girl' && kind !== 'both') kind = rollKidKind();
+    var sc = G.sc;
+    var r = KID_EVENT.r * sc;
+    var leftEdge = r + 6 * sc;
+    var rightEdge = Math.max(leftEdge, G.W - r - 6 * sc);
+    var spawned = [];
+    var alertMsg = KID_ALERT_TEXT;
+    if (kind === 'both') {
+      var mid = G.W / 2;
+      var inner = r + 16 * sc;
+      var boyMax = Math.max(leftEdge, mid - inner);
+      var girlMin = Math.min(rightEdge, mid + inner);
+      if (girlMin > rightEdge) girlMin = rightEdge;
+      spawned.push(makeKidRunner('boy', leftEdge, boyMax, 0, true));
+      spawned.push(makeKidRunner('girl', girlMin, rightEdge, 58 * sc, true));
+      alertMsg = KID_ALERT_BOTH_TEXT;
+    } else {
+      spawned.push(makeKidRunner(kind, leftEdge, rightEdge, 0, false));
+    }
+    for (var si = 0; si < spawned.length; si++) {
+      G.kidEvents.push(spawned[si]);
+      if (G.kidStats) G.kidStats.spawned++;
+    }
+    showKidAlert(alertMsg);
     playKidAlert();
-    return k;
+    return spawned;
   }
   // 아이 머리 위(팝업이 뜰) 위치 — 화면 위·아래로 벗어나지 않게 보정
   function kidPopupY(k) {
@@ -9077,10 +9134,15 @@
     return Math.max(86 * sc, Math.min(G.doorY - 74 * sc, k.y - k.r * 1.5));
   }
   // 성공 — v15.4: 아빠가 앞에서 몸으로 안아 막음(via='hug')이 유일한 성공 경로 (총알·레이저·미사일 피격 불가!)
+  function kidRemoveRunner(k) {
+    if (!G.kidEvents) return;
+    var ki = G.kidEvents.indexOf(k);
+    if (ki >= 0) G.kidEvents.splice(ki, 1);
+  }
   function kidResolvedSuccess(k, via) {
     if (!k || k.resolved) return;
     k.resolved = true;
-    if (G.kid === k) G.kid = null;
+    kidRemoveRunner(k);
     if (G.kidStats) { if (via === 'shot') G.kidStats.stoppedShot++; else G.kidStats.stoppedHug++; }
     var sc = G.sc;
     var px = k.x;
@@ -9117,7 +9179,7 @@
   function kidReachDoor(k) {
     if (!k || k.resolved) return;
     k.resolved = true;
-    if (G.kid === k) G.kid = null;
+    kidRemoveRunner(k);
     if (G.kidStats) G.kidStats.missed++;
     var sc = G.sc;
     G.gauge = Math.max(0, G.gauge - KID_EVENT.gaugePenalty); // v15.6: 엄마 게이지 -8%
@@ -9133,7 +9195,7 @@
   }
   // v15.4: 총알·레이저·미사일은 아이를 맞히지 못한다 — 이 함수는 더 이상 발사체에서 호출되지 않는 하위 호환용
   function damageKid(dmg, hx, hy) {
-    var k = G.kid;
+    var k = (G.kidEvents && G.kidEvents.length) ? G.kidEvents[0] : null;
     if (!k || k.resolved) return false;
     dmg = Math.max(1, Math.round(dmg));
     k.hp -= dmg;
@@ -9150,10 +9212,17 @@
     }
     return true;
   }
-  function updateKid(dt) {
-    var k = G.kid;
-    if (!k || k.resolved) return;
+  // v15.89: 동시에 최대 2명(남매) 활동 — 뒤에서 앞으로 순회하며 각 아이를 갱신
+  function updateKids(dt) {
+    if (!G.kidEvents || !G.kidEvents.length) return;
     if (G.kidHitSndCd > 0) G.kidHitSndCd = Math.max(0, G.kidHitSndCd - dt);
+    for (var ui = G.kidEvents.length - 1; ui >= 0; ui--) {
+      var uk = G.kidEvents[ui];
+      if (uk && !uk.resolved) updateKid(uk, dt);
+    }
+  }
+  function updateKid(k, dt) {
+    if (!k || k.resolved) return;
     k.age += dt;
     if (k.hitFlash > 0) k.hitFlash = Math.max(0, k.hitFlash - dt);
     if (k.hitPop > 0) k.hitPop = Math.max(0, k.hitPop - dt);
@@ -9179,7 +9248,7 @@
     var kMaxX = (k.maxX !== undefined) ? k.maxX : (G.W - k.r - 6 * scK);
     if (k.baseX < kMinX) { k.baseX = kMinX; k.turnVx = Math.abs(k.turnVx); k.dir = 1; }
     else if (k.baseX > kMaxX) { k.baseX = kMaxX; k.turnVx = -Math.abs(k.turnVx); k.dir = -1; }
-    var kSwAmp = Math.min(k.swayAmp, Math.max(0, Math.min(k.baseX - kMinX, kMaxX - k.baseX) + k.r)); // 화면 밖으로 안 나가게 진폭을 안전 클램프
+    var kSwAmp = Math.min(k.swayAmp, Math.max(0, Math.min(k.baseX - kMinX, kMaxX - k.baseX) + (k.dual ? 0 : k.r))); // v15.89: 화면 밖·레인 밖으로 안 나가게 진폭을 안전 클램프 (남매는 레인 경계 엄격)
     k.x = k.baseX + Math.sin(k.age * k.swayFreq + k.phase) * kSwAmp;
     k.x = Math.min(G.W - k.r * 0.55, Math.max(k.r * 0.55, k.x));
     // ① 아빠가 앞에서 몸으로 안아 막음 = 성공!
@@ -9238,12 +9307,13 @@
   function feverActive() { return G.feverT > 0; }
   // v15.30: 점수 배율 레벨 연동 — 현재 우정한우 레벨의 배율(Lv1 ×2 · Lv2 ×2.5 · Lv3 MAX ×3), 지속 중이 아니면 1
   function feverMult() { return G.feverT > 0 ? FEVER_MULT_LV[clampLv(buffLevel('hanwoo')) - 1] : 1; }
-  // v15.41: 👑 파이널 올인 러시(라스트 스퍼트) — 남은 시간 15초 이하(DURATION - G.elapsed <= 15 · elapsed >= 75초)면 모든 획득 점수 ×1.5 (우정한우 피버 배율과 중첩)
+  // v15.41: 👑 파이널 올인 러시(라스트 스퍼트) — 남은 시간 15초 이하(DURATION - G.elapsed <= 15 · elapsed >= 75초) 구간 표시
+  // v15.89: 점수 ×1.5 스파이크 삭제 — lastSpurtActive()는 종반 연출(타이머 강조·컷인)에만 사용, lastSpurtMult()는 항상 1
   function lastSpurtActive() { return (DURATION - G.elapsed) <= LAST_SPURT_TIME; }
-  function lastSpurtMult() { return lastSpurtActive() ? LAST_SPURT_MULT : 1; }
+  function lastSpurtMult() { return 1; } // v15.89: 종반 ×1.5 스파이크 제거 — 항상 1 (withFever·황금상자 표시 배율 포함)
   // v15.14: 모든 점수 획득에 피버 배율을 곱하는 단일 출구 (몹 명중·격파·보스·콤보·이벤트·필살기·수달크림 소정 점수)
   // v15.30: ×2.5 배율에서도 소수점이 남지 않도록 Math.round(pts * m) 정수 처리
-  // v15.41: 🔥 라스트 스퍼트 중이면 피버 배율에 ×1.5를 겹쳐 곱한다 (예: 한우 Lv1 ×2 × 1.5 = ×3 · Lv3 ×3 × 1.5 = ×4.5)
+  // v15.89: 라스트 스퍼트 곱 제거 — withFever()는 우정한우 피버 배율만 곱한다 (Lv1 ×2 · Lv2 ×2.5 · Lv3 ×3 · lastSpurtMult() = 1)
   function withFever(pts) { var m = feverMult() * lastSpurtMult(); return Math.round(pts * m); }
   function kimchipsHeartDmg(lv) { return KIMCHIPS_HEART_LV[clampLv(lv) - 1]; }   // 16 / 16 / 20 뎀 (v15.48 상향)
   function kimchipsWays(lv) { return KIMCHIPS_WAYS_LV[clampLv(lv) - 1]; }        // 1 / 2 / 3 갈래
@@ -11957,7 +12027,6 @@
     var on = lastSpurtActive();
     if (on === spurtChipOn) return;
     spurtChipOn = on;
-    if (spurtChip) spurtChip.hidden = !on;
     if (hudTime) hudTime.classList.toggle('spurt', on);
   }
   // v15.42: 👑 파이널 올인 러시 ×1.5 필살기급 컷인 — 75초 진입 1회 · 반투명(뒤 게임·총알 비침) · 1.2초 표시 후 자동 페이드 · 포인터 통과
@@ -12676,7 +12745,7 @@
       drawItem(ctx, G.items[i], sc);
     }
     if (G.scrumT > 0) drawScrum(ctx, sc); // v15.20: 🥚 육진대 아빠 스크럼 — 적 총알 위에 공식 긴 가로 현수막 배리어·아빠 7명
-    if (G.kid) drawKid(ctx, sc); // v15.1: "엄마~!" 달려가는 아이 (아이템 위에 그려 한눈에 띄게)
+    for (var kdr = 0; kdr < G.kidEvents.length; kdr++) drawKid(ctx, G.kidEvents[kdr], sc); // v15.1/v15.89: "엄마~!" 달려가는 아이 (남매 동시 최대 2명 · 아이템 위에 그려 한눈에 띄게)
     drawAutoShots(ctx, sc);
     drawDad(ctx, sc);
     drawDoor(ctx, W, H, sc); // v11: 맨 아래 힐링룸 방어선은 아빠 앞(화면 맨 아래)에 — 아빠가 문을 가리지 않게
@@ -13221,7 +13290,7 @@
 
   // ======================= v15.1: "엄마~!" 달려가는 아이 드로잉 =======================
   //   일반 디버프와 0.1초 만에 구분: 살짝 더 큰 아이콘 + 은은한 반짝 링(핑크·금빛 점선·별 3개) + 둥실 바운드 + 좌우 다다다 흔들림 + "엄마~!" 말풍선
-  var KID_TONES = { glow: '#FFB3C7', ring: '#FF8FB1', ring2: '#FFD166', spark: '#FFF3B0', bubble: '#FFFFFF', bubbleEdge: '#FF8FB1', ink: '#C2255C' };
+  var KID_TONES = { glow: '#FFB3C7', ring: '#FF8FB1', ring2: '#FFD166', spark: '#FFF3B0', bubble: '#FFFFFF', bubbleEdge: '#14224A', ink: '#14224A' }; // v15.89: 고대비 말풍선 — 흰 바탕 + #14224A 굵은 외곽선 + 진한 글씨
   function drawKidAura(ctx, k, sc) {
     var R = k.r + 15 * sc; // 아이콘(반지름 1.45r)을 바깥에서 감싸는 반짝 링
     var t = k.age;
@@ -13262,26 +13331,27 @@
     }
     ctx.restore();
   }
+  // v15.89: 고대비 말풍선 — 흰 바탕 + 굵은 진한 남색(#14224A) 외곽선 + 진한 굵은 한글(남/여 각 5종 대사)
   function drawKidBubble(ctx, k, sc, bob) {
-    var text = KID_BUBBLE_TEXT; // "엄마~!"
+    var text = k.say || ((k.gender === 'girl') ? KID_SAY_GIRL[0] : KID_SAY_BOY[0]);
     var fs = 15 * sc;
     ctx.save();
     ctx.font = '700 ' + fs + 'px Jua, Pretendard, sans-serif';
     var tw = ctx.measureText(text).width;
-    var padX = 9 * sc, bh = 22 * sc;
+    var padX = 10 * sc, bh = 24 * sc;
     var bw = tw + padX * 2;
     var bx = Math.max(bw / 2 + 4, Math.min(G.W - bw / 2 - 4, k.x));
-    var by = k.y + bob - k.r * 1.78 - bh * 0.5; // v15.3: 전신 아이 머리 위에서 꼬리가 머리끝을 살짝 가리키도록
+    var by = k.y + bob - k.r * 1.84 - bh * 0.5; // v15.89: 2프레임 전신 아이 머리 위에서 꼬리가 머리끝을 살짝 가리키도록
     if (by < bh * 0.5 + 4 * sc) by = bh * 0.5 + 4 * sc; // 화면 위로 나가지 않게
     var wob = Math.sin(k.age * 11) * 0.05;               // 다다다 흔들림에 맞춘 살짝 기울기
     ctx.translate(bx, by);
     ctx.rotate(wob);
-    // 둥근 말풍선 몸통 (흰 바탕 + 핑크 테두리)
+    // 둥근 말풍선 몸통 (흰 바탕 + 굵은 남색 외곽선)
     ctx.fillStyle = KID_TONES.bubble;
     ctx.strokeStyle = KID_TONES.bubbleEdge;
-    ctx.lineWidth = 2 * sc;
-    ctx.shadowColor = 'rgba(255,143,177,0.45)';
-    ctx.shadowBlur = 8 * sc;
+    ctx.lineWidth = 2.8 * sc;
+    ctx.shadowColor = 'rgba(20,34,74,0.35)';
+    ctx.shadowBlur = 6 * sc;
     rr(ctx, -bw / 2, -bh / 2, bw, bh, bh / 2);
     ctx.fill();
     ctx.shadowBlur = 0;
@@ -13289,32 +13359,31 @@
     // 꼬리 (아래를 향한 뾰족 삼각형)
     ctx.fillStyle = KID_TONES.bubble;
     ctx.beginPath();
-    ctx.moveTo(-5 * sc, bh / 2 - 1 * sc);
-    ctx.lineTo(0, bh / 2 + 7 * sc);
-    ctx.lineTo(5 * sc, bh / 2 - 1 * sc);
+    ctx.moveTo(-6 * sc, bh / 2 - 1 * sc);
+    ctx.lineTo(0, bh / 2 + 8 * sc);
+    ctx.lineTo(6 * sc, bh / 2 - 1 * sc);
     ctx.closePath();
     ctx.fill();
     ctx.strokeStyle = KID_TONES.bubbleEdge;
-    ctx.lineWidth = 2 * sc;
+    ctx.lineWidth = 2.8 * sc;
     ctx.beginPath();
-    ctx.moveTo(-5 * sc, bh / 2 - 0.5 * sc);
-    ctx.lineTo(0, bh / 2 + 7 * sc);
-    ctx.lineTo(5 * sc, bh / 2 - 0.5 * sc);
+    ctx.moveTo(-6 * sc, bh / 2 - 0.6 * sc);
+    ctx.lineTo(0, bh / 2 + 8 * sc);
+    ctx.lineTo(6 * sc, bh / 2 - 0.6 * sc);
     ctx.stroke();
-    // 글자 "엄마~!"
+    // 진한 굵은 한글 대사
     ctx.fillStyle = KID_TONES.ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, 0, 0.5 * sc);
     ctx.restore();
   }
-  function drawKid(ctx, sc) {
-    var k = G.kid;
+  function drawKid(ctx, k, sc) {
     if (!k || k.resolved) return;
     var r = k.r;
-    // v15.4: 진짜 다다다 뛰어오는 2프레임 달리기 — 0.21초마다 ctx.scale(-1, 1) 좌우 교차 반전(발 교차 착시)
+    // v15.89: 2프레임 시트 진짜 다다다 달리기 — 0.16초마다 frameIdx 0 ↔ 1 (sx = frameIdx × 256 · 좌우 반전 없음)
     //        + 통통 점프 바운드(|sin(age×13)|×6sc) + 살짝 기울기
-    var runFlip = (Math.floor(k.age / KID_RUN_FRAME) % 2 === 0) ? 1 : -1;
+    var frameIdx = Math.floor(k.age / KID_FRAME_TIME) % 2;
     var tilt = Math.sin(k.age * 13 + k.phase) * 0.12;
     var hop = Math.abs(Math.sin(k.age * 13 + k.phase)) * 6 * sc;
     var bob = -hop;
@@ -13341,11 +13410,13 @@
     ctx.translate(k.x, k.y + bob);
     if (pop > 0) ctx.scale(1 + 0.14 * pop, 1 - 0.12 * pop);
     ctx.rotate(tilt);
-    ctx.scale(runFlip, 1); // v15.4: 0.21초마다 좌우 교차 반전 — 2프레임 달리기!
-    var ico = imgKidRun;      // v15.3: 파스텔 전신 아이 캐릭터 (kid_run.png — 두 팔 벌려 다다다 달려오는 모습)
-    var icoSize = r * 3.3;   // 전신 아이(반지름 1.65r) — 반짝 링(r+15sc)을 살짝 넘는 크기
-    if (ico && imgKidRunOk) {
-      ctx.drawImage(ico, -icoSize / 2, -icoSize / 2, icoSize, icoSize);
+    var ico = (k.gender === 'girl') ? imgKidGirl : imgKidBoy; // v15.89: 여/남 2프레임 시트
+    var icoOk = (k.gender === 'girl') ? imgKidGirlOk : imgKidBoyOk;
+    var icoSize = r * 3.6;   // v15.89: 256×256 프레임(캐릭터가 프레임의 약 86% 차지) → 옛 kid_run.png 와 같은 체감 크기
+    if (ico && icoOk) {
+      var fw = ico.naturalWidth ? (ico.naturalWidth >> 1) : KID_FRAME_W;
+      var fh = ico.naturalHeight || KID_FRAME_H;
+      ctx.drawImage(ico, frameIdx * fw, 0, fw, fh, -icoSize / 2, -icoSize / 2, icoSize, icoSize); // sx = frameIdx × frameW
       // v15.4: 총알 피격 불가 → 흰 hitFlash 덧씌움 제거 (아이는 늘 깔끔한 파스텔 그대로 통과!)
     } else {
       // 이미지 로드 전 폴백: 파스텔 울보 얼굴을 직접 그린다
@@ -15367,10 +15438,9 @@
     hideLastSpurtCutin(); // v15.42: 👑 파이널 올인 러시 ×1.5 컷인·뱃지도 함께 정리
     resetRivalUI(); // v15.65: 🎯 추월 칩·비차단 토스트 정리
     hideMomDangerCutin(); // v15.50: 😱 엄마 위기(20%) 임팩트 컷인·히트스톱도 함께 정리
-    if (spurtChip) spurtChip.hidden = true;
     if (hudTime) hudTime.classList.remove('spurt');
     spurtChipOn = false;
-    G.kid = null;
+    G.kidEvents = [];
     clearBoss();
     G.rings = [];
     G.reflects = [];
@@ -15942,6 +16012,117 @@
       Object.defineProperty(rivalHook, 'leaderCapDrainRate', { get: function () { return Number(G.leaderCapDrainRate) || 0; }, enumerable: true });
       Object.defineProperty(rivalHook, 'leaderCapScore', { get: function () { return (G.liveTop1Score > 0) ? (G.liveTop1Score + LEADER_GAP_CAP) : 0; }, enumerable: true });
     } catch (e) {}
+  }
+  // v15.89: 🧒👧 남매 돌발 + 📈 점수 곡선 QA용 디버그 훅 — 스냅샷·테스트 헬퍼 (게임 동작에는 관여하지 않음)
+  if (typeof window !== 'undefined') {
+    window.__YKD_KID__ = {
+      FRAME_TIME: KID_FRAME_TIME,
+      FRAME_W: KID_FRAME_W,
+      FRAME_H: KID_FRAME_H,
+      ROLL_BOY: KID_ROLL_BOY,
+      ROLL_GIRL: KID_ROLL_GIRL,
+      ROLL_BOTH: Math.round((1 - KID_ROLL_BOY - KID_ROLL_GIRL) * 100) / 100,
+      SAY_BOY: KID_SAY_BOY.slice(),
+      SAY_GIRL: KID_SAY_GIRL.slice(),
+      ALERT_TEXT: KID_ALERT_TEXT,
+      ALERT_BOTH_TEXT: KID_ALERT_BOTH_TEXT,
+      LAST_SPURT_TIME: LAST_SPURT_TIME,
+      LAST_SPURT_MULT: LAST_SPURT_MULT,
+      FEVER_MULT_LV: FEVER_MULT_LV.slice(),
+      stageMults: function () { return STAGES.map(function (st) { return st.scoreMult; }); },
+      stageFroms: function () { return STAGES.map(function (st) { return st.from; }); },
+      lastSpurtMult: function () { return lastSpurtMult(); },
+      lastSpurtActive: function () { return lastSpurtActive(); },
+      lastSpurtMultAt: function (t) {
+        var prev = G.elapsed;
+        G.elapsed = Math.max(0, Math.min(DURATION - 0.001, Number(t) || 0));
+        var v = lastSpurtMult();
+        G.elapsed = prev;
+        return v;
+      },
+      withFeverAt: function (pts, t, feverLv, feverOn) {
+        var prevT = G.feverT, prevLv = G.buffLv.hanwoo, prevE = G.elapsed;
+        G.elapsed = Math.max(0, Math.min(DURATION - 0.001, Number(t) || 0));
+        G.buffLv.hanwoo = feverLv || 1;
+        G.feverT = feverOn === false ? 0 : 5;
+        var v = withFever(pts);
+        G.feverT = prevT; G.buffLv.hanwoo = prevLv; G.elapsed = prevE;
+        return v;
+      },
+      maxCombinedMult: function () {
+        var sm = 0, i;
+        for (i = 0; i < STAGES.length; i++) if (STAGES[i].scoreMult > sm) sm = STAGES[i].scoreMult;
+        var fm = 0;
+        for (i = 0; i < FEVER_MULT_LV.length; i++) if (FEVER_MULT_LV[i] > fm) fm = FEVER_MULT_LV[i];
+        return Math.round(sm * lastSpurtMult() * fm * 1000) / 1000;
+      },
+      rollKidKind: rollKidKind,
+      rollMany: function (n) {
+        var c = { boy: 0, girl: 0, both: 0 };
+        for (var i = 0; i < n; i++) c[rollKidKind()]++;
+        return { n: n, counts: c };
+      },
+      rollBoundaries: function () {
+        var vals = [0, 0.0001, 0.39999, 0.4, 0.40001, 0.59999, 0.7, 0.79999, 0.8, 0.80001, 0.9999];
+        var o = Math.random;
+        var out = vals.map(function (v) { Math.random = function () { return v; }; var k = rollKidKind(); return [v, k]; });
+        Math.random = o;
+        return out;
+      },
+      kidImgInfo: function () {
+        return {
+          boy: { ok: !!imgKidBoyOk, src: String(imgKidBoy.src).split('/').pop(), nw: imgKidBoy.naturalWidth, nh: imgKidBoy.naturalHeight },
+          girl: { ok: !!imgKidGirlOk, src: String(imgKidGirl.src).split('/').pop(), nw: imgKidGirl.naturalWidth, nh: imgKidGirl.naturalHeight }
+        };
+      },
+      events: function () {
+        return (G.kidEvents || []).map(function (k) {
+          return { gender: k.gender, say: k.say, dual: !!k.dual, x: Math.round(k.x), baseX: Math.round(k.baseX), y: Math.round(k.y), r: k.r, minX: Math.round(k.minX), maxX: Math.round(k.maxX), age: k.age, resolved: !!k.resolved, frameIdx: Math.floor(k.age / KID_FRAME_TIME) % 2 };
+        });
+      },
+      clearKidsForTest: function () { G.kidEvents = []; hideKidAlert(); return true; },
+      spawnKidForTest: function (kind) {
+        var out = spawnKidEvent(kind);
+        return out.map(function (k) { return { gender: k.gender, say: k.say, dual: !!k.dual, x: Math.round(k.x), baseX: Math.round(k.baseX), y: Math.round(k.y), r: k.r, minX: Math.round(k.minX), maxX: Math.round(k.maxX) }; });
+      },
+      alertState: function () {
+        var a = document.getElementById('kid-alert');
+        var t = document.getElementById('kid-alert-text');
+        return { hidden: a ? !!a.hidden : null, shown: a ? a.classList.contains('show') : null, text: t ? t.textContent : '', warnT: G.kidWarnT || 0 };
+      },
+      // update 루프 대신 updateKids(dt)를 고정 스텝으로 반복 (QA용)
+      stepKidsForTest: function (steps, dt) {
+        for (var i = 0; i < steps; i++) { if (G.kidEvents.length) updateKids(dt); }
+        return this.events();
+      },
+      // 아빠를 아이 바로 아래에 붙여 updateKids() 실제 충돌(hug) 경로로 잡는다 — 성공 보상·제거 검증
+      catchKidWithDadForTest: function (idx) {
+        var k = G.kidEvents[idx];
+        if (!k) return null;
+        var prevX = G.dad.x, prevY = G.dad.y, prevTx = G.dad.tx, prevTy = G.dad.ty;
+        var before = { score: G.score, ult: G.ult, gauge: G.gauge, count: G.kidEvents.length, stats: JSON.parse(JSON.stringify(G.kidStats)) };
+        G.dad.x = k.x; G.dad.y = k.y; G.dad.tx = k.x; G.dad.ty = k.y;
+        updateKids(0.016);
+        G.dad.x = prevX; G.dad.y = prevY; G.dad.tx = prevTx; G.dad.ty = prevTy;
+        return { before: before, after: { score: G.score, ult: G.ult, gauge: G.gauge, count: G.kidEvents.length, stats: JSON.parse(JSON.stringify(G.kidStats)) }, popups: (G.popups || []).map(function (q) { return q.text; }) };
+      },
+      // 아이를 문턱까지 내려 보내 실패 경로(게이지 -4%) 검증
+      dropKidToDoorForTest: function (idx) {
+        var k = G.kidEvents[idx];
+        if (!k) return null;
+        var before = { score: G.score, ult: G.ult, gauge: G.gauge, count: G.kidEvents.length, stats: JSON.parse(JSON.stringify(G.kidStats)) };
+        k.y = G.doorY - k.r * 0.55 + 1;
+        updateKids(0.016);
+        return { before: before, after: { score: G.score, ult: G.ult, gauge: G.gauge, count: G.kidEvents.length, stats: JSON.parse(JSON.stringify(G.kidStats)) } };
+      },
+      // 아이 1명을 지정 좌표로 고정해 렌더링(스크린샷·sx 프레임 검증용)
+      placeKidForTest: function (gender, x, y, age, say) {
+        var sc = G.sc, r = KID_EVENT.r * sc;
+        var k = { gender: gender, say: say || ((gender === 'girl') ? KID_SAY_GIRL[1] : KID_SAY_BOY[2]), dual: true, x: x, baseX: x, y: y, r: r, hp: KID_EVENT.hp, maxHp: KID_EVENT.hp, age: age || 0, phase: 0, swayAmp: 0, swayFreq: KID_EVENT.swayFreq, speed: KID_EVENT.speed * sc, dir: 1, turnT: 99, turnVx: 0, turnAmp: 1, turnFlash: 0, minX: x, maxX: x, hitFlash: 0, hitPop: 0, resolved: false };
+        G.kidEvents.push(k);
+        return { gender: k.gender, x: k.x, y: k.y, age: k.age, frameIdx: Math.floor(k.age / KID_FRAME_TIME) % 2 };
+      }
+    };
   }
   prefetchTop10Avg(); // v15.64: 앱 시작 시 실시간 TOP 10 평균을 조용히 1회 미리 읽어 둔다 (실패 시 폴백 300,000)
   checkLatestVersion(); // v15.77: 🔄 앱 시작 시 ./version.json 자동 새 버전 확인 (비차단·실패 무음)
