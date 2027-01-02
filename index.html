@@ -426,6 +426,7 @@
    *    v15.82: ⚡ 고착 버프 ON 역전 찬스 육진대 로고 3회 스케줄 추가 단축 — REVERSAL_STAG_TIMES [17.0, 45.0, 70.0] → [14.0, 39.0, 64.0](17/45/70→14/39/64초 · 3초 앞당김) · 평상시(비고착) 2회 스케줄 REVERSAL_SLOT1_AT 30.0 · REVERSAL_SLOT2_AT 67.0 그대로 · zone 20/15/15% · belowTop10 || gap 문턱 · 3위 진입 시 OFF · isReversal 연출·보상 전부 그대로 · 그 외 로직 전부 v15.81 그대로 · game_guide.jpg 불변 · version.json v15.82 · 스플래시 버전 배지 v15.82
    *    v15.83: 🥩 고착 버프 우정한우 26% 드랍 테이블 폐기(원복) — pickBuffType(): BUFF_TABLE_STAGNATION 분기 제거 · 고착 버프 ON이어도 평상시 BUFF_TABLE(우정한우 20%) / 따라잡기 BUFF_TABLE_CATCHUP(우정한우 25%) 그대로 사용 · BUFF_TABLE_STAGNATION 배열·STAGNATION_TABLE 훅 삭제 · STAGNATION_MS 10분 · STAGNATION_SCORE_MULT 1.15(+15%) · G.score < desc[2] · REVERSAL_STAG_TIMES [14.0, 39.0, 64.0] 3회 스케줄 전부 그대로 · 평상시 REVERSAL_SLOT1_AT 30.0 · REVERSAL_SLOT2_AT 67.0 · 그 외 로직 전부 v15.82 그대로 · game_guide.jpg 불변 · version.json v15.83 · 스플래시 버전 배지 v15.83
    *    v15.84: 🪜 스텔스 점수 계단(+8%/+4%) + ⚡ 역전 찬스 육진대 로고 35.0초 단일 1회 — ① LOWER_RANK_SCORE_MULT 1.08(7~10위 + 10위 미만 상시) · MID_RANK_SCORE_MULT 1.04(4~6위 상시) · applyLeaderCapScore(): Math.max(1.15 고착, 1.08 하위, 1.04 중위) — 곱 없음(최대 1.15) · isLowerRankScoreBuffActive(): G.score < desc[5] · isMidRankScoreBuffActive(): desc[5] <= G.score < desc[2] · 100% 스텔스 ② REVERSAL_SPAWN_AT 35.0 · REVERSAL_RANK4TO10_CHANCE 0.50 · G.reversalMidRoll 판당 1회 롤 · 35.0초 단일 판정: 1~3위(>= desc[2]) 스폰 0 · 10위 미만(< desc[last]) 100% 1개 · 4~10위 롤 true만 1개 · 이후 추가 스폰 0(판당 최대 1개) · 기존 2회 [30,67]·고착 3회 [14,39,64] 스케줄·존 삭제 · isReversal 로고·후광·토스트·올버프 +1Lv 100% 그대로 · 그 외 로직 전부 v15.83 그대로 · game_guide.jpg 불변 · version.json v15.84 · 스플래시 버전 배지 v15.84
+   *    v15.85: 🤫 고착 버프 스텔스 점수 +12% — STAGNATION_SCORE_MULT 1.15 → 1.12(고착 버프 ON · 상한 전 · applyLeaderCapScore()에서만 적용) · LOWER_RANK_SCORE_MULT 1.08(7~10위 + 10위 미만) · MID_RANK_SCORE_MULT 1.04(4~6위) · Math.max 유지(곱 없음 · 최대 1.12) → 신선 0%/+4%/+8% · 고착 4~10위 + 10위 미만 +12% · 1~3위 0% 클린 등간격(0/4/8/12%) · 인라인 주석 +15%/1.15 → +12%/1.12 · 그 외 로직 전부 v15.84 그대로(역전 35.0초 단일 1회 · 20%/25% · 1위 + 25,860 ×0 하드 캡 · 3.0초 하락 · version.json 게이트 · game_guide.jpg 불변) · version.json v15.85 · 스플래시 버전 배지 v15.85
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -4135,7 +4136,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.84</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.85</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -4531,7 +4532,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.84';
+  var APP_VERSION = 'v15.85';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
@@ -4745,7 +4746,7 @@
   var REVERSAL_RANK4TO10_CHANCE = 0.50; // v15.84: ⚡ 역전 찬스 4~10위 랜덤 출현 확률 50% — 판당 1회 G.reversalMidRoll로 미리 롤 (10위 미만 100% · 1~3위 0%)
   // v15.78: 🤫 10분 고착 타파 스텔스 버프 — TOP 10 최신 기록이 10분 이상 그대로일 때 4~10위 + 10위 미만만 조용히 혜택 (UI·토스트·사운드·진동 0)
   var STAGNATION_MS = 10 * 60 * 1000;  // 10분 고착 기준(ms) (v15.79: 20분→10분)
-  var STAGNATION_SCORE_MULT = 1.15;  // v15.80: 🤫 고착 버프 ON(상한 전) 스텔스 점수 배율 +15% — applyLeaderCapScore()에서만 적용
+  var STAGNATION_SCORE_MULT = 1.12;  // v15.85: 🤫 고착 버프 ON(상한 전) 스텔스 점수 배율 +12%(1.15→1.12 · 0/4/8/12% 등간격) — applyLeaderCapScore()에서만 적용
   var LOWER_RANK_SCORE_MULT = 1.08;  // v15.84: 🪜 7~10위 + 10위 미만 상시 스텔스 점수 배율 +8% — applyLeaderCapScore()에서만 적용(Math.max · 중첩 곱 없음)
   var MID_RANK_SCORE_MULT = 1.04;    // v15.84: 🪜 4~6위(desc[5] <= score < desc[2]) 상시 스텔스 점수 배율 +4% — applyLeaderCapScore()에서만 적용(Math.max · 1.08/1.15가 더 크면 그쪽 적용)
   // v15.66: 🚨 1위 독주 상한선 + 회복 상한
@@ -11670,7 +11671,7 @@
     if (!G.running || !(G.liveTop1Score > 0)) return rawPts;
     var cap = G.liveTop1Score + LEADER_GAP_CAP;
     if (G.leaderCapTriggered) return 0; // v15.76: 상한 도달 후 점수 완전 동결(×0)
-    var mult = 1; // v15.80: 🤫 고착 버프 ON && 상한 전 — 스텔스 +15% · v15.84: 🪜 7~10위 상시 +8% · 4~6위 상시 +4% (동시 활성 시 Math.max — 곱하지 않음 · 최대 1.15 · 상한 클램프 전에 적용 · UI·토스트·사운드·진동 0)
+    var mult = 1; // v15.85: 🤫 고착 버프 ON && 상한 전 — 스텔스 +12%(1.15→1.12) · v15.84: 🪜 7~10위 상시 +8% · 4~6위 상시 +4% (동시 활성 시 Math.max — 곱하지 않음 · 최대 1.12 · 상한 클램프 전에 적용 · UI·토스트·사운드·진동 0)
     if (isStagnationBuffActive()) mult = Math.max(mult, STAGNATION_SCORE_MULT);
     if (isLowerRankScoreBuffActive()) mult = Math.max(mult, LOWER_RANK_SCORE_MULT);
     if (isMidRankScoreBuffActive()) mult = Math.max(mult, MID_RANK_SCORE_MULT);
