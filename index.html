@@ -418,6 +418,7 @@
    *    v15.74: ⚡ 역전 찬스 전용 육진대 로고 상자(판당 최대 2회 · 격파 시 올버프 +1Lv) + 🥩 따라잡기 보정 우정한우 26%→22% — ① ICON_SRC에 logo: yukjindae_logo.png 추가·imgIcon 선로딩(이미지 자산 파일 변경 0) ② spawnGoldBox(opts)에 isReversal 옵션 추가 — ⚡ 역전 찬스만 spawnGoldBox({ isReversal: true })로 호출하고 일반 황금 택배 상자(18/42/68초)는 옵션 없이 100% 그대로(HP 55·+2,500·크기·이동 동일) ③ drawItem에서 isReversal && 로고 로드 시 펄스 황금 후광(radialGradient #FFE66D→#FFB020→투명 + 회전 광선) + ctx.arc() 원형 clip() 안에 yukjindae_logo.png를 꽉 차게 그려 모서리 100% 잘라냄 + 흰·금 원형 스티커 테두리(lineWidth 3px) + 피격 순간 흰 플래시 · 체력 미니 바는 로고 테두리 아래로 살짝 내림 · 기존 별 반짝임·흔들림·게이지 그대로 ④ ⚡ 역전 찬스 2회차 슬롯 — G.reversalSlotsSpawned [false,false]·G.reversalBoxCount 0 (G.reversalBoxSpawned는 1회차 발동 시 true 유지) · 1회차 G.elapsed >= 35.0 && 다음 순위와 20% 이내(REVERSAL_BOX_ZONE 0.20) · 2회차 G.elapsed >= 72.0 && 15% 이내(REVERSAL_SLOT2_ZONE 0.15) · 37초 간격 · else-if로 같은 프레임 동시 발동 금지 · initRivalRun()에서 둘 다 초기화 · 토스트 `⚡ 역전 찬스! 육진대 로고 출현!` ⑤ 🎉 로고 상자 격파 보너스 — destroyGoldBox·applyUltImpact(필살기 일괄 격파) 모두에서 기존 황금 상자 보상(+2,500 × 피버/스퍼트 + goldBoxUltGain)에 더해 grantAllBuffLvUp(): 5종 버프 모두 +1Lv(최대 Lv3) · applyBuff(it, { quiet: true })로 기존 버프 로직(피버·타이머·변신·동료 합류·applyGaugeHeal 독주 상한 +1% 캡)만 재사용하고 PPL 컷인 5장·개별 팝업·개별 사운드·스크럼 생략 · 팝업 `🎉 육진대 올버프 +1Lv!!` 1개 + 황금 색종이 · 일반 황금 상자(isReversal falsy)는 버프 변화 0 ⑥ 🥩 BUFF_TABLE_CATCHUP 우정한우 26→22 · 김칩스 21→23 · 수달크림 21→23 · 맨투맨 15 · 모임 17 = 합 100 (기본 BUFF_TABLE·PPL_DEFS.weight 17/26/25/15/17 · 4~10위 평균 기준 불변) ⑦ QA용 window.__YKD_RIVAL__에 goldBoxes·reversalSlotsSpawned·reversalBoxCount·buffSnapshot·spawnGoldBoxForTest·hasReversalLogoImg·hitGoldBoxForTest 추가 · 그 외 로직·수치·UI·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.74
    *    v15.75: 🥩 고기 드랍률 상향(평상시 20% · 따라잡기 25%) + 🧴 수달크림 '아빠 이속 UP' + ⚡ 10위 아래도 역전 로고 상자 — ① BUFF_TABLE(평상시): 우정한우 17→20 · 김칩스 26→24 · 수달크림 25→24 · 맨투맨 15 · 육진대 모임 17 = 합 100 (PPL_DEFS.weight 20/24/24/15/17 동기화) ② BUFF_TABLE_CATCHUP(따라잡기 보정 ON): 우정한우 22→25 · 김칩스 23→22 · 수달크림 23→21 · 맨투맨 15 · 모임 17 = 합 100 (4~10위 평균 기준·발동 조건 불변) ③ 수달크림(soothal) 아빠 이동 속도 UP — SOOTHAL_SPEED_LV [1.15, 1.25, 1.35](Lv1 +15% · Lv2 +25% · Lv3 MAX +35%) · soothalActiveSpeedMult(): G.buffs.soothal > 0 && buffLevel('soothal') >= 1일 때만 배율 적용(레벨 0·만료 시 정확히 1.0) · 손가락 따라오기 rate 13 × 배율 + PC 방향키 KEY_MOVE_SPEED × 배율 · 기존 필살기 게이지 즉시 UP(+6/9/13%)·+300점·레벨 유지 타이머(4.0/5.0/6.0초)·알약 표시 100% 유지 · grantAllBuffLvUp(역전 로고 올버프 +1Lv)에서도 applyBuff('soothal') 경유로 자동 적용 ④ PPL_DEFS.soothal.line `수달크림! 필살기 게이지 UP + 이속 UP!` ⑤ ⚡ 역전 찬스 로고 상자 조건 완화 — 10위 컷(liveRivalList 최저 점수) 아래(belowTop10)면 80%/85% 문턱 없이도 발동: 1회차 t>=35.0 · 2회차 t>=72.0 · 10위 이상이면 기존 gap <= 0.20 / 0.15 그대로 · else-if·판당 최대 2회·올버프 +1Lv·로고/후광/토스트 100% 그대로 ⑥ QA용 window.__YKD_RIVAL__에 SOOTHAL_SPEED_LV·soothalSpeedMult·dadState·setDadForTest·setDadTargetForTest·stallBuffSpawnForTest 추가 · snapshot에 top10Cut·belowTop10 추가 · 그 외 로직·수치·UI·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.75
    *    v15.76: 🧴 수달크림(soothal) 문구 정리 + 🚨 독주 상한선 하드 캡(×0) + 🔄 다시 도전하기 TOP 10 새로고침 — ① PPL_CUTIN.soothal.sub — 옛 전용 문구를 `'필살기 UP · 이속 UP'`로 교체 ② pplSubText('soothal') 동적 부제 `'필살기 게이지 +N%! · LvN'` → `'필살기 +N% · 이속 +15/25/35% · 4.0/5.0/6.0초 · LvN'`(SOOTHAL_SPEED_LV·SOOTHAL_DUR_LV 값에서 실시간 산출) ③ 로딩 PPL 카드 수달크림 행 `'필살기 UP +6~13%'` → 두 줄 알약 `.lt-desc-2l` `'필살기 UP +6~13%'` / `'이속 UP +15~35%'`(한 줄 '+ 이속 UP (+15~35%)'은 360px에서 넘쳐 두 줄로 분리) ④ 수달크림 획득 팝업 2줄 — `'수달크림! 필살기 +N% · 이속 +15/25/35%!'` · `'LvN · 이속 UP 4.0/5.0/6.0초'` ⑤ #ult-hint(화면 밖 sr-only 필살기 게이지 충전량 안내)·엄마 위기 컷인(`수달크림으로 필살기 콜!`)·버프 알약(`수달크림 LvN`)·PPL_DEFS.soothal.line(`수달크림! 필살기 게이지 UP + 이속 UP!`) 그대로 ⑥ 🚨 독주 상한선 하드 캡 — applyLeaderCapScore(): leaderCapTriggered 이후 모든 점수 증가 0(×0.1 폐기 · LEADER_CAP_SCORE_MULT 0.1→0) · 상한(cap = liveTop1Score + 25,860)을 넘기는 타격은 `Math.max(0, cap - G.score)`만 반영해 G.score가 cap에 정확히 안착(초과 0) 후 그 타격에서 바로 triggerLeaderCapStealth()로 기존 3.0초 스텔스 하락 시작(토스트·비프·진동·문구 0 그대로) · updateRivalSystem 상한 블록은 공용 헬퍼 호출 + `G.score >= cap` 방어로 변경 ⑦ 🔄 다시 도전하기·새 판 시작마다 prefetchTop10Avg(true) 강제 재조회(비차단·실패 무음) — 응답이 판 시작 직후(점수 < 10위 컷 · 30초 전 · 추월/상한 전) 도착하면 최신 TOP 10으로 initRivalRun() 재적용 → 오래 켜 둔 탭도 최신 1위 기준 상한 사용 ⑧ 🔄 새 버전 게이트 — compareAppVer(a,b)('v15.76'→[15,76] · v 접두사 선택 · 2~3단계 점 구분) · GET(?action=list: prefetchTop10Avg·refreshLiveRank)·POST 응답에 minVersion이 있고 현재 APP_VERSION이 더 낮으면 전체 화면 파스텔 #ver-gate('🔄 새 버전이 나왔어요!' · '원활한 랭킹 참여를 위해 새로고침해 주세요!' · '새로고침' 버튼 → location.pathname + '?t=' 재이동) 표시 + 시작하기/다시 도전하기/startGame 차단 · POST { ok:false, error:'outdated_version' }도 같은 안내 · minVersion 없는 기존 Code.gs 응답은 아무것도 하지 않음(100% 그대로) ⑨ 랭킹 POST payload에 ver: APP_VERSION 추가 · 그 외 로직·수치·UI·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.76
+   *    v15.77: 🤫 30분 고착 타파 스텔스 버프(완전 스텔스 — UI·토스트·사운드·진동·문구·콘솔 로그 0) — ① 고착 판정 isTop10Stagnant(): GET ?action=list 원본 top 행 timestamp(ISO) 최신값을 prefetchTop10Avg·refreshLiveRank·postLiveRank 성공 시 top10LastChangeMsCache에 기록 → initRivalRun()에서 G.topLastChangeMs · STAGNATION_MS = 30분 · lastTopChangeMs>0 && Date.now()-last >= 30분이면 stagnant ② 대상 isStagnationBuffActive(): stagnant && liveRivalList.length>0 && 1~3위 제외 — G.score < 3위 점수(desc[2].score · desc.length>=3, 3건 미만이면 비활성) → 4~10위 + 10위 미만만 ON, 3위 이상이면 즉시 OFF ③ BUFF_TABLE_STAGNATION: 우정한우 30 · 김칩스 19 · 수달크림 19 · 맨투맨 15 · 육진대 모임 17 = 합 100(pickBuffType 우선순위: 고착 버프 ON 30% → 따라잡기 25% → 평상시 20% · BUFF_TABLE·BUFF_TABLE_CATCHUP·PPL_DEFS.weight 불변) ④ ⚡ 역전 찬스 육진대 로고 상자: 고착 버프 ON이면 판당 최대 3회 스케줄 [22.0, 50.0, 75.0](zone 20/15/15% · 기존 belowTop10 || gap 문턱 그대로) · OFF면 기존 2회 [35.0, 72.0] 그대로 · 슬롯 플래그 reversalSlotsSpawned [false,false,false] 공유로 3위 이상 진입 시 3회차 중복 출현 0 · isReversal 로고/후광/올버프 +1Lv/토스트 100% 그대로 ⑤ 1위+25,860 ×0 하드 캡·3.0초 스텔스 하락·ver: APP_VERSION·minVersion 새 버전 게이트·기존 로직/수치/UI/자산/가이드/PPL/컷인 전부 불변 ⑥ 🔄 자동 새 버전 확인 version.json — checkLatestVersion()가 ./version.json?t=… 을 GET(cache no-store · 오프라인·file://·오류는 100% 무음) → data.version > APP_VERSION이면 기존 전체 화면 새 버전 안내(#ver-gate)를 띄워 새로고침 유도 · 앱 시작(BOOT) · 시작하기(onStartPressed = 게임 시작 전) · startGame마다 비차단 호출 · version.json 추가 {"version":"v15.77"} · 이후 버전업 시 Code.gs 재배포 없이 version.json만 올리면 됨 · 스플래시 버전 배지 v15.77
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -4127,7 +4128,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.76</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.77</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -4523,7 +4524,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.76';
+  var APP_VERSION = 'v15.77';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
@@ -4724,6 +4725,8 @@
   // v15.64: 🥩 TOP 10 평균 이하 따라잡기 보정 테이블 — 초반 5초 이후 현재 점수가 예상 페이스(TOP10 평균 × t/90)보다 낮을 때만 사용
   //   v15.75: 우정한우 22→25 (+3%p) · 김칩스 23→22 · 수달크림 23→21 · 맨투맨 15 · 모임 17 = 합 100 (기본 BUFF_TABLE·PPL_DEFS.weight 20/24/24/15/17과 4~10위 평균 기준은 그대로)
   var BUFF_TABLE_CATCHUP = [['hanwoo', 25], ['kimchips', 22], ['soothal', 21], ['sweatshirt', 15], ['meeting', 17]];
+  // v15.77: 🤫 30분 고착 타파 스텔스 버프 전용 테이블 — 우정한우 25→30 (+5%p) · 김칩스 22→19 · 수달크림 21→19 · 맨투맨 15 · 모임 17 = 합 100 (고착 버프 ON이면 따라잡기보다 우선 · 완전 스텔스)
+  var BUFF_TABLE_STAGNATION = [['hanwoo', 30], ['kimchips', 19], ['soothal', 19], ['sweatshirt', 15], ['meeting', 17]];
   var TOP10_AVG_FALLBACK = 300000; // v15.64: TOP 10을 못 불러오면(오프라인·빈 목록·fetch 불가) 쓰는 안전 폴백 평균
   var CATCHUP_AFTER_T = 5;         // v15.64: 초반 0~5초는 보정 없음(중립 20% · v15.75)
   // v15.65: 🏆 실시간 TOP 10 연동 3종 상수 (발동하지 않을 때는 기존 밸런스·상수 100% 그대로)
@@ -4736,6 +4739,10 @@
   var REVERSAL_SLOT1_AT = 35.0;        // v15.74: ⚡ 역전 찬스 로고 상자 1회차 발동 시각(초) — 게임 중반 35초
   var REVERSAL_SLOT2_AT = 72.0;        // v15.74: ⚡ 역전 찬스 로고 상자 2회차 발동 시각(초) — 파이널 올인 러시 직전 72초 (37초 간격)
   var REVERSAL_SLOT2_ZONE = 0.15;      // v15.74: ⚡ 역전 찬스 로고 상자 2회차 존 — 다음 순위와 15% 이내(다음 순위 점수의 85% 이상)
+  // v15.77: 🤫 30분 고착 타파 스텔스 버프 — TOP 10 최신 기록이 30분 이상 그대로일 때 4~10위 + 10위 미만만 조용히 혜택 (UI·토스트·사운드·진동 0)
+  var STAGNATION_MS = 30 * 60 * 1000;  // 30분 고착 기준(ms)
+  var REVERSAL_STAG_TIMES = [22.0, 50.0, 75.0]; // 고착 버프 ON 시 ⚡ 역전 찬스 육진대 로고 3회 스케줄(초)
+  var REVERSAL_STAG_ZONES = [0.20, 0.15, 0.15]; // 고착 버프 ON 시 회차별 문턱(1회 20% · 2회 15% · 3회 15% — 기존 문턱 그대로 + 3회차는 15%)
   // v15.66: 🚨 1위 독주 상한선 + 회복 상한
   var LEADER_GAP_CAP = 25860;          // 🚨 1위 독주 상한선 — 실시간 1위 점수 + 25,860점 '초과' 순간 판당 1회 · v15.71 약 3.0초 부드럽게 0%까지 하락(완전 스텔스)
   var LEADER_CAP_HEAL_MAX = 1;         // 🚨 독주 상한선 초과(leaderCapTriggered) 이후 엄마 휴식 게이지 회복 1회당 최대 +1% (원본 회복 상수·테이블 불변)
@@ -6172,6 +6179,7 @@
     top10Avg: 0, // v15.64: 판 시작 시 캐시한 실시간 TOP 10 평균 점수 (v15.69부터 5~10위 기준 · 1~4명이면 그대로 · 0이면 폴백 300,000)
     top10FullAvg: 0, // v15.66: 1~10위 전체 평균 (비교·표시용 — 따라잡기 보정은 5~10위 평균 G.top10Avg 사용)
     top10BaselineRange: 'fallback', // v15.66: 따라잡기 평균 기준 범위 — '4-10' | '1-3' | 'fallback' (v15.73)
+    topLastChangeMs: 0, // v15.77: 🤫 TOP 10 원본 행 timestamp 최신값(ms) 스냅샷 — 30분 고착 판정용 (initRivalRun에서 캐시 복사)
     // v15.65: 🏆 실시간 TOP 10 연동 3종 상태 (initGame에서 매 판 초기화)
     liveRivalList: [],
     rivalMinScore: 0,
@@ -6181,8 +6189,8 @@
     leaderAlertShown: false,
     leaderCheckActive: false,
     reversalBoxSpawned: false,
-    reversalSlotsSpawned: [false, false], // v15.74: ⚡ 역전 찬스 로고 상자 2회차 슬롯 (0: 35초·20% 이내 / 1: 72초·15% 이내)
-    reversalBoxCount: 0, // v15.74: 이번 판 ⚡ 역전 찬스 로고 상자 출현 횟수 (최대 2)
+    reversalSlotsSpawned: [false, false, false], // v15.74: ⚡ 역전 찬스 로고 상자 2회차 슬롯 (0: 35초·20% 이내 / 1: 72초·15% 이내) — v15.77: 고착 버프 ON 시 3회차(22/50/75초)까지 [false,false,false] 공유
+    reversalBoxCount: 0, // v15.74: 이번 판 ⚡ 역전 찬스 로고 상자 출현 횟수 (최대 2 · v15.77 고착 버프 ON 시 최대 3)
     leaderCapTriggered: false, // v15.66: 🚨 1위 독주 상한선(+25,860) 초과 1회 게이트 — 발동 후 엄마 휴식 게이지 1% + 모든 회복 1회당 최대 +1%
     leaderCapDraining: false, // v15.71: 🫠 독주 상한선 초과 후 0%까지 부드럽게 연속 하락 중
     leaderCapDrainRate: 0, // v15.71: 게이지 하락 속도(%/s) = max(10, 시작 게이지 / 3.0)
@@ -6577,6 +6585,26 @@
     } catch (e1) {}
     try { location.reload(true); } catch (e2) {}
   }
+  // v15.77: 🔄 자동 새 버전 확인 — ./version.json(캐시 무시)을 조용히 GET해서 data.version이 APP_VERSION보다 높으면 기존 #ver-gate 안내를 띄운다.
+  //  · 비차단 fire-and-forget · 오프라인·file://·404·JSON 오류·fetch 불가는 전부 무음(게임 진행 100% 방해 없음)
+  //  · 이후 버전업은 version.json만 새 버전으로 올리면 됨 (Code.gs 재배포 0)
+  var versionCheckLoading = false;
+  function checkLatestVersion() {
+    if (verGateShown || versionCheckLoading) return;
+    if (typeof fetch !== 'function') return;
+    versionCheckLoading = true;
+    var url = './version.json?t=' + (new Date().getTime());
+    try {
+      fetch(url, { method: 'GET', cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          versionCheckLoading = false;
+          if (verGateShown || !data || typeof data !== 'object') return;
+          if (data.version === undefined || data.version === null || String(data.version).trim() === '') return;
+          if (compareAppVer(APP_VERSION, data.version) < 0) showVerGate();
+        }, function () { versionCheckLoading = false; });
+    } catch (e) { versionCheckLoading = false; }
+  }
 
   // 엔딩 랭킹 목록: URL이 있고 실시간 목록을 받았으면 실시간 TOP 10, 아니면 내 기기 localStorage TOP 10
   function resultRankItems() {
@@ -6619,6 +6647,7 @@
   var top10ListCache = null;   // v15.65: 성공적으로 구한 실시간 TOP 10 목록 (세션 캐시 — 순위 경쟁 3종이 재사용 · 추가 네트워크 0)
   var top10FullAvgCache = null;             // v15.66: 1~10위 전체 평균 (비교·표시용 — 따라잡기 보정에는 쓰지 않는다)
   var top10BaselineRangeCache = 'fallback'; // v15.66: 따라잡기 평균 기준 범위 — '4-10' | '1-3' | 'fallback' (v15.73)
+  var top10LastChangeMsCache = 0; // v15.77: 🤫 GET ?action=list 원본 top 행 timestamp(ISO) 중 가장 최신 시각(ms) — 30분 고착 판정 기준 (세션 캐시)
 
   // v15.73: 🥩 따라잡기 보정 평균 기준 — 유효 점수(>0)를 내림차순 정렬해 4명 이상이면 4~10위(desc.slice(3, 10))만 평균,
   //   1~3명이면 있는 그대로 평균, 빈 목록이면 avg 0(→ 호출부에서 폴백 300,000). top10ListCache/G.liveRivalList(1~10위 전체)는 그대로.
@@ -6658,6 +6687,58 @@
   function getTop10FullAvgScore() { return (top10FullAvgCache !== null) ? top10FullAvgCache : 0; }
   function getTop10BaselineRange() { return top10BaselineRangeCache; }
 
+  // ======================= v15.77: 🤫 30분 고착 타파 스텔스 버프 (완전 스텔스) =======================
+  //  · TOP 10 최신 기록(원본 top 행 timestamp)이 30분 이상 그대로면 '고착'으로 판단하고,
+  //    지금 4~10위 + 10위 미만인 플레이어에게만 우정한우 30% · ⚡ 역전 로고 3회(22/50/75초)를 조용히 준다.
+  //  · 1~3위(3위 점수 이상)가 되는 순간 즉시 OFF · UI·토스트·사운드·진동·문구·콘솔 로그 0.
+  //  · GET ?action=list 원본 top 행의 timestamp(ISO) 최신값을 세션 캐시(top10LastChangeMsCache)에 기록한다.
+  function computeTopLastChangeMs(top) {
+    var latest = 0;
+    if (top && typeof top.length === 'number') {
+      for (var i = 0; i < top.length && i < 10; i++) {
+        var r = top[i] || {};
+        var ms = r.timestamp ? Date.parse(r.timestamp) : NaN;
+        if (!isNaN(ms) && ms > latest) latest = ms;
+      }
+    }
+    return latest;
+  }
+  function recordTopFreshness(top) {
+    top10LastChangeMsCache = computeTopLastChangeMs(top);
+    return top10LastChangeMsCache;
+  }
+  // TOP 10 점수 내림차순(유효 점수 >0) — 3위 컷·5위 컷 계산용
+  function getTopDescScores() {
+    var desc = [], i;
+    var list = getLiveTopList();
+    for (i = 0; i < list.length && i < 10; i++) {
+      var s = Number(list[i] && list[i].score) || 0;
+      if (s > 0) desc.push(s);
+    }
+    desc.sort(function (a, b) { return b - a; });
+    return desc;
+  }
+  function getTop3CutoffScore() {
+    var desc = getTopDescScores();
+    return (desc.length >= 3) ? desc[2] : 0; // v15.77: 3위 점수(desc[2]) — 3건 미만이면 0(비활성)
+  }
+  function getTop5CutoffScore() {
+    var desc = getTopDescScores();
+    if (!desc.length) return 0;
+    return (desc.length >= 5) ? desc[4] : desc[desc.length - 1];
+  }
+  function isTop10Stagnant() {
+    var last = Number(G.topLastChangeMs) || 0;
+    return last > 0 && (Date.now() - last) >= STAGNATION_MS;
+  }
+  function isStagnationBuffActive() {
+    if (!isTop10Stagnant()) return false;
+    if (!G.liveRivalList || !G.liveRivalList.length) return false;
+    var desc = getTopDescScores();
+    if (desc.length < 3) return false; // 3위 컷이 없으면(3건 미만) 비활성
+    return G.score < desc[2]; // 1~3위(>= 3위 점수) 제외 — 4~10위 + 10위 미만만 ON
+  }
+
   function prefetchTop10Avg(force) {
     if (top10AvgLoading) return;
     if (!force && top10AvgCache !== null) return; // v15.76: force=true면 세션 캐시가 있어도 최신으로 다시 읽는다(다시 도전하기·새 판 시작)
@@ -6671,6 +6752,7 @@
           top10AvgLoading = false;
           if (checkRankVersionGate(res)) return; // v15.76: minVersion이 현재 버전보다 높으면 새 버전 새로고침 안내 (없으면 그대로 통과)
           if (res && res.ok && res.top && typeof res.top.length === 'number' && res.top.length > 0) {
+            recordTopFreshness(res.top); // v15.77: TOP 10 최신 기록 시각(원본 timestamp) — 30분 고착 판정용
             var base = computeTop10Baseline(res.top);
             if (base.avg > 0) {
               top10AvgCache = base.avg;
@@ -6747,8 +6829,9 @@
     G.leaderAlertShown = false;
     G.leaderCheckActive = false;
     G.reversalBoxSpawned = false;
-    G.reversalSlotsSpawned = [false, false]; // v15.74: ⚡ 역전 찬스 로고 상자 2회차 슬롯 초기화
+    G.reversalSlotsSpawned = [false, false, false]; // v15.74: ⚡ 역전 찬스 로고 상자 2회차 슬롯 초기화 — v15.77: 3회차까지
     G.reversalBoxCount = 0; // v15.74: 출현 횟수 초기화
+    G.topLastChangeMs = Number(top10LastChangeMsCache) || 0; // v15.77: 🤫 30분 고착 판정 기준 시각 스냅샷
     G.leaderCapTriggered = false; // v15.66: 🚨 1위 독주 상한선 판당 1회 게이트 초기화
     G.leaderCapDraining = false; // v15.71: 🫠 부드러운 연속 하락 상태 초기화
     G.leaderCapDrainRate = 0; // v15.71: 하락 속도 초기화
@@ -6987,15 +7070,22 @@
       if (G.score >= leaderCapScore) triggerLeaderCapStealth();
     }
 
-    // ---- ③ ⚡ 역전 찬스 육진대 로고 상자 — 판당 최대 2회 (1회차: 35초 이후 / 2회차: 72초 이후 · v15.75: 10위 아래면 문턱 없이, 10위 이상이면 gap <= 20% / 15% 이내 · spawnGoldBox({ isReversal: true }) · v15.74) ----
+    // ---- ③ ⚡ 역전 찬스 육진대 로고 상자 — v15.77: 🤫 30분 고착 버프 ON이면 최대 3회(22/50/75초), OFF면 기존 2회(35/72초) ----
+    //   · 고착 버프 ON(30분 고착 + 4~10위 + 10위 미만): 스케줄 [22.0, 50.0, 75.0] · zone 20/15/15% · 기존 belowTop10 || gap 문턱 그대로
+    //   · OFF(신선한 보드 OR 1~3위 진입): 기존 v15.75/v15.76 [35.0, 72.0] 그대로 — 100% 불변
+    //   · 슬롯 플래그 [false,false,false] 공유: 중간에 3위 이상으로 올라가 OFF돼도 이미 지난 회차는 다시 안 나오고 짝이 맞게 이어진다
     if (G.running && G.gauge > 0) {
+      var stagRev = isStagnationBuffActive();
+      var revTimes = stagRev ? REVERSAL_STAG_TIMES : [REVERSAL_SLOT1_AT, REVERSAL_SLOT2_AT];
+      var revZones = stagRev ? REVERSAL_STAG_ZONES : [REVERSAL_BOX_ZONE, REVERSAL_SLOT2_ZONE];
       var revSlot = -1;
-      // else-if: 같은 프레임에 두 슬롯이 동시에 터지지 않게 1회차부터 순서대로 판정
-      if (!G.reversalSlotsSpawned[0] && G.elapsed >= REVERSAL_SLOT1_AT) revSlot = 0;
-      else if (!G.reversalSlotsSpawned[1] && G.elapsed >= REVERSAL_SLOT2_AT) revSlot = 1;
-      if (revSlot >= 0) {
+      // 앞 슬롯부터 순서대로 판정(같은 프레임에 두 슬롯이 동시에 터지지 않게 하나만)
+      for (var rsi = 0; rsi < revTimes.length; rsi++) {
+        if (!G.reversalSlotsSpawned[rsi] && G.elapsed >= revTimes[rsi]) { revSlot = rsi; break; }
+      }
+      if (revSlot >= 0 && (G.reversalBoxCount || 0) < 3) {
         var rt = currentRivalTarget();
-        var revZone = (revSlot === 0) ? REVERSAL_BOX_ZONE : REVERSAL_SLOT2_ZONE;
+        var revZone = revZones[revSlot] || REVERSAL_BOX_ZONE;
         // v15.75: 10위 컷(오름차순 liveRivalList[0] = 10번째·최저 점수)보다 내 점수가 낮으면 belowTop10 → 80%/85% 문턱 없이 발동!
         //         (10위 이상이면 belowTop10 false → 기존 gap <= revZone 규칙 그대로 · 오프라인·빈 목록이면 목록이 없어 발동 안 함)
         var top10Cut = (G.liveRivalList && G.liveRivalList.length) ? G.liveRivalList[0].score : 0;
@@ -7058,6 +7148,7 @@
     var onData = function (res) {
       if (checkRankVersionGate(res)) return; // v15.76: minVersion / outdated_version → 새 버전 새로고침 안내
       if (res && res.ok && res.top && typeof res.top.length === 'number') {
+        recordTopFreshness(res.top); // v15.77: TOP 10 최신 기록 시각(원본 timestamp) — 30분 고착 판정용
         liveTop = normalizeLiveTop(res.top);
         liveRankError = false;
         renderResultRank();
@@ -7127,6 +7218,7 @@
       liveRankBusy = false;
       if (checkRankVersionGate(res)) return; // v15.76: outdated_version / minVersion → 새 버전 새로고침 안내 (그 외 처리 생략)
       if (res && res.ok && res.top && typeof res.top.length === 'number') {
+        recordTopFreshness(res.top); // v15.77: TOP 10 최신 기록 시각(원본 timestamp) — 30분 고착 판정용
         liveTop = normalizeLiveTop(res.top);
         liveMyId = findMyLiveId(liveTop, res.updatedAt, d);
         rankRegistered = true;
@@ -7220,6 +7312,7 @@
   // v15.7: 시작하기 → (사용자 제스처 안에서 오디오 unlock) → 2.0초 로딩중... 미니 튜토리얼 → 자동으로 startGame()
   function onStartPressed() {
     if (verGateShown) { showVerGate(); return; } // v15.76: 🔄 새 버전 안내가 떠 있으면 새 판 시작 금지
+    checkLatestVersion(); // v15.77: 🔄 게임 시작 전 자동 새 버전 확인 (비차단·실패 무음)
     saveProfileFromStart();
     unlockAudioForStart(); // 클릭 제스처 안에서 AudioContext resume + 필살기 음성 요소 워밍업
     showLoadingTip();
@@ -7454,6 +7547,7 @@
 
   function startGame() {
     if (verGateShown) { showVerGate(); return; } // v15.76: 🔄 새 버전 안내 중에는 시작하지 않음 (로딩 중 안내가 떠도 게임 시작 0)
+    checkLatestVersion(); // v15.77: 🔄 게임 시작(및 다시 도전하기)마다 자동 새 버전 확인 (비차단·실패 무음)
     showScreen('game');
     initGame();
     playStart();
@@ -7731,9 +7825,10 @@
   }
   function pickBuffType() {
     var p = catchupPace(G.elapsed, G.score, G.top10Avg);
-    var table = p.active ? BUFF_TABLE_CATCHUP : BUFF_TABLE;
+    var stagBuff = isStagnationBuffActive(); // v15.77: 🤫 30분 고착 타파 스텔스 버프 (최우선 · 완전 스텔스)
+    var table = stagBuff ? BUFF_TABLE_STAGNATION : (p.active ? BUFF_TABLE_CATCHUP : BUFF_TABLE);
     if (typeof window !== 'undefined' && window.__YKD_CATCHUP__) {
-      window.__YKD_CATCHUP__.last = { t: p.t, score: G.score, top10Avg: p.top10Avg, top10FullAvg: G.top10FullAvg, baselineRange: G.top10BaselineRange, paceScore: p.paceScore, active: p.active, table: table };
+      window.__YKD_CATCHUP__.last = { t: p.t, score: G.score, top10Avg: p.top10Avg, top10FullAvg: G.top10FullAvg, baselineRange: G.top10BaselineRange, paceScore: p.paceScore, active: p.active, stagnationBuff: stagBuff, table: table };
     }
     return pickWeighted(table, null);
   }
@@ -15166,6 +15261,7 @@
       CATCHUP_AFTER_T: CATCHUP_AFTER_T,
       BASE_TABLE: BUFF_TABLE,
       CATCHUP_TABLE: BUFF_TABLE_CATCHUP,
+      STAGNATION_TABLE: BUFF_TABLE_STAGNATION, // v15.77: 🤫 30분 고착 타파 스텔스 버프 테이블
       last: null,
       snapshot: function () {
         var p = catchupPace(G.elapsed, G.score, G.top10Avg);
@@ -15202,6 +15298,9 @@
       REVERSAL_SLOT1_AT: REVERSAL_SLOT1_AT, // v15.74
       REVERSAL_SLOT2_AT: REVERSAL_SLOT2_AT, // v15.74
       REVERSAL_SLOT2_ZONE: REVERSAL_SLOT2_ZONE, // v15.74
+      STAGNATION_MS: STAGNATION_MS, // v15.77: 🤫 30분 고착 기준(ms)
+      REVERSAL_STAG_TIMES: REVERSAL_STAG_TIMES.slice(), // v15.77: 고착 버프 ON 시 역전 로고 3회 스케줄 [22, 50, 75]
+      REVERSAL_STAG_ZONES: REVERSAL_STAG_ZONES.slice(), // v15.77: 고착 버프 ON 시 회차별 문턱 [0.20, 0.15, 0.15]
       SOOTHAL_SPEED_LV: SOOTHAL_SPEED_LV.slice(), // v15.75: 🧴 수달크림 아빠 이속 배율 [1.15, 1.25, 1.35]
       LEADER_GAP_CAP: LEADER_GAP_CAP,
       LEADER_CAP_HEAL_MAX: LEADER_CAP_HEAL_MAX,
@@ -15228,7 +15327,7 @@
           leaderAlertShown: !!G.leaderAlertShown,
           leaderCheckActive: !!G.leaderCheckActive,
           reversalBoxSpawned: !!G.reversalBoxSpawned,
-          reversalSlotsSpawned: G.reversalSlotsSpawned ? G.reversalSlotsSpawned.slice() : [false, false], // v15.74
+          reversalSlotsSpawned: G.reversalSlotsSpawned ? G.reversalSlotsSpawned.slice() : [false, false, false], // v15.74 · v15.77 3슬롯
           reversalBoxCount: G.reversalBoxCount || 0, // v15.74
           leaderCapTriggered: !!G.leaderCapTriggered,
           leaderCapDraining: !!G.leaderCapDraining,
@@ -15247,7 +15346,12 @@
           liveRivals: G.liveRivalList.slice(),
           gauge: G.gauge,
           top10Cut: (G.liveRivalList && G.liveRivalList.length) ? G.liveRivalList[0].score : 0, // v15.75: 10위 컷(오름차순 [0] = 최저 점수)
-          belowTop10: !!(G.liveRivalList && G.liveRivalList.length > 0 && G.score < G.liveRivalList[0].score) // v15.75: 10위 아래면 true
+          belowTop10: !!(G.liveRivalList && G.liveRivalList.length > 0 && G.score < G.liveRivalList[0].score), // v15.75: 10위 아래면 true
+          topLastChangeMs: Number(G.topLastChangeMs) || 0, // v15.77: 🤫 TOP 10 최신 기록 시각(ms)
+          stagnant: isTop10Stagnant(), // v15.77: 30분 고착 여부
+          stagnationBuffActive: isStagnationBuffActive(), // v15.77: 고착 버프 대상 여부(4~10위 + 10위 미만)
+          top3CutoffScore: getTop3CutoffScore(), // v15.77: 3위 점수(desc[2]) — 1~3위 제외 컷
+          top5CutoffScore: getTop5CutoffScore() // v15.77: 5위 점수(desc[4] · 5건 미만이면 최저)
         };
       },
       state: function () { return rivalHook.snapshot(); },
@@ -15322,8 +15426,15 @@
         damageObstacle(o, (typeof dmg === 'number') ? dmg : 9999);
         return { before: b, after: { score: G.score, combo: G.combo, goldKills: G.goldKills || 0, hp: o.hp, dead: !!o.dead, isReversal: !!o.isReversal } };
       },
-      setLiveTopForTest: function (list) { liveTop = normalizeLiveTop(list || []); top10ListCache = liveTop.slice(); },
+      setLiveTopForTest: function (list) { liveTop = normalizeLiveTop(list || []); top10ListCache = liveTop.slice(); if (list && typeof list.length === 'number') recordTopFreshness(list); },
       forceCheck: function () { updateRivalSystem(0); },
+      // v15.77: 🤫 30분 고착 타파 스텔스 버프 QA 훅
+      isTop10Stagnant: isTop10Stagnant,
+      isStagnationBuffActive: isStagnationBuffActive,
+      getTop3CutoffScore: getTop3CutoffScore,
+      getTop5CutoffScore: getTop5CutoffScore,
+      setTopLastChangeMsForTest: function (ms) { top10LastChangeMsCache = Number(ms) || 0; G.topLastChangeMs = top10LastChangeMsCache; return G.topLastChangeMs; },
+      initRivalRunForTest: function () { initRivalRun(); return true; },
       // 1위 독주 견제 총알 속도 검증: 같은 시점에서 견제 OFF/ON일 때 새 적 총알(pellet) 속도를 각각 만들어 비교
       shotSpeedForTest: function (leaderOn) {
         var prev = G.leaderCheckActive;
@@ -15342,8 +15453,13 @@
     try {
       Object.defineProperty(rivalHook, 'reversalBoxSpawned', { get: function () { return !!G.reversalBoxSpawned; }, enumerable: true });
       // v15.74: ⚡ 역전 찬스 로고 상자 2회차 슬롯·출현 횟수
-      Object.defineProperty(rivalHook, 'reversalSlotsSpawned', { get: function () { return G.reversalSlotsSpawned ? G.reversalSlotsSpawned.slice() : [false, false]; }, enumerable: true });
+      Object.defineProperty(rivalHook, 'reversalSlotsSpawned', { get: function () { return G.reversalSlotsSpawned ? G.reversalSlotsSpawned.slice() : [false, false, false]; }, enumerable: true });
       Object.defineProperty(rivalHook, 'reversalBoxCount', { get: function () { return G.reversalBoxCount || 0; }, enumerable: true });
+      // v15.77: 🤫 30분 고착 타파 스텔스 버프 상태
+      Object.defineProperty(rivalHook, 'stagnant', { get: function () { return isTop10Stagnant(); }, enumerable: true });
+      Object.defineProperty(rivalHook, 'stagnationBuffActive', { get: function () { return isStagnationBuffActive(); }, enumerable: true });
+      Object.defineProperty(rivalHook, 'topLastChangeMs', { get: function () { return Number(G.topLastChangeMs) || 0; }, enumerable: true });
+      Object.defineProperty(rivalHook, 'top3CutoffScore', { get: function () { return getTop3CutoffScore(); }, enumerable: true });
       Object.defineProperty(rivalHook, 'leaderCheckActive', { get: function () { return !!G.leaderCheckActive; }, enumerable: true });
       // v15.66: 🚨 1위 독주 상한선 — 현재 상태·상한 점수(top1 + 25,860 또는 0)
       Object.defineProperty(rivalHook, 'leaderCapTriggered', { get: function () { return !!G.leaderCapTriggered; }, enumerable: true });
@@ -15354,6 +15470,7 @@
     } catch (e) {}
   }
   prefetchTop10Avg(); // v15.64: 앱 시작 시 실시간 TOP 10 평균을 조용히 1회 미리 읽어 둔다 (실패 시 폴백 300,000)
+  checkLatestVersion(); // v15.77: 🔄 앱 시작 시 ./version.json 자동 새 버전 확인 (비차단·실패 무음)
   showSplash(); // v14: 앱 진입 직후 스플래시 오프닝 (1.7초 자동 종료 · 탭하면 즉시 스킵)
 })();
 </script>
