@@ -409,6 +409,7 @@
    *           ③ 독주 상한선 이후 회복 상한 — G.leaderCapTriggered === true이면 모든 엄마 휴식 게이지 회복(우정한우·육진대 모임·기부하트·돌발 아이 성공·필살기·보스 격파)이 applyGaugeHeal()을 거쳐 1회당 최대 +1%만 적용(원본 회복 상수·테이블은 불변 · 발동 전·오프라인은 기존 그대로)
    *           ④ QA용 window.__YKD_RIVAL__에 leaderCapTriggered/leaderGapCap/leaderCapScore 추가 · window.__YKD_CATCHUP__에 baselineRange/top10FullAvg 추가 · 스플래시 버전 배지 v15.66
    *    v15.67: 💡 로딩 꿀팁 5종 압축 — LOADING_TIPS 11종 → 5종(고기+필살기 보스 점수 · 우정한우+파이널 4.5배 · 막판 15초 1.5배 · 돌발 "엄마~!" +4% · 한우·모임 게이지 회복) · 스플래시 하단 TIP도 같은 배열을 쓰므로 자동 반영 · 그 외 로직·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.67
+   *    v15.68: 💡 로딩 꿀팁 1번 문구 수정 + 버프 꿀팁 1종 추가 — LOADING_TIPS 5종 → 6종(① '고기 먹고 필살기로 보스 잡으면 점수 획득 크다!' → '고기(점수X2~3배) 후 보스를 잡으면 점수가 팡팡~!!' · ⑤ '한우·모임으로 엄마 휴식 게이지를 회복해요!' → '육진대 모임은 버프 효과+엄마 회복!' · ⑥ '버프는 3단계까지 중첩! 바닥에서 2번 튕겨요!' 신규 · ②~④ 그대로) · 스플래시 하단 TIP도 같은 배열을 쓰므로 자동 반영 · 그 외 로직·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.68
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -1710,9 +1711,10 @@
     letter-spacing: 0.01em;
     color: #2F4E86;
     text-align: center;
-    white-space: nowrap;
+    white-space: normal; /* v15.68: 긴 TIP(4번)은 한 줄을 넘으면 2줄 중앙 정렬로 자연 줄바꿈 — 말줄임 클리핑 0 */
+    word-break: keep-all;
+    overflow-wrap: break-word;
     overflow: hidden;
-    text-overflow: ellipsis;
     opacity: 0;
     transform: translateY(6px) scale(0.96);
   }
@@ -4053,7 +4055,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.67</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.68</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -4440,7 +4442,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.67';
+  var APP_VERSION = 'v15.68';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
@@ -5334,13 +5336,14 @@
       } // buyUrl이 채워지면 기본 a[target=_blank rel=noopener] 동작으로 바로 열린다
     });
   }
-  // v15.51: 로딩(스플래시) 화면 하단 한 줄 꿀팁 — 매 로딩마다 랜덤 1개(연속 중복 방지) · 로딩 화면은 2.2초마다 부드럽게 전환 · v15.54 11종(우정한우×보스 추가) · v15.67 11종 → 5종 압축
+  // v15.51: 로딩(스플래시) 화면 하단 한 줄 꿀팁 — 매 로딩마다 랜덤 1개(연속 중복 방지) · 로딩 화면은 2.2초마다 부드럽게 전환 · v15.54 11종(우정한우×보스 추가) · v15.67 11종 → 5종 압축 · v15.68 5종 → 6종(①·⑤ 문구 수정 + ⑥ 버프 꿀팁 추가)
   var LOADING_TIPS = [
-    'TIP : 고기 먹고 필살기로 보스 잡으면 점수 획득 크다!',
+    'TIP : 고기(점수X2~3배) 후 보스를 잡으면 점수가 팡팡~!!',
     'TIP : 우정한우랑 파이널이 겹치면 최대 4.5배!',
     'TIP : 막판 15초 파이널 올인 러쉬는 점수 1.5배!',
-    'TIP : 돌발 "엄마~!" 아이를 막으면 엄마 휴식 +4%!',
-    'TIP : 한우·모임으로 엄마 휴식 게이지를 회복해요!'
+    'TIP : "엄마~!" 달려오는 아기 안으면 +1,500점·필살기+12%·회복+4%!',
+    'TIP : 육진대 모임은 버프 효과+엄마 회복!',
+    'TIP : 버프는 3단계까지 중첩! 바닥에서 2번 튕겨요!'
   ];
   var LOADING_TIP_PERIOD = 2.2;
   var lastLoadingTipIdx = -1;
