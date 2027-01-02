@@ -398,6 +398,11 @@
    *           ② 동적 우정한우 드랍률(pickBuffType) — t = clamp(G.elapsed, 0, 90) · paceScore = G.top10Avg × (t / 90) · t >= 5초 && G.score < paceScore일 때만 보정 테이블 사용:
    *              우정한우 17→22 (+5%p) · 김칩스 26→23 · 수달크림 25→23 · 맨투맨 15 유지 · 육진대 모임 17 유지 = 합 100 (평균 이상 페이스는 기존 17/26/25/15/17 그대로 · 초반 0~5초 중립 · 유저 UI 문구 없음)
    *           ③ QA용 window.__YKD_CATCHUP__ 디버그 스냅샷(마지막 추첨 상태·테이블·샘플링 훅) 추가 · 이미지 자산·밸런스·로딩 PPL #0~#6·필살기 5종·game_guide.jpg 전부 불변 · 스플래시 버전 배지 v15.64
+   *    v15.65: 🏆 실시간 TOP 10 연동 3종 — 🎯 바로 위 순위 추월 알림 · 👑 1위 독주 견제 · ⚡ 역전 찬스 황금상자! (서버·구글 시트 변경 0 · 플레이 중 네트워크 요청 0)
+   *           ① 🎯 바로 위 순위 추월 알림 — prefetchTop10Avg()가 받은 실시간 TOP 10 목록을 세션 캐시(top10ListCache)에 함께 저장 → initGame()에서 G.liveRivalList(점수 오름차순·동점 중복 제거 · 순위 번호 유지)로 캐시. 상단 HUD·보스 바 아래 슬림 반투명 칩 `🎯 N위 닉네임님까지 남은점수점`(10위 점수 -100,000점 이내부터 표시). G.score가 rival.score 이상이 되는 순간 판당 순위별 딱 1회 `🔥 N위 닉네임님 추월!!`(1위 돌파는 `👑 실시간 1위 닉네임님 돌파!!` 골드) + 짧은 팡파레 + 진동 [30,20,40] / 1위 [40,30,80] · 다음 목표는 자동으로 N-1위로 전진
+   *           ② 👑 1위 독주 견제 — 1위 점수의 90% 이상에서 판당 1회 `🚨 1위 경신 직전!`(칩 레드/골드 펄스) · 1위 돌파 시 `👑 1위 독주 견제 ON! 집중!` + G.leaderCheckActive = true → 몹 스폰 간격 ÷1.12(+12% 압박) · 새로 나는 적 총알 속도 ×1.10 (발동 중에만 · 평소 상수·밸런스 불변 · 보스 HP 리셋 없음)
+   *           ③ ⚡ 역전 찬스 황금상자 — 75초 파이널 올인 러시 중 다음 순위와 10% 이내면 판당 1회 G.reversalBoxSpawned = true + 기존 spawnGoldBox() 재사용으로 황금 배달 상자 1개 확정 출현 + `⚡ 역전 찬스! 황금 상자 출현!` + 가벼운 차임
+   *           ④ QA용 window.__YKD_RIVAL__ 스냅샷/테스트 훅 · 이미지 자산·밸런스·로딩 PPL #0~#6·필살기 5종·game_guide.jpg·v15.64 따라잡기 보정·MEETING_HEAL_LV [5,6,8] 전부 불변 · 스플래시 버전 배지 v15.65
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2351,6 +2356,115 @@
     to { transform: translate(-50%, 0) scale(1); opacity: 1; }
   }
 
+  /* ---------- v15.65: 🎯 바로 위 순위 추월 알림 칩 — 상단 HUD·보스 바 아래 슬림 반투명 칩 (게임 흐름 유지 · 포인터 통과) ---------- */
+  .rival-chip {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100% - 16px);
+    box-sizing: border-box;
+    padding: 2px 10px 3px;
+    border-radius: 999px;
+    background: rgba(27, 44, 85, 0.66);
+    border: 1.5px solid rgba(255, 255, 255, 0.72);
+    color: #FFF8E1;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(10.5px, 3.2vw, 12.5px);
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 3px 9px rgba(20, 40, 80, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    z-index: 6;
+    pointer-events: none;
+  }
+  .rival-chip[hidden] { display: none; }
+  .field-wrap.has-boss .rival-chip { top: 42px; }
+  .rival-chip.is-leader-near {
+    border-color: #FFD166;
+    background: rgba(127, 29, 29, 0.78);
+    color: #FFF3C4;
+    animation: rivalNearPulse 0.62s ease-in-out infinite;
+  }
+  @keyframes rivalNearPulse {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.38), 0 3px 9px rgba(20, 40, 80, 0.26); }
+    50% { box-shadow: 0 0 0 5px rgba(255, 90, 110, 0.55), 0 0 14px rgba(255, 90, 110, 0.65); }
+  }
+
+  /* ---------- v15.65: 추월 축하 · 1위 견제 · 역전 찬스 비차단 토스트 (약 1.6초 · 포인터 통과) ---------- */
+  .rival-toast {
+    position: absolute;
+    top: 38px;
+    left: 50%;
+    transform: translate(-50%, -8px) scale(0.92);
+    max-width: calc(100% - 14px);
+    box-sizing: border-box;
+    padding: 5px 14px 6px;
+    border-radius: 999px;
+    background: rgba(27, 44, 85, 0.9);
+    border: 2px solid #FFFFFF;
+    color: #FFFFFF;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(12.5px, 3.9vw, 15px);
+    line-height: 1.28;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 6px 16px rgba(20, 40, 80, 0.32);
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    z-index: 7;
+    pointer-events: none;
+  }
+  .rival-toast[hidden] { display: none; }
+  .rival-toast.is-show {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+    transition: none;
+    animation: rivalToastIn 0.26s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  }
+  .rival-toast.is-show.is-fading {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(0.96);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    animation: none;
+  }
+  @keyframes rivalToastIn {
+    0% { opacity: 0; transform: translate(-50%, -10px) scale(0.8); }
+    100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  }
+  .field-wrap.has-boss .rival-toast { top: 76px; }
+  .rival-toast.is-fire {
+    background: linear-gradient(135deg, #FF8A1F, #E5383B);
+    color: #FFF8E1;
+    box-shadow: 0 6px 16px rgba(229, 56, 59, 0.42), 0 0 0 3px rgba(255, 209, 102, 0.32);
+  }
+  .rival-toast.is-gold {
+    background: linear-gradient(135deg, #FFF3C4, #FFD166 55%, #FFB020);
+    color: #5A3200;
+    box-shadow: 0 6px 16px rgba(245, 163, 0, 0.42), 0 0 0 4px rgba(255, 209, 102, 0.42);
+  }
+  .rival-toast.is-alert {
+    background: linear-gradient(135deg, #7F1D1D, #B3182E);
+    border-color: #FFD166;
+    color: #FFF3C4;
+    box-shadow: 0 6px 16px rgba(127, 29, 29, 0.5), 0 0 0 3px rgba(255, 209, 102, 0.42);
+  }
+  .rival-toast.is-leader-on {
+    background: linear-gradient(135deg, #5A3200, #B87900);
+    border-color: #FFD166;
+    color: #FFF3C4;
+    box-shadow: 0 6px 16px rgba(184, 121, 0, 0.48), 0 0 0 3px rgba(255, 209, 102, 0.42);
+  }
+  .rival-toast.is-reversal {
+    background: linear-gradient(135deg, #FFE08A, #FFB020 60%, #FF8A1F);
+    color: #5A3200;
+    box-shadow: 0 6px 16px rgba(255, 138, 31, 0.45), 0 0 0 3px rgba(43, 127, 255, 0.3);
+  }
+
   /* ---------- v13.1: 보유 버프·PPL 레벨 전용 슬림 줄 (동그란 아이콘 + '김칩스 Lv2' 다크 알약 배지) ---------- */
   .buff-lv-strip {
     flex-shrink: 0;
@@ -3933,7 +4047,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.64</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.65</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -4173,6 +4287,9 @@
         <canvas id="game-canvas"></canvas>
         <!-- v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 경고 띠 (1.2초 · 포인터 통과) -->
         <div class="kid-alert" id="kid-alert" hidden aria-hidden="true"><span id="kid-alert-text">🚨 "엄마~!" 아이가 달려온다! 막아라!</span></div>
+        <!-- v15.65: 🎯 바로 위 순위 추월 알림 칩 · 비차단 토스트 (포인터 통과 · 게임 흐름 유지) -->
+        <div class="rival-chip" id="rival-chip" hidden aria-hidden="true"><span id="rival-chip-text"></span></div>
+        <div class="rival-toast" id="rival-toast" hidden aria-hidden="true"><span id="rival-toast-text"></span></div>
         <!-- v15.42: 👑 파이널 올인 러시 ×1.5 필살기급 컷인 — 막판 15초(75초) 진입 1회 · 반투명(뒤 게임·총알 비침) · 약 1.2초 표시 후 자동 페이드 · 포인터 통과 -->
         <div class="spurt-cutin" id="spurt-cutin" hidden aria-hidden="true">
           <div class="spurt-flash" aria-hidden="true"></div>
@@ -4317,7 +4434,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.64';
+  var APP_VERSION = 'v15.65';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
@@ -4520,6 +4637,13 @@
   var BUFF_TABLE_CATCHUP = [['hanwoo', 22], ['kimchips', 23], ['soothal', 23], ['sweatshirt', 15], ['meeting', 17]];
   var TOP10_AVG_FALLBACK = 300000; // v15.64: TOP 10을 못 불러오면(오프라인·빈 목록·fetch 불가) 쓰는 안전 폴백 평균
   var CATCHUP_AFTER_T = 5;         // v15.64: 초반 0~5초는 보정 없음(중립 17%)
+  // v15.65: 🏆 실시간 TOP 10 연동 3종 상수 (발동하지 않을 때는 기존 밸런스·상수 100% 그대로)
+  var RIVAL_CHIP_GAP = 100000;         // 🎯 칩 표시 문턱: 10위 점수 - 100,000점 이상이면 표시(10위를 추월한 뒤엔 항상 표시)
+  var RIVAL_TOAST_TIME = 1.6;          // 🔥 추월 축하 토스트 표시 시간(초)
+  var RIVAL_LEADER_PHASE_A = 0.90;     // 🚨 1위 경신 직전 경고: 1위 점수의 90% 이상
+  var LEADER_CHECK_SPAWN_MULT = 1.12;  // 👑 1위 독주 견제: 몹 스폰 간격 ÷1.12 (+12% 압박)
+  var LEADER_CHECK_BULLET_MULT = 1.10; // 👑 1위 독주 견제: 새로 나는 적 총알 속도 ×1.10
+  var REVERSAL_BOX_ZONE = 0.10;        // ⚡ 역전 찬스: 75초 이후 다음 순위와 10% 이내
   // v14: PPL 5종 정의(아이콘·가중치·역할·컷인 문구의 단일 출처) — meeting은 돗자리 모임 사진 스티커 icon_group.png에 연결
   var PPL_DEFS = {
     hanwoo:     { key: 'hanwoo',     name: '우정한우육가공', weight: 17, icon: 'icon_hanwoo.png',   cutinImg: 'icon_hanwoo.png',   aura: '#B3122E', cls: 'ppl-hanwoo',   dad: false, line: '우정한우육가공! 일정시간 점수 ×2~×3!' },
@@ -5035,6 +5159,11 @@
   // v15.42: 👑 파이널 올인 러시 — 상단 타이머 옆 ×1.5 뱃지 · 75초 진입 필살기급 컷인
   var spurtChip = $('spurt-chip');
   var spurtCutin = $('spurt-cutin');
+  // v15.65: 🎯 바로 위 순위 추월 알림 칩 · 비차단 토스트
+  var rivalChip = $('rival-chip');
+  var rivalChipText = $('rival-chip-text');
+  var rivalToast = $('rival-toast');
+  var rivalToastText = $('rival-toast-text');
   var ultHint = $('ult-hint');
   var wrap = $('field-wrap');
   var canvas = $('game-canvas');
@@ -5944,6 +6073,17 @@
     lastTs: 0,
     score: 0,
     top10Avg: 0, // v15.64: 판 시작 시 캐시한 실시간 TOP 10 평균 점수 (따라잡기 보정 기준 · 0이면 폴백 300,000)
+    // v15.65: 🏆 실시간 TOP 10 연동 3종 상태 (initGame에서 매 판 초기화)
+    liveRivalList: [],
+    rivalMinScore: 0,
+    liveTop1Score: 0,
+    rivalIdx: 0,
+    overtakenRivals: [],
+    leaderAlertShown: false,
+    leaderCheckActive: false,
+    reversalBoxSpawned: false,
+    rivalToastT: 0,
+    rivalToastKind: '',
     combo: 0,
     maxCombo: 0,
     comboTimer: 0,
@@ -6330,6 +6470,7 @@
   //  - 판 시작 시 G.top10Avg에 캐시 → 플레이 도중 네트워크 요청 0.
   var top10AvgCache = null;    // 성공적으로 구한 TOP 10 평균 (세션 캐시)
   var top10AvgLoading = false; // 시작 시 미리 읽기 중복 방지
+  var top10ListCache = null;   // v15.65: 성공적으로 구한 실시간 TOP 10 목록 (세션 캐시 — 순위 경쟁 3종이 재사용 · 추가 네트워크 0)
 
   function computeTop10AvgScore(list) {
     if (!list || typeof list.length !== 'number') return 0;
@@ -6363,9 +6504,255 @@
           if (res && res.ok && res.top && typeof res.top.length === 'number' && res.top.length > 0) {
             var avg = computeTop10AvgScore(res.top);
             if (avg > 0) top10AvgCache = avg;
+            // v15.65: 실시간 TOP 10 목록도 함께 세션 캐시 → initGame()에서 순위 경쟁 3종에 재사용 (추가 네트워크 요청 0)
+            var normTop = normalizeLiveTop(res.top);
+            if (normTop.length > 0) top10ListCache = normTop;
           }
         }, function () { top10AvgLoading = false; });
     } catch (e) { top10AvgLoading = false; }
+  }
+
+  // ======================= v15.65: 🏆 실시간 TOP 10 연동 3종 (🎯 추월 알림 · 👑 1위 독주 견제 · ⚡ 역전 찬스 황금상자) =======================
+  //  · 서버·구글 시트 변경 0 · 플레이 도중 네트워크 요청 0 — prefetchTop10Avg()가 받은 목록(top10ListCache)이나 liveTop을 initGame()에서 G.liveRivalList로 캐시한다.
+  //  · 실시간 목록이 비어 있거나 오프라인이면 3종 모두 조용히 꺼진다(오류 0).
+  var RIVAL_TOAST_PRIO = { alert: 20, fire: 35, 'leader-on': 40, reversal: 45, gold: 50 };
+  var rivalChipShown = false;
+  var rivalChipTextCache = '';
+  var rivalChipNearCache = false;
+  var rivalToastQueue = [];
+  var rivalToastLog = [];    // QA용 — 실제 표시된 토스트 기록
+  var rivalOvertakeLog = []; // QA용 — 추월 판정 기록
+
+  function fmtComma(n) {
+    n = Math.max(0, Math.round(Number(n) || 0));
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  // 실시간 TOP 10 목록 — 실시간 읽기(liveTop)가 있으면 우선, 없으면 시작 시 프리페치 세션 캐시
+  function getLiveTopList() {
+    if (!isLiveRanking()) return [];
+    if (liveTop !== null) return liveTop.length ? liveTop : [];
+    return (top10ListCache && top10ListCache.length) ? top10ListCache : [];
+  }
+
+  // TOP 10 → 점수 오름차순 경쟁 목록 [{rank, nick, region, score}] (동점이면 아래 순위 하나만 유지 — 먼저 넘는 순위 기준)
+  function buildLiveRivalList(top) {
+    if (!top || !top.length) return [];
+    var rows = [], i;
+    for (i = 0; i < top.length && i < 10; i++) {
+      var r = top[i] || {};
+      rows.push({ rank: i + 1, nick: String(r.nick || '열정대디'), region: String(r.region || '서울'), score: Math.max(0, Number(r.score) || 0) });
+    }
+    rows.sort(function (a, b) { return (a.score - b.score) || (b.rank - a.rank); });
+    var out = [], last = null;
+    for (i = 0; i < rows.length; i++) {
+      if (last !== null && rows[i].score === last) continue;
+      out.push(rows[i]);
+      last = rows[i].score;
+    }
+    return out;
+  }
+
+  // initGame(): 이번 판 순위 경쟁 상태 초기화 (네트워크 요청 0)
+  function initRivalRun() {
+    G.liveRivalList = buildLiveRivalList(getLiveTopList());
+    G.rivalMinScore = G.liveRivalList.length ? G.liveRivalList[0].score : 0;
+    G.liveTop1Score = G.liveRivalList.length ? G.liveRivalList[G.liveRivalList.length - 1].score : 0;
+    G.rivalIdx = 0;
+    G.overtakenRivals = [];
+    G.leaderAlertShown = false;
+    G.leaderCheckActive = false;
+    G.reversalBoxSpawned = false;
+    resetRivalUI();
+  }
+
+  // 바로 위 순위 목표 (아직 추월하지 않은 다음 라이벌 — 점수 오름차순 목록의 G.rivalIdx)
+  function currentRivalTarget() {
+    if (!G.liveRivalList || !G.liveRivalList.length) return null;
+    return (G.rivalIdx < G.liveRivalList.length) ? G.liveRivalList[G.rivalIdx] : null;
+  }
+
+  function hideRivalChip() {
+    rivalChipShown = false;
+    rivalChipTextCache = '';
+    rivalChipNearCache = false;
+    if (rivalChip) {
+      rivalChip.hidden = true;
+      rivalChip.classList.remove('is-leader-near');
+    }
+  }
+
+  function updateRivalChip() {
+    if (!rivalChip) return;
+    var target = currentRivalTarget();
+    var inRange = !!(target && G.running && G.score >= G.rivalMinScore - RIVAL_CHIP_GAP);
+    // v15.1 "엄마~!" 경고 띠(1.2초)와 같은 자리(top 5px)라 겹치는 동안만 잠시 숨김
+    if (kidAlert && !kidAlert.hidden) inRange = false;
+    if (!inRange) {
+      if (rivalChipShown) hideRivalChip();
+      return;
+    }
+    var gap = Math.max(0, Math.ceil(target.score - G.score));
+    var txt = '🎯 ' + target.rank + '위 ' + target.nick + '님까지 ' + fmtComma(gap) + '점';
+    if (!rivalChipShown) {
+      rivalChipShown = true;
+      rivalChip.hidden = false;
+    }
+    if (txt !== rivalChipTextCache) {
+      rivalChipTextCache = txt;
+      if (rivalChipText) rivalChipText.textContent = txt; else rivalChip.textContent = txt;
+    }
+    var near = !!(G.leaderAlertShown && !G.leaderCheckActive && G.liveTop1Score > 0 && G.score < G.liveTop1Score);
+    if (near !== rivalChipNearCache) {
+      rivalChipNearCache = near;
+      rivalChip.classList.toggle('is-leader-near', near);
+    }
+  }
+
+  function hideRivalToastNow() {
+    if (rivalToast) {
+      rivalToast.hidden = true;
+      rivalToast.className = 'rival-toast';
+    }
+    if (rivalToastText) rivalToastText.textContent = '';
+    G.rivalToastT = 0;
+    G.rivalToastKind = '';
+  }
+
+  function resetRivalUI() {
+    rivalToastQueue.length = 0;
+    hideRivalChip();
+    hideRivalToastNow();
+  }
+
+  function showRivalToast(text, kind, dur, force) {
+    if (!rivalToast) return;
+    kind = kind || 'fire';
+    if (!force && G.rivalToastT > 0) {
+      var curP = RIVAL_TOAST_PRIO[G.rivalToastKind] || 0;
+      var newP = RIVAL_TOAST_PRIO[kind] || 0;
+      if (newP < curP) {
+        rivalToastQueue.push({ text: text, kind: kind, dur: dur });
+        return;
+      }
+    }
+    G.rivalToastT = dur || RIVAL_TOAST_TIME;
+    G.rivalToastKind = kind;
+    if (rivalToastText) rivalToastText.textContent = text; else rivalToast.textContent = text;
+    rivalToast.className = 'rival-toast is-' + kind;
+    rivalToast.hidden = false;
+    void rivalToast.offsetWidth;
+    rivalToast.className = 'rival-toast is-' + kind + ' is-show';
+    // 같은 순간 일반 단계 토스트(stage-toast)가 겹치면 잠시 내려 중복 연출을 정돈 (파이널 컷인 때와 동일한 방식)
+    if (stageToast && !stageToast.hidden) {
+      stageToast.hidden = true;
+      stageToast.classList.remove('show');
+      G.toastTimer = 0;
+    }
+    rivalToastLog.push({ text: text, kind: kind, t: Math.round(G.elapsed * 100) / 100, score: G.score });
+    if (rivalToastLog.length > 40) rivalToastLog.shift();
+  }
+
+  function playRivalOvertake(isTop) {
+    if (isTop) {
+      // 1위 돌파 — 조금 더 힘찬 골드 팡파레
+      beep(523, 0.08, 'triangle', 0.09, 0);
+      beep(659, 0.08, 'triangle', 0.09, 0.075);
+      beep(784, 0.09, 'triangle', 0.10, 0.15);
+      beep(1047, 0.22, 'triangle', 0.11, 0.235, 1568);
+      try { if (navigator.vibrate) navigator.vibrate([40, 30, 80]); } catch (e) {}
+    } else {
+      // 2~10위 추월 — 가벼운 2음 팡파레
+      beep(659, 0.07, 'triangle', 0.09, 0);
+      beep(880, 0.11, 'triangle', 0.11, 0.065);
+      try { if (navigator.vibrate) navigator.vibrate([30, 20, 40]); } catch (e) {}
+    }
+  }
+  function playRivalAlert() {
+    beep(988, 0.07, 'triangle', 0.09, 0);
+    beep(988, 0.07, 'triangle', 0.09, 0.11);
+  }
+  function playRivalLeaderOn() {
+    beep(659, 0.08, 'triangle', 0.09, 0);
+    beep(880, 0.08, 'triangle', 0.09, 0.07);
+    beep(1318, 0.16, 'sine', 0.09, 0.14);
+  }
+  function playRivalReversal() {
+    beep(988, 0.06, 'triangle', 0.09, 0);
+    beep(1318, 0.10, 'triangle', 0.10, 0.055);
+  }
+
+  function updateRivalSystem(dt) {
+    // 토스트 타이머 (시각 연출 전용 — 게임 흐름과 무관)
+    if (G.rivalToastT > 0) {
+      G.rivalToastT -= dt;
+      if (rivalToast && G.rivalToastT <= 0.3 && rivalToast.className.indexOf('is-fading') === -1) {
+        rivalToast.className = rivalToast.className + ' is-fading';
+      }
+      if (G.rivalToastT <= 0) {
+        var next = rivalToastQueue.shift();
+        if (next) {
+          G.rivalToastT = 0;
+          showRivalToast(next.text, next.kind, next.dur, true);
+        } else {
+          hideRivalToastNow();
+        }
+      }
+    }
+
+    if (!G.liveRivalList || !G.liveRivalList.length) {
+      updateRivalChip();
+      return;
+    }
+
+    // ---- ① 🎯 바로 위 순위 추월 판정 (판당 순위별 딱 1회 · G.rivalIdx는 뒤로 가지 않는다) ----
+    var crossed = null;
+    while (G.rivalIdx < G.liveRivalList.length && G.score >= G.liveRivalList[G.rivalIdx].score) {
+      var rv = G.liveRivalList[G.rivalIdx];
+      G.overtakenRivals.push({ rank: rv.rank, nick: rv.nick, score: rv.score });
+      crossed = rv;
+      G.rivalIdx++;
+    }
+    if (crossed) {
+      rivalOvertakeLog.push({ rank: crossed.rank, nick: crossed.nick, score: crossed.score, t: Math.round(G.elapsed * 100) / 100 });
+      if (rivalOvertakeLog.length > 40) rivalOvertakeLog.shift();
+      var isTop = crossed.score >= G.liveTop1Score;
+      rivalToastQueue.length = 0;
+      G.rivalToastT = 0;
+      if (isTop) {
+        showRivalToast('👑 실시간 1위 ' + crossed.nick + '님 돌파!!', 'gold', 1.9, true);
+      } else {
+        showRivalToast('🔥 ' + crossed.rank + '위 ' + crossed.nick + '님 추월!!', 'fire', RIVAL_TOAST_TIME, true);
+      }
+      playRivalOvertake(isTop);
+    }
+
+    // ---- ② 👑 1위 독주 견제 (Phase A 경고 → Phase B 발동, 각각 판당 1회) ----
+    if (G.liveTop1Score > 0) {
+      if (!G.leaderAlertShown && !G.leaderCheckActive && G.score >= G.liveTop1Score * RIVAL_LEADER_PHASE_A && G.score < G.liveTop1Score) {
+        G.leaderAlertShown = true;
+        showRivalToast('🚨 1위 경신 직전!', 'alert', 1.5);
+        playRivalAlert();
+      }
+      if (!G.leaderCheckActive && G.score >= G.liveTop1Score) {
+        G.leaderCheckActive = true;
+        showRivalToast('👑 1위 독주 견제 ON! 집중!', 'leader-on', 1.8);
+        playRivalLeaderOn();
+      }
+    }
+
+    // ---- ③ ⚡ 역전 찬스 황금상자 (75초 이후 · 다음 순위와 10% 이내 · 판당 1회 · 기존 spawnGoldBox 재사용) ----
+    if (!G.reversalBoxSpawned && G.elapsed >= 75.0 && G.running && G.gauge > 0) {
+      var rt = currentRivalTarget();
+      if (rt && G.score < rt.score && (rt.score - G.score) <= rt.score * REVERSAL_BOX_ZONE) {
+        G.reversalBoxSpawned = true;
+        spawnGoldBox();
+        showRivalToast('⚡ 역전 찬스! 황금 상자 출현!', 'reversal', 1.8);
+        playRivalReversal();
+      }
+    }
+
+    updateRivalChip();
   }
 
   // v15.12: 랭킹 카드 동기화 상태 배지 — 연결 전/중/완료/실패를 한눈에
@@ -6647,6 +7034,7 @@
     // v15.64: 판 시작 시 TOP 10 평균 캐시(플레이 도중 네트워크 요청 0) — 아직 없으면 시작 시 조용히 1회 미리 읽기
     prefetchTop10Avg();
     G.top10Avg = getTop10AvgScore();
+    initRivalRun(); // v15.65: 🏆 실시간 TOP 10 순위 경쟁 3종 초기화 (네트워크 요청 0)
     G.combo = 0;
     G.maxCombo = 0;
     G.comboTimer = 0;
@@ -7005,6 +7393,12 @@
     var sc = G.sc;
     // v15.8: 스테이지가 오를수록 탄속 소폭 상승 — 4~6단계 후반은 stageSpeed의 ×0.80 완화가 그대로 반영된다
     var v = bd.speed * speedScale() * (0.55 + 0.30 * stageSpeed());
+    // v15.65: 👑 1위 독주 견제 발동 중에는 새로 나는 적 총알만 ×1.10 (상한 = maxObstacleSpeed ×1.10) — 평소엔 불변
+    if (G.leaderCheckActive) {
+      v *= LEADER_CHECK_BULLET_MULT;
+      var vCap = maxObstacleSpeed() * LEADER_CHECK_BULLET_MULT;
+      if (v > vCap) v = vCap;
+    }
     var it = {
       type: type, kind: 'shot',
       isBuff: false, isEnemy: true, isMob: false, isShot: true,
@@ -7265,7 +7659,9 @@
       // v15.45: 1~6단계 모두 STAGES[i].spawnMin~spawnMax 간격을 그대로 사용 — 0.70초 하한 floor · 스테이지 감산 · 보스전 ×1.6 · 후반 ×0.82 곱 없음
       //         (1~5단계 0.62~0.84 → 0.51~0.70초 상승 곡선 · 6단계 파이널 0.48~0.68초는 v15.42 그대로)
       var mobGap = st.spawnMin + Math.random() * (st.spawnMax - st.spawnMin);
-      G.spawnTimer = Math.max(st.spawnMin, mobGap);
+      // v15.65: 👑 1위 독주 견제 발동 중에는 몹 스폰 간격 ÷1.12 (+12% 압박) — 평소엔 기존 상수 그대로
+      if (G.leaderCheckActive) mobGap /= LEADER_CHECK_SPAWN_MULT;
+      G.spawnTimer = Math.max(st.spawnMin / (G.leaderCheckActive ? LEADER_CHECK_SPAWN_MULT : 1), mobGap);
     }
 
     // ---- v15.16: 📦 황금 택배 상자 레어 보너스 몹 — 18 / 42 / 68초에 한 번씩 (한 판 최대 3회) ----
@@ -7579,6 +7975,8 @@
       endGame('time');
       return;
     }
+
+    updateRivalSystem(dt); // v15.65: 🎯 추월 알림 · 👑 1위 견제 · ⚡ 역전 찬스
 
     var tl = Math.max(0, Math.ceil(DURATION - G.elapsed));
     if (tl !== G.shownTime) {
@@ -13919,6 +14317,7 @@
     hideMomCutin();
     hideKidAlert(); // v15.1: "엄마~!" 돌발 이벤트 경고 띠도 함께 정리
     hideLastSpurtCutin(); // v15.42: 👑 파이널 올인 러시 ×1.5 컷인·뱃지도 함께 정리
+    resetRivalUI(); // v15.65: 🎯 추월 칩·비차단 토스트 정리
     hideMomDangerCutin(); // v15.50: 😱 엄마 위기(20%) 임팩트 컷인·히트스톱도 함께 정리
     if (spurtChip) spurtChip.hidden = true;
     if (hudTime) hudTime.classList.remove('spurt');
@@ -14293,6 +14692,88 @@
       setCacheForTest: function (v) { top10AvgCache = (v === null) ? null : Number(v); },
       prefetch: prefetchTop10Avg
     };
+  }
+  // v15.65: 🏆 실시간 TOP 10 연동 3종 QA용 디버그 훅 — 스냅샷·테스트 헬퍼 (게임 동작에는 관여하지 않음)
+  if (typeof window !== 'undefined') {
+    var rivalHook = {
+      CHIP_GAP: RIVAL_CHIP_GAP,
+      TOAST_TIME: RIVAL_TOAST_TIME,
+      LEADER_PHASE_A: RIVAL_LEADER_PHASE_A,
+      LEADER_SPAWN_MULT: LEADER_CHECK_SPAWN_MULT,
+      LEADER_BULLET_MULT: LEADER_CHECK_BULLET_MULT,
+      REVERSAL_BOX_ZONE: REVERSAL_BOX_ZONE,
+      BASE_MEETING_HEAL_LV: MEETING_HEAL_LV.slice(),
+      toastLog: rivalToastLog,
+      overtakeLog: rivalOvertakeLog,
+      snapshot: function () {
+        var tg = currentRivalTarget();
+        return {
+          t: G.elapsed, score: G.score,
+          rivalCount: G.liveRivalList.length,
+          rivalMinScore: G.rivalMinScore,
+          liveTop1Score: G.liveTop1Score,
+          rivalIdx: G.rivalIdx,
+          target: tg ? { rank: tg.rank, nick: tg.nick, score: tg.score } : null,
+          overtaken: G.overtakenRivals.slice(),
+          chipVisible: !!rivalChipShown,
+          chipText: rivalChipTextCache,
+          leaderAlertShown: !!G.leaderAlertShown,
+          leaderCheckActive: !!G.leaderCheckActive,
+          reversalBoxSpawned: !!G.reversalBoxSpawned,
+          toastVisible: !!(G.rivalToastT > 0),
+          toastText: (G.rivalToastT > 0 && rivalToastText) ? rivalToastText.textContent : '',
+          toastKind: G.rivalToastKind || '',
+          toastQueue: rivalToastQueue.length,
+          goldBoxesAlive: G.items ? G.items.filter(function (o) { return o.isGold && !o.dead; }).length : 0,
+          goldSpawnedFlags: G.goldSpawned ? G.goldSpawned.slice() : [],
+          liveRivals: G.liveRivalList.slice(),
+          gauge: G.gauge
+        };
+      },
+      state: function () { return rivalHook.snapshot(); },
+      setScoreForTest: function (v) { G.score = Math.max(0, Math.round(Number(v) || 0)); updateHudScore(); },
+      setElapsedForTest: function (v) { G.elapsed = Math.max(0, Math.min(DURATION - 0.01, Number(v) || 0)); },
+      // 시간을 건너뛰며 '이미 지나간' 이벤트(파이널 컷인·돌발 아이·보스·황금상자·단계 토스트)를 지난 것으로 표시 (테스트 전용)
+      jumpElapsedForTest: function (v) {
+        G.elapsed = Math.max(0, Math.min(DURATION - 0.01, Number(v) || 0));
+        G.spurtShown = G.elapsed >= (DURATION - LAST_SPURT_TIME);
+        hideLastSpurtCutin();
+        var lastIdx = STAGES.length - 1;
+        while (G.stageIndex < lastIdx && G.elapsed >= STAGES[G.stageIndex + 1].from) enterStage(G.stageIndex + 1, false);
+        if (stageToast) { stageToast.hidden = true; stageToast.classList.remove('show'); }
+        G.toastTimer = 0;
+        var i;
+        for (i = 0; i < KID_EVENT.times.length; i++) { if (KID_EVENT.times[i] <= G.elapsed) G.kidSpawned[i] = true; }
+        for (i = 0; i < BOSS_SEQ.length; i++) {
+          if (BOSS_SEQ[i].warningAt <= G.elapsed) G.bossWarned[i] = true;
+          if (BOSS_SEQ[i].enterAt <= G.elapsed) G.bossSpawned[i] = true;
+        }
+        for (i = 0; i < GOLD_BOX_TIMES.length; i++) { if (GOLD_BOX_TIMES[i] <= G.elapsed) G.goldSpawned[i] = true; }
+        updateLastSpurtUI();
+        return G.elapsed;
+      },
+      setGaugeForTest: function (v) { G.gauge = Math.max(1, Math.min(100, Number(v) || 100)); updateGaugeUI(); },
+      setLiveTopForTest: function (list) { liveTop = normalizeLiveTop(list || []); top10ListCache = liveTop.slice(); },
+      forceCheck: function () { updateRivalSystem(0); },
+      // 1위 독주 견제 총알 속도 검증: 같은 시점에서 견제 OFF/ON일 때 새 적 총알(pellet) 속도를 각각 만들어 비교
+      shotSpeedForTest: function (leaderOn) {
+        var prev = G.leaderCheckActive;
+        G.leaderCheckActive = !!leaderOn;
+        var it = makeEnemyShot('pellet', G.W / 2, 40, 0);
+        var v = it.speed;
+        G.leaderCheckActive = prev;
+        if (G.items.length && G.items[G.items.length - 1] === it) G.items.pop();
+        return v;
+      },
+      baseMeetingHeal: function (lv) { return MEETING_HEAL_LV[clampLv(lv) - 1]; },
+      getLiveTopList: getLiveTopList,
+      buildLiveRivalList: buildLiveRivalList
+    };
+    window.__YKD_RIVAL__ = rivalHook;
+    try {
+      Object.defineProperty(rivalHook, 'reversalBoxSpawned', { get: function () { return !!G.reversalBoxSpawned; }, enumerable: true });
+      Object.defineProperty(rivalHook, 'leaderCheckActive', { get: function () { return !!G.leaderCheckActive; }, enumerable: true });
+    } catch (e) {}
   }
   prefetchTop10Avg(); // v15.64: 앱 시작 시 실시간 TOP 10 평균을 조용히 1회 미리 읽어 둔다 (실패 시 폴백 300,000)
   showSplash(); // v14: 앱 진입 직후 스플래시 오프닝 (1.7초 자동 종료 · 탭하면 즉시 스킵)
