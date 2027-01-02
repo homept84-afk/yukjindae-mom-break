@@ -425,6 +425,7 @@
    *    v15.81: ⚡ 역전 찬스 육진대 로고 스폰 5초 앞당김 — ① 고착 버프 ON 3회 스케줄 REVERSAL_STAG_TIMES [22.0, 50.0, 75.0] → [17.0, 45.0, 70.0](22/50/75→17/45/70초) ② 평상시(비고착) 2회 스케줄 REVERSAL_SLOT1_AT 35.0 → 30.0 · REVERSAL_SLOT2_AT 72.0 → 67.0 (35/72→30/67초 · 37초 간격 유지) ③ zone 20/15/15% · belowTop10 || gap 문턱 · 3위 진입 시 OFF · isReversal 연출·보상 전부 그대로 · 그 외 로직 전부 v15.80 그대로 · game_guide.jpg 불변 · version.json v15.81 · 스플래시 버전 배지 v15.81
    *    v15.82: ⚡ 고착 버프 ON 역전 찬스 육진대 로고 3회 스케줄 추가 단축 — REVERSAL_STAG_TIMES [17.0, 45.0, 70.0] → [14.0, 39.0, 64.0](17/45/70→14/39/64초 · 3초 앞당김) · 평상시(비고착) 2회 스케줄 REVERSAL_SLOT1_AT 30.0 · REVERSAL_SLOT2_AT 67.0 그대로 · zone 20/15/15% · belowTop10 || gap 문턱 · 3위 진입 시 OFF · isReversal 연출·보상 전부 그대로 · 그 외 로직 전부 v15.81 그대로 · game_guide.jpg 불변 · version.json v15.82 · 스플래시 버전 배지 v15.82
    *    v15.83: 🥩 고착 버프 우정한우 26% 드랍 테이블 폐기(원복) — pickBuffType(): BUFF_TABLE_STAGNATION 분기 제거 · 고착 버프 ON이어도 평상시 BUFF_TABLE(우정한우 20%) / 따라잡기 BUFF_TABLE_CATCHUP(우정한우 25%) 그대로 사용 · BUFF_TABLE_STAGNATION 배열·STAGNATION_TABLE 훅 삭제 · STAGNATION_MS 10분 · STAGNATION_SCORE_MULT 1.15(+15%) · G.score < desc[2] · REVERSAL_STAG_TIMES [14.0, 39.0, 64.0] 3회 스케줄 전부 그대로 · 평상시 REVERSAL_SLOT1_AT 30.0 · REVERSAL_SLOT2_AT 67.0 · 그 외 로직 전부 v15.82 그대로 · game_guide.jpg 불변 · version.json v15.83 · 스플래시 버전 배지 v15.83
+   *    v15.84: 🪜 스텔스 점수 계단(+8%/+4%) + ⚡ 역전 찬스 육진대 로고 35.0초 단일 1회 — ① LOWER_RANK_SCORE_MULT 1.08(7~10위 + 10위 미만 상시) · MID_RANK_SCORE_MULT 1.04(4~6위 상시) · applyLeaderCapScore(): Math.max(1.15 고착, 1.08 하위, 1.04 중위) — 곱 없음(최대 1.15) · isLowerRankScoreBuffActive(): G.score < desc[5] · isMidRankScoreBuffActive(): desc[5] <= G.score < desc[2] · 100% 스텔스 ② REVERSAL_SPAWN_AT 35.0 · REVERSAL_RANK4TO10_CHANCE 0.50 · G.reversalMidRoll 판당 1회 롤 · 35.0초 단일 판정: 1~3위(>= desc[2]) 스폰 0 · 10위 미만(< desc[last]) 100% 1개 · 4~10위 롤 true만 1개 · 이후 추가 스폰 0(판당 최대 1개) · 기존 2회 [30,67]·고착 3회 [14,39,64] 스케줄·존 삭제 · isReversal 로고·후광·토스트·올버프 +1Lv 100% 그대로 · 그 외 로직 전부 v15.83 그대로 · game_guide.jpg 불변 · version.json v15.84 · 스플래시 버전 배지 v15.84
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -4134,7 +4135,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.83</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.84</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -4530,7 +4531,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.83';
+  var APP_VERSION = 'v15.84';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
@@ -4740,15 +4741,13 @@
   var RIVAL_LEADER_PHASE_A = 0.90;     // 🚨 1위 경신 직전 경고: 1위 점수의 90% 이상
   var LEADER_CHECK_SPAWN_MULT = 1.12;  // 👑 1위 독주 견제: 몹 스폰 간격 ÷1.12 (+12% 압박)
   var LEADER_CHECK_BULLET_MULT = 1.10; // 👑 1위 독주 견제: 새로 나는 적 총알 속도 ×1.10
-  var REVERSAL_BOX_ZONE = 0.20;        // ⚡ 역전 찬스 1회차: 30초 이후 다음 순위와 20% 이내 (v15.69: 75초·10% → 60초·15% · v15.73: 50초·20% · v15.74: 35초·20% · v15.81: 30초·20%)
-  var REVERSAL_SLOT1_AT = 30.0;        // v15.74: ⚡ 역전 찬스 로고 상자 1회차 발동 시각(초) — 게임 중반 30초 (v15.81: 35.0→30.0)
-  var REVERSAL_SLOT2_AT = 67.0;        // v15.74: ⚡ 역전 찬스 로고 상자 2회차 발동 시각(초) — 파이널 올인 러시 전 67초 (37초 간격 · v15.81: 72.0→67.0)
-  var REVERSAL_SLOT2_ZONE = 0.15;      // v15.74: ⚡ 역전 찬스 로고 상자 2회차 존 — 다음 순위와 15% 이내(다음 순위 점수의 85% 이상)
+  var REVERSAL_SPAWN_AT = 35.0;        // v15.84: ⚡ 역전 찬스 육진대 로고 상자 단일 발동 시각(초) — 보스1 25초·보스2 50초 정중앙 (기존 2회 [30,67] · 고착 3회 [14,39,64] 스케줄 폐기)
+  var REVERSAL_RANK4TO10_CHANCE = 0.50; // v15.84: ⚡ 역전 찬스 4~10위 랜덤 출현 확률 50% — 판당 1회 G.reversalMidRoll로 미리 롤 (10위 미만 100% · 1~3위 0%)
   // v15.78: 🤫 10분 고착 타파 스텔스 버프 — TOP 10 최신 기록이 10분 이상 그대로일 때 4~10위 + 10위 미만만 조용히 혜택 (UI·토스트·사운드·진동 0)
   var STAGNATION_MS = 10 * 60 * 1000;  // 10분 고착 기준(ms) (v15.79: 20분→10분)
   var STAGNATION_SCORE_MULT = 1.15;  // v15.80: 🤫 고착 버프 ON(상한 전) 스텔스 점수 배율 +15% — applyLeaderCapScore()에서만 적용
-  var REVERSAL_STAG_TIMES = [14.0, 39.0, 64.0]; // 고착 버프 ON 시 ⚡ 역전 찬스 육진대 로고 3회 스케줄(초) (v15.82: 17/45/70 → 14/39/64)
-  var REVERSAL_STAG_ZONES = [0.20, 0.15, 0.15]; // 고착 버프 ON 시 회차별 문턱(1회 20% · 2회 15% · 3회 15% — 기존 문턱 그대로 + 3회차는 15%)
+  var LOWER_RANK_SCORE_MULT = 1.08;  // v15.84: 🪜 7~10위 + 10위 미만 상시 스텔스 점수 배율 +8% — applyLeaderCapScore()에서만 적용(Math.max · 중첩 곱 없음)
+  var MID_RANK_SCORE_MULT = 1.04;    // v15.84: 🪜 4~6위(desc[5] <= score < desc[2]) 상시 스텔스 점수 배율 +4% — applyLeaderCapScore()에서만 적용(Math.max · 1.08/1.15가 더 크면 그쪽 적용)
   // v15.66: 🚨 1위 독주 상한선 + 회복 상한
   var LEADER_GAP_CAP = 25860;          // 🚨 1위 독주 상한선 — 실시간 1위 점수 + 25,860점 '초과' 순간 판당 1회 · v15.71 약 3.0초 부드럽게 0%까지 하락(완전 스텔스)
   var LEADER_CAP_HEAL_MAX = 1;         // 🚨 독주 상한선 초과(leaderCapTriggered) 이후 엄마 휴식 게이지 회복 1회당 최대 +1% (원본 회복 상수·테이블 불변)
@@ -6194,9 +6193,10 @@
     overtakenRivals: [],
     leaderAlertShown: false,
     leaderCheckActive: false,
-    reversalBoxSpawned: false,
-    reversalSlotsSpawned: [false, false, false], // v15.74: ⚡ 역전 찬스 로고 상자 2회차 슬롯 (0: 30초·20% 이내 / 1: 67초·15% 이내) — v15.77: 고착 버프 ON 시 3회차(14/39/64초)까지 [false,false,false] 공유
-    reversalBoxCount: 0, // v15.74: 이번 판 ⚡ 역전 찬스 로고 상자 출현 횟수 (최대 2 · v15.77 고착 버프 ON 시 최대 3)
+    reversalBoxSpawned: false, // v15.84: ⚡ 역전 찬스 35.0초 단일 판정 완료 플래그(판정 후 재판정 0 · 판당 최대 1개)
+    reversalSlotsSpawned: [false], // v15.84: ⚡ 역전 찬스 로고 상자 단일 슬롯 (35.0초 1회)
+    reversalBoxCount: 0, // v15.84: 이번 판 ⚡ 역전 찬스 로고 상자 출현 횟수 (최대 1)
+    reversalMidRoll: false, // v15.84: 4~10위 50% 랜덤 롤 결과 (initRivalRun에서 판당 1회)
     leaderCapTriggered: false, // v15.66: 🚨 1위 독주 상한선(+25,860) 초과 1회 게이트 — 발동 후 엄마 휴식 게이지 1% + 모든 회복 1회당 최대 +1%
     leaderCapDraining: false, // v15.71: 🫠 독주 상한선 초과 후 0%까지 부드럽게 연속 하락 중
     leaderCapDrainRate: 0, // v15.71: 게이지 하락 속도(%/s) = max(10, 시작 게이지 / 3.0)
@@ -6756,6 +6756,20 @@
     if (desc.length < 3) return false; // 3위 컷이 없으면(3건 미만) 비활성
     return G.score < desc[2]; // 1~3위(>= 3위 점수) 제외 — 4~10위 + 10위 미만만 ON
   }
+  // v15.84: 🪜 7~10위 + 10위 미만 상시 스텔스 점수 +8% (고착 여부와 무관 · 6위 진입 즉시 OFF · 완전 스텔스)
+  function isLowerRankScoreBuffActive() {
+    if (!G.liveRivalList || G.liveRivalList.length < 6) return false;
+    var desc = getTopDescScores();
+    if (desc.length < 6) return false;
+    return G.score < desc[5]; // 1~6위(>= 6위 점수) 제외 — 7~10위 + 10위 미만만 ON
+  }
+  // v15.84: 🪜 4~6위(desc[5] <= score < desc[2]) 상시 스텔스 점수 +4% (고착 여부와 무관 · 3위 진입 즉시 OFF · 완전 스텔스)
+  function isMidRankScoreBuffActive() {
+    if (!G.liveRivalList || !G.liveRivalList.length) return false;
+    var desc = getTopDescScores();
+    if (desc.length < 6) return false;
+    return G.score >= desc[5] && G.score < desc[2]; // 4~6위만 — 1~3위(>= desc[2])·7위 이하(< desc[5]) OFF
+  }
 
   function prefetchTop10Avg(force) {
     if (top10AvgLoading) return;
@@ -6846,9 +6860,10 @@
     G.overtakenRivals = [];
     G.leaderAlertShown = false;
     G.leaderCheckActive = false;
-    G.reversalBoxSpawned = false;
-    G.reversalSlotsSpawned = [false, false, false]; // v15.74: ⚡ 역전 찬스 로고 상자 2회차 슬롯 초기화 — v15.77: 3회차까지
-    G.reversalBoxCount = 0; // v15.74: 출현 횟수 초기화
+    G.reversalBoxSpawned = false; // v15.84: ⚡ 역전 찬스 35.0초 단일 판정 플래그 초기화
+    G.reversalSlotsSpawned = [false]; // v15.84: 단일 슬롯 초기화
+    G.reversalBoxCount = 0; // v15.84: 출현 횟수 초기화 (판당 최대 1)
+    G.reversalMidRoll = (Math.random() < REVERSAL_RANK4TO10_CHANCE); // v15.84: 4~10위 50% 랜덤 롤 — 판당 1회만 뽑는다
     G.topLastChangeMs = Number(top10LastChangeMsCache) || 0; // v15.77: 🤫 30분 고착 판정 기준 시각 스냅샷
     G.leaderCapTriggered = false; // v15.66: 🚨 1위 독주 상한선 판당 1회 게이트 초기화
     G.leaderCapDraining = false; // v15.71: 🫠 부드러운 연속 하락 상태 초기화
@@ -7088,30 +7103,27 @@
       if (G.score >= leaderCapScore) triggerLeaderCapStealth();
     }
 
-    // ---- ③ ⚡ 역전 찬스 육진대 로고 상자 — v15.77: 🤫 30분 고착 버프 ON이면 최대 3회(14/39/64초), OFF면 2회(30/67초) ----
-    //   · 고착 버프 ON(30분 고착 + 4~10위 + 10위 미만): 스케줄 [14.0, 39.0, 64.0] · zone 20/15/15% · 기존 belowTop10 || gap 문턱 그대로
-    //   · OFF(신선한 보드 OR 1~3위 진입): [30.0, 67.0] (v15.81: 35.0/72.0 → 30.0/67.0 · zone 20/15% 그대로)
-    //   · 슬롯 플래그 [false,false,false] 공유: 중간에 3위 이상으로 올라가 OFF돼도 이미 지난 회차는 다시 안 나오고 짝이 맞게 이어진다
-    if (G.running && G.gauge > 0) {
-      var stagRev = isStagnationBuffActive();
-      var revTimes = stagRev ? REVERSAL_STAG_TIMES : [REVERSAL_SLOT1_AT, REVERSAL_SLOT2_AT];
-      var revZones = stagRev ? REVERSAL_STAG_ZONES : [REVERSAL_BOX_ZONE, REVERSAL_SLOT2_ZONE];
-      var revSlot = -1;
-      // 앞 슬롯부터 순서대로 판정(같은 프레임에 두 슬롯이 동시에 터지지 않게 하나만)
-      for (var rsi = 0; rsi < revTimes.length; rsi++) {
-        if (!G.reversalSlotsSpawned[rsi] && G.elapsed >= revTimes[rsi]) { revSlot = rsi; break; }
-      }
-      if (revSlot >= 0 && (G.reversalBoxCount || 0) < 3) {
-        var rt = currentRivalTarget();
-        var revZone = revZones[revSlot] || REVERSAL_BOX_ZONE;
-        // v15.75: 10위 컷(오름차순 liveRivalList[0] = 10번째·최저 점수)보다 내 점수가 낮으면 belowTop10 → 80%/85% 문턱 없이 발동!
-        //         (10위 이상이면 belowTop10 false → 기존 gap <= revZone 규칙 그대로 · 오프라인·빈 목록이면 목록이 없어 발동 안 함)
-        var top10Cut = (G.liveRivalList && G.liveRivalList.length) ? G.liveRivalList[0].score : 0;
-        var belowTop10 = !!(G.liveRivalList && G.liveRivalList.length > 0 && G.score < top10Cut);
-        if (belowTop10 || (rt && G.score < rt.score && (rt.score - G.score) <= rt.score * revZone)) {
-          G.reversalSlotsSpawned[revSlot] = true;
+    // ---- ③ ⚡ 역전 찬스 육진대 로고 상자 — v15.84: 35.0초 단일 1회 판정 (판당 최대 1개 · 고착 여부·순위대 로직은 이 단일 규칙으로 대체) ----
+    //   · 35.0초(보스1 25초·보스2 50초 정중앙) 도달 시 딱 1회만 판정하고 G.reversalBoxSpawned = true (이후 67/70/85초 추가 스폰 0)
+    //   · 1~3위(desc[2] 이상): 판정 완료만, 스폰 0
+    //   · 10위 미만(desc[last] 미만 · 신규): 100% 스폰 1개
+    //   · 4~10위(desc[last] <= score < desc[2]): 판당 1회 미리 뽑아 둔 50% 랜덤 롤(G.reversalMidRoll)이 true일 때만 스폰 1개
+    if (G.running && G.gauge > 0 && !G.reversalBoxSpawned && G.elapsed >= REVERSAL_SPAWN_AT) {
+      var revDesc = G.liveRivalList.slice().sort(function (a, b) { return b.score - a.score; });
+      if (revDesc.length > 0) {
+        G.reversalBoxSpawned = true; // 판정 완료 — 판당 최대 1회
+        var revLowest = revDesc[revDesc.length - 1].score;
+        var revSpawn = false;
+        if (revDesc.length >= 3 && G.score >= revDesc[2].score) {
+          revSpawn = false; // 1~3위: 스폰 0
+        } else if (G.score < revLowest) {
+          revSpawn = true; // 10위 미만(신규): 100% 스폰
+        } else if (revDesc.length >= 3) {
+          revSpawn = !!G.reversalMidRoll; // 4~10위: 판당 1회 50% 랜덤 롤
+        }
+        if (revSpawn) {
+          G.reversalSlotsSpawned[0] = true;
           G.reversalBoxCount = (G.reversalBoxCount || 0) + 1;
-          if (revSlot === 0) G.reversalBoxSpawned = true; // 하위 호환
           spawnGoldBox({ isReversal: true }); // v15.74: 역전 찬스만 육진대 로고 + 황금 후광 (일반 황금 상자는 그대로)
           showRivalToast('⚡ 역전 찬스! 육진대 로고 출현!', 'reversal', 1.8);
           playRivalReversal();
@@ -11658,7 +11670,11 @@
     if (!G.running || !(G.liveTop1Score > 0)) return rawPts;
     var cap = G.liveTop1Score + LEADER_GAP_CAP;
     if (G.leaderCapTriggered) return 0; // v15.76: 상한 도달 후 점수 완전 동결(×0)
-    if (isStagnationBuffActive()) rawPts = Math.round(rawPts * STAGNATION_SCORE_MULT); // v15.80: 🤫 고착 버프 ON && 상한 전 — 스텔스 +15% (상한 클램프 전에 적용 · UI·토스트·사운드·진동 0)
+    var mult = 1; // v15.80: 🤫 고착 버프 ON && 상한 전 — 스텔스 +15% · v15.84: 🪜 7~10위 상시 +8% · 4~6위 상시 +4% (동시 활성 시 Math.max — 곱하지 않음 · 최대 1.15 · 상한 클램프 전에 적용 · UI·토스트·사운드·진동 0)
+    if (isStagnationBuffActive()) mult = Math.max(mult, STAGNATION_SCORE_MULT);
+    if (isLowerRankScoreBuffActive()) mult = Math.max(mult, LOWER_RANK_SCORE_MULT);
+    if (isMidRankScoreBuffActive()) mult = Math.max(mult, MID_RANK_SCORE_MULT);
+    if (mult > 1) rawPts = Math.round(rawPts * mult);
     if (G.score + rawPts > cap) {
       var under = Math.max(0, cap - G.score); // v15.76: 상한선까지 딱 — 초과분 0 (예: 555,000 + 54,000 vs cap 561,538 → 561,538)
       triggerLeaderCapStealth(); // v15.76: 상한을 넘기는 이 타격에서 바로 3.0초 스텔스 하락 시작
@@ -15312,13 +15328,9 @@
       LEADER_PHASE_A: RIVAL_LEADER_PHASE_A,
       LEADER_SPAWN_MULT: LEADER_CHECK_SPAWN_MULT,
       LEADER_BULLET_MULT: LEADER_CHECK_BULLET_MULT,
-      REVERSAL_BOX_ZONE: REVERSAL_BOX_ZONE,
-      REVERSAL_SLOT1_AT: REVERSAL_SLOT1_AT, // v15.74
-      REVERSAL_SLOT2_AT: REVERSAL_SLOT2_AT, // v15.74
-      REVERSAL_SLOT2_ZONE: REVERSAL_SLOT2_ZONE, // v15.74
+      REVERSAL_SPAWN_AT: REVERSAL_SPAWN_AT, // v15.84: ⚡ 역전 찬스 단일 발동 시각(초) 35.0
+      REVERSAL_RANK4TO10_CHANCE: REVERSAL_RANK4TO10_CHANCE, // v15.84: 4~10위 랜덤 출현 확률 0.50
       STAGNATION_MS: STAGNATION_MS, // v15.77: 🤫 30분 고착 기준(ms)
-      REVERSAL_STAG_TIMES: REVERSAL_STAG_TIMES.slice(), // v15.77: 고착 버프 ON 시 역전 로고 3회 스케줄 [14, 39, 64]
-      REVERSAL_STAG_ZONES: REVERSAL_STAG_ZONES.slice(), // v15.77: 고착 버프 ON 시 회차별 문턱 [0.20, 0.15, 0.15]
       SOOTHAL_SPEED_LV: SOOTHAL_SPEED_LV.slice(), // v15.75: 🧴 수달크림 아빠 이속 배율 [1.15, 1.25, 1.35]
       LEADER_GAP_CAP: LEADER_GAP_CAP,
       LEADER_CAP_HEAL_MAX: LEADER_CAP_HEAL_MAX,
@@ -15345,8 +15357,9 @@
           leaderAlertShown: !!G.leaderAlertShown,
           leaderCheckActive: !!G.leaderCheckActive,
           reversalBoxSpawned: !!G.reversalBoxSpawned,
-          reversalSlotsSpawned: G.reversalSlotsSpawned ? G.reversalSlotsSpawned.slice() : [false, false, false], // v15.74 · v15.77 3슬롯
-          reversalBoxCount: G.reversalBoxCount || 0, // v15.74
+          reversalSlotsSpawned: G.reversalSlotsSpawned ? G.reversalSlotsSpawned.slice() : [false], // v15.84: 단일 슬롯
+          reversalBoxCount: G.reversalBoxCount || 0, // v15.84: 판당 최대 1
+          reversalMidRoll: !!G.reversalMidRoll, // v15.84: 4~10위 50% 랜덤 롤
           leaderCapTriggered: !!G.leaderCapTriggered,
           leaderCapDraining: !!G.leaderCapDraining,
           leaderCapDrainRate: G.leaderCapDrainRate || 0,
@@ -15471,7 +15484,7 @@
     try {
       Object.defineProperty(rivalHook, 'reversalBoxSpawned', { get: function () { return !!G.reversalBoxSpawned; }, enumerable: true });
       // v15.74: ⚡ 역전 찬스 로고 상자 2회차 슬롯·출현 횟수
-      Object.defineProperty(rivalHook, 'reversalSlotsSpawned', { get: function () { return G.reversalSlotsSpawned ? G.reversalSlotsSpawned.slice() : [false, false, false]; }, enumerable: true });
+      Object.defineProperty(rivalHook, 'reversalSlotsSpawned', { get: function () { return G.reversalSlotsSpawned ? G.reversalSlotsSpawned.slice() : [false]; }, enumerable: true });
       Object.defineProperty(rivalHook, 'reversalBoxCount', { get: function () { return G.reversalBoxCount || 0; }, enumerable: true });
       // v15.77: 🤫 30분 고착 타파 스텔스 버프 상태
       Object.defineProperty(rivalHook, 'stagnant', { get: function () { return isTop10Stagnant(); }, enumerable: true });
