@@ -412,6 +412,7 @@
    *    v15.68: 💡 로딩 꿀팁 1번 문구 수정 + 버프 꿀팁 1종 추가 — LOADING_TIPS 5종 → 6종(① '고기 먹고 필살기로 보스 잡으면 점수 획득 크다!' → '고기(점수X2~3배) 후 보스를 잡으면 점수가 팡팡~!!' · ⑤ '한우·모임으로 엄마 휴식 게이지를 회복해요!' → '육진대 모임은 버프 효과+엄마 회복!' · ⑥ '버프는 3단계까지 중첩! 바닥에서 2번 튕겨요!' 신규 · ②~④ 그대로) · 스플래시 하단 TIP도 같은 배열을 쓰므로 자동 반영 · 그 외 로직·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.68
    *    v15.69: ⚡ 역전 찬스 황금상자 발동 완화 + 🥩 따라잡기 보정 평균 기준 5~10위 — ① ⚡ 역전 찬스: 발동 시각 75초 → 60초 · 다음 순위와의 점수 간격 10% → 15% 이내면 판당 1회 G.reversalBoxSpawned = true + 기존 spawnGoldBox() 재사용 · 토스트 `⚡ 역전 찬스! 황금 상자 출현!`·차임·오프라인/빈 목록/이미 1위 가드 그대로 ② 🥩 따라잡기 보정 기준 평균: computeTop10Baseline() 4~10위(desc.slice(3, 10)) → 5~10위(desc.slice(4, 10)) · 1~4명이면 그 구성원 평균 · 빈 목록/오프라인 폴백 300,000 그대로 · G.top10BaselineRange '4-10' → '5-10' ('1-3' → '1-4') · 드랍률 테이블·그 외 로직·수치·UI·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.69
    *    v15.70: 🤫 👑 1위 독주 견제 스텔스화 + 🎉 추월 배너 축포(색종이·불꽃) — ① 1위 돌파 시 `👑 1위 독주 견제 ON! 집중!` 토스트·전용 비프(playRivalLeaderOn) 제거 · G.leaderCheckActive = true → 몹 스폰 간격 ÷1.12 · 새로 나는 적 총알 속도 ×1.10 메커니즘은 그대로 조용히 발동 · 1위 돌파 골드 배너 `👑 실시간 1위 닉네임님 돌파!!` + 팡파레 + 진동 [40,30,80] 그대로 · Stage 3(1위 +25,860 초과 시 게이지 1%·회복 최대 +1%) 완전 스텔스 그대로 ② 🎉 추월 배너 축포 — `🔥 N위 닉네임님 추월!!`(2~10위) 순간 상단 배너 자리에서 컬러 색종이·미니 불꽃 20개(0.9~1.1초) · `👑 실시간 1위 닉네임님 돌파!!` 순간 골드/앰버/화이트/코랄 불꽃·색종이 40개 + 골드 링 팝(1.2~1.4초) · 기존 Canvas 파티클(G.particles·drawFx의 'confetti'/'star'/'dot'/'ring') 재사용 · DOM 추가 0 · 포인터/게임 흐름 차단 0 ③ 그 외 로직·수치·UI·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.70
+   *    v15.71: 🫠 👑 1위 독주 상한선(+25,860) 스텔스 게이지 하락을 1프레임 즉시 낙하(1%) → 약 3.0초 부드러운 연속 하락(0% 도달 시 기존 자연 게임오버)으로 변경 — ① 1위 +25,860 초과 순간 G.leaderCapTriggered = true(판당 1회) + G.leaderCapDraining = true · G.leaderCapDrainRate = Math.max(10, G.gauge / 3.0)(%/s) → update(dt)에서 매 프레임 G.gauge = max(0, G.gauge - rate × dt) · updateGaugeUI()/updateMomState(false)로 게이지 바가 스르륵 하락 ② 0% 도달 시 G.leaderCapDraining = false 후 기존 정상 게임오버 경로(G.gauge <= 0 → endGame('gauge'))로 자연 종료 — 별도 토스트/비프/진동/'독주·상한' 문구 없음(완전 스텔스) ③ 50%/20% 임팩트 컷인 게이트(momHalfShown·momDangerShown·momCutinFired[2])를 발동 즉시 통과 처리 → 하락 중 컷인·히트스톱 0 ④ 회복 상한(발동 후 1회당 최대 +1%) 그대로 유지 — 하락 중 버프를 먹어도 자연 종료 ⑤ QA용 window.__YKD_RIVAL__에 leaderCapDraining/leaderCapDrainRate 추가 · 그 외 로직·수치·UI·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.71
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -4057,7 +4058,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.70</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.71</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -4444,7 +4445,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.70';
+  var APP_VERSION = 'v15.71';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
@@ -4655,8 +4656,9 @@
   var LEADER_CHECK_BULLET_MULT = 1.10; // 👑 1위 독주 견제: 새로 나는 적 총알 속도 ×1.10
   var REVERSAL_BOX_ZONE = 0.15;        // ⚡ 역전 찬스: 60초 이후 다음 순위와 15% 이내 (v15.69: 75초·10% → 60초·15%)
   // v15.66: 🚨 1위 독주 상한선 + 회복 상한
-  var LEADER_GAP_CAP = 25860;          // 🚨 1위 독주 상한선 — 실시간 1위 점수 + 25,860점 '초과' 순간 판당 1회 엄마 휴식 게이지 1% (완전 스텔스)
+  var LEADER_GAP_CAP = 25860;          // 🚨 1위 독주 상한선 — 실시간 1위 점수 + 25,860점 '초과' 순간 판당 1회 · v15.71 약 3.0초 부드럽게 0%까지 하락(완전 스텔스)
   var LEADER_CAP_HEAL_MAX = 1;         // 🚨 독주 상한선 초과(leaderCapTriggered) 이후 엄마 휴식 게이지 회복 1회당 최대 +1% (원본 회복 상수·테이블 불변)
+  var LEADER_CAP_DRAIN_TIME = 3.0;     // v15.71: 🫠 독주 상한선 초과 후 엄마 휴식 게이지가 0%까지 부드럽게 하락하는 시간(초)
   // v14: PPL 5종 정의(아이콘·가중치·역할·컷인 문구의 단일 출처) — meeting은 돗자리 모임 사진 스티커 icon_group.png에 연결
   var PPL_DEFS = {
     hanwoo:     { key: 'hanwoo',     name: '우정한우육가공', weight: 17, icon: 'icon_hanwoo.png',   cutinImg: 'icon_hanwoo.png',   aura: '#B3122E', cls: 'ppl-hanwoo',   dad: false, line: '우정한우육가공! 일정시간 점수 ×2~×3!' },
@@ -6093,6 +6095,8 @@
     leaderCheckActive: false,
     reversalBoxSpawned: false,
     leaderCapTriggered: false, // v15.66: 🚨 1위 독주 상한선(+25,860) 초과 1회 게이트 — 발동 후 엄마 휴식 게이지 1% + 모든 회복 1회당 최대 +1%
+    leaderCapDraining: false, // v15.71: 🫠 독주 상한선 초과 후 0%까지 부드럽게 연속 하락 중
+    leaderCapDrainRate: 0, // v15.71: 게이지 하락 속도(%/s) = max(10, 시작 게이지 / 3.0)
     rivalToastT: 0,
     rivalToastKind: '',
     combo: 0,
@@ -6600,6 +6604,8 @@
     G.leaderCheckActive = false;
     G.reversalBoxSpawned = false;
     G.leaderCapTriggered = false; // v15.66: 🚨 1위 독주 상한선 판당 1회 게이트 초기화
+    G.leaderCapDraining = false; // v15.71: 🫠 부드러운 연속 하락 상태 초기화
+    G.leaderCapDrainRate = 0; // v15.71: 하락 속도 초기화
     resetRivalUI();
   }
 
@@ -6825,16 +6831,23 @@
       }
     }
 
-    // ---- ④ 🚨 v15.66: 1위 독주 상한선 (+25,860) 초과 — 판당 딱 1회 '몰래' 엄마 휴식 게이지 1% + 이후 모든 회복 최대 +1% ----
+    // ---- ④ 🚨 v15.66: 1위 독주 상한선 (+25,860) 초과 — 판당 딱 1회 '몰래' 엄마 휴식 게이지 하락 + 이후 모든 회복 최대 +1% (v15.71: 약 3.0초 부드러운 연속 하락 → 0% 도달 시 기존 정상 게임오버) ----
     //   · 실시간 목록이 있을 때만(위에서 G.liveRivalList.length > 0 확인) · 실시간 1위(top1) + 25,860점을 '초과'(>)하는 순간 발동
     //     (이미 1위를 넘은 뒤라면 기존 1위가 2위 기준이 되어 cap = top1 + 25,860 그대로 마지막으로 넘은 상대 기준)
-    //   · 완전 스텔스: 경고 문구/토스트/팝업·비프·진동 없음 — 게이지만 조용히 1%로 내리고 HUD를 즉시 갱신(0% 즉시 탈락 없이 정상 플레이 계속)
-    //   · 50%/20% 임팩트 컷인 게이트를 '이미 지나간 것'으로 표시 → 갑작스러운 컷인·1.0초 히트스톱 없이 조용히 진행(이 판의 해당 컷인은 생략)
+    //   · 완전 스텔스: 경고 문구/토스트/팝업·비프·진동 없음 — 게이지가 약 3.0초에 걸쳐 조용히 0%까지 하락(update(dt)에서 매 프레임) 후 기존 정상 게임오버 경로(endGame('gauge'))로 자연 종료
+    //   · 50%/20% 임팩트 컷인 게이트를 '이미 지나간 것'으로 표시 → 하락 중 갑작스러운 컷인·1.0초 히트스톱 없이 조용히 진행(이 판의 해당 컷인은 생략)
     if (!G.leaderCapTriggered && G.running && G.liveTop1Score > 0) {
       var leaderCapScore = G.liveTop1Score + LEADER_GAP_CAP;
       if (G.score > leaderCapScore) {
         G.leaderCapTriggered = true;
-        if (G.gauge > 1) G.gauge = 1;
+        // v15.71: 1프레임 즉시 낙하(1%) → 약 3.0초에 걸쳐 0%까지 부드럽게 연속 하락 (0% 도달 시 기존 정상 게임오버 경로)
+        if (G.gauge > 0) {
+          G.leaderCapDraining = true;
+          G.leaderCapDrainRate = Math.max(10, G.gauge / LEADER_CAP_DRAIN_TIME);
+        } else {
+          G.leaderCapDraining = false;
+          G.leaderCapDrainRate = 0;
+        }
         G.momHalfShown = true;
         G.momHalfQueued = false;
         G.momDangerShown = true;
@@ -8068,6 +8081,17 @@
 
     if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 2.2);
     if (G.flashDoor > 0) G.flashDoor = Math.max(0, G.flashDoor - dt);
+
+    // v15.71: 🫠 1위 독주 상한선 부드러운 연속 하락 — 약 3.0초에 걸쳐 0%까지 (도달 시 기존 정상 게임오버 경로로 자연 종료)
+    if (G.running && G.leaderCapDraining) {
+      G.gauge = Math.max(0, G.gauge - G.leaderCapDrainRate * dt);
+      if (G.gauge <= 0) {
+        G.gauge = 0;
+        G.leaderCapDraining = false;
+      }
+      updateGaugeUI();
+      updateMomState(false);
+    }
 
     if (G.gauge <= 0) {
       G.gauge = 0;
@@ -14837,6 +14861,7 @@
       REVERSAL_BOX_ZONE: REVERSAL_BOX_ZONE,
       LEADER_GAP_CAP: LEADER_GAP_CAP,
       LEADER_CAP_HEAL_MAX: LEADER_CAP_HEAL_MAX,
+      LEADER_CAP_DRAIN_TIME: LEADER_CAP_DRAIN_TIME,
       leaderGapCap: LEADER_GAP_CAP,
       BASE_MEETING_HEAL_LV: MEETING_HEAL_LV.slice(),
       BASE_HANWOO_HEAL_LV: HANWOO_HEAL_LV.slice(),
@@ -14859,6 +14884,8 @@
           leaderCheckActive: !!G.leaderCheckActive,
           reversalBoxSpawned: !!G.reversalBoxSpawned,
           leaderCapTriggered: !!G.leaderCapTriggered,
+          leaderCapDraining: !!G.leaderCapDraining,
+          leaderCapDrainRate: G.leaderCapDrainRate || 0,
           leaderGapCap: LEADER_GAP_CAP,
           leaderCapScore: (G.liveTop1Score > 0) ? (G.liveTop1Score + LEADER_GAP_CAP) : 0,
           toastVisible: !!(G.rivalToastT > 0),
@@ -14921,6 +14948,9 @@
       Object.defineProperty(rivalHook, 'leaderCheckActive', { get: function () { return !!G.leaderCheckActive; }, enumerable: true });
       // v15.66: 🚨 1위 독주 상한선 — 현재 상태·상한 점수(top1 + 25,860 또는 0)
       Object.defineProperty(rivalHook, 'leaderCapTriggered', { get: function () { return !!G.leaderCapTriggered; }, enumerable: true });
+      // v15.71: 🫠 독주 상한선 부드러운 하락 상태·속도
+      Object.defineProperty(rivalHook, 'leaderCapDraining', { get: function () { return !!G.leaderCapDraining; }, enumerable: true });
+      Object.defineProperty(rivalHook, 'leaderCapDrainRate', { get: function () { return Number(G.leaderCapDrainRate) || 0; }, enumerable: true });
       Object.defineProperty(rivalHook, 'leaderCapScore', { get: function () { return (G.liveTop1Score > 0) ? (G.liveTop1Score + LEADER_GAP_CAP) : 0; }, enumerable: true });
     } catch (e) {}
   }
