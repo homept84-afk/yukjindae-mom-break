@@ -427,6 +427,7 @@
    *    v15.83: 🥩 고착 버프 우정한우 26% 드랍 테이블 폐기(원복) — pickBuffType(): BUFF_TABLE_STAGNATION 분기 제거 · 고착 버프 ON이어도 평상시 BUFF_TABLE(우정한우 20%) / 따라잡기 BUFF_TABLE_CATCHUP(우정한우 25%) 그대로 사용 · BUFF_TABLE_STAGNATION 배열·STAGNATION_TABLE 훅 삭제 · STAGNATION_MS 10분 · STAGNATION_SCORE_MULT 1.15(+15%) · G.score < desc[2] · REVERSAL_STAG_TIMES [14.0, 39.0, 64.0] 3회 스케줄 전부 그대로 · 평상시 REVERSAL_SLOT1_AT 30.0 · REVERSAL_SLOT2_AT 67.0 · 그 외 로직 전부 v15.82 그대로 · game_guide.jpg 불변 · version.json v15.83 · 스플래시 버전 배지 v15.83
    *    v15.84: 🪜 스텔스 점수 계단(+8%/+4%) + ⚡ 역전 찬스 육진대 로고 35.0초 단일 1회 — ① LOWER_RANK_SCORE_MULT 1.08(7~10위 + 10위 미만 상시) · MID_RANK_SCORE_MULT 1.04(4~6위 상시) · applyLeaderCapScore(): Math.max(1.15 고착, 1.08 하위, 1.04 중위) — 곱 없음(최대 1.15) · isLowerRankScoreBuffActive(): G.score < desc[5] · isMidRankScoreBuffActive(): desc[5] <= G.score < desc[2] · 100% 스텔스 ② REVERSAL_SPAWN_AT 35.0 · REVERSAL_RANK4TO10_CHANCE 0.50 · G.reversalMidRoll 판당 1회 롤 · 35.0초 단일 판정: 1~3위(>= desc[2]) 스폰 0 · 10위 미만(< desc[last]) 100% 1개 · 4~10위 롤 true만 1개 · 이후 추가 스폰 0(판당 최대 1개) · 기존 2회 [30,67]·고착 3회 [14,39,64] 스케줄·존 삭제 · isReversal 로고·후광·토스트·올버프 +1Lv 100% 그대로 · 그 외 로직 전부 v15.83 그대로 · game_guide.jpg 불변 · version.json v15.84 · 스플래시 버전 배지 v15.84
    *    v15.85: 🤫 고착 버프 스텔스 점수 +12% — STAGNATION_SCORE_MULT 1.15 → 1.12(고착 버프 ON · 상한 전 · applyLeaderCapScore()에서만 적용) · LOWER_RANK_SCORE_MULT 1.08(7~10위 + 10위 미만) · MID_RANK_SCORE_MULT 1.04(4~6위) · Math.max 유지(곱 없음 · 최대 1.12) → 신선 0%/+4%/+8% · 고착 4~10위 + 10위 미만 +12% · 1~3위 0% 클린 등간격(0/4/8/12%) · 인라인 주석 +15%/1.15 → +12%/1.12 · 그 외 로직 전부 v15.84 그대로(역전 35.0초 단일 1회 · 20%/25% · 1위 + 25,860 ×0 하드 캡 · 3.0초 하락 · version.json 게이트 · game_guide.jpg 불변) · version.json v15.85 · 스플래시 버전 배지 v15.85
+   *    v15.86: 🪜 고착 대칭 계단(0/8/12%) + ⚡ 역전 찬스 랜덤 시각(15.0~70.0초) + 🚨 "엄마~!" 자유 랜덤 5회(12~85초 · 최소 6초 간격) — ① STAGNATION_MID_SCORE_MULT 1.08 신설(고착 버프 ON 4~6위 +8%) · applyLeaderCapScore(): var stag/isLower/isMid 후 if (isLower) Math.max(mult, stag ? STAGNATION_SCORE_MULT(1.12) : LOWER_RANK_SCORE_MULT(1.08)) · else if (isMid) Math.max(mult, stag ? STAGNATION_MID_SCORE_MULT(1.08) : MID_RANK_SCORE_MULT(1.04)) · else if (stag) Math.max(mult, STAGNATION_SCORE_MULT)(라이벌 6명 미만 폴백) · Math.max 유지(곱 없음 · 상한 클램프 전 · 100% 스텔스) → 신선 0/4/8% · 고착 0/8/12% ② ⚡ 역전 찬스 육진대 로고 상자 단일 판정 시각 랜덤화 — REVERSAL_SPAWN_AT 35.0 고정 → REVERSAL_SPAWN_MIN 15.0 · REVERSAL_SPAWN_MAX 70.0 · initRivalRun()에서 판당 1회 G.reversalSpawnAt = 15.0 + Math.random() × 55.0 롤 · updateRivalSystem() 조건 G.elapsed >= G.reversalSpawnAt · 자격 규칙 100% 그대로(1~3위 0 · 10위 미만 100% 1개 · 4~10위 REVERSAL_RANK4TO10_CHANCE 0.50 G.reversalMidRoll 1개 · 판당 최대 1개) · 스냅샷 reversalSpawnAt 추가 ③ 🚨 "엄마~!" 돌발 아이 출현 시각 완전 자유 랜덤 5회 — rollKidEventTimes(): [12.0, 85.0] 여유 구간(slack 49)에서 5점 균등 샘플 → 정렬 → +i×6.0+12.0 → 오름차순 5개(최소 간격 6.0초 · 재시도 루프 0) · KID_EVENT.times [20,40,58,78,84] 폴백 유지 · initGame에서 G.kidTimes = rollKidEventTimes() · 스폰 판정 (G.kidTimes || KID_EVENT.times) · warn 1.2 · speed 262.5 · score 1,500 · ultGain 12 · gaugeHeal 4 · gaugePenalty 4 · 75.0초 파이널 러시 규칙 그대로 ④ ⚡ 필살기 보스 강타 25%~45% 랜덤(평균 35% 동일) — ULT_BOSS_DMG_MIN 0.25 · ULT_BOSS_DMG_MAX 0.45 신설(ULT_BOSS_DMG_PCT 0.35 유지) · applyUltImpact(): ultPct = 0.25 + Math.random() × 0.20 · bossDmg = Math.max(1, Math.round(G.boss.maxHp × ultPct)) · G.ultBossDmgPct 기록 후 damageBoss(bossDmg, ..., 1) · CRITICAL! 팝업 -35% 고정 → 실제 굴림 % 표시 · ⑤ 📦 황금 택배 상자·보스 등장 시각 랜덤 — rollGoldBoxTimes(): [12.0, 80.0] 여유 구간(slack 48)에서 3점 균등 샘플 → 정렬 → +i×10.0+12.0 → 최소 간격 10.0초 3개(재시도 0) · initGame에서 G.goldTimes = rollGoldBoxTimes() · 황금 상자 스폰 판정 (G.goldTimes || GOLD_BOX_TIMES) · GOLD_BOX_TIMES [18,42,68] 폴백 유지 · BOSS_WINDOWS [[12.0,18.0],[43.0,50.0],[75.0,81.0]](보스1 12~18초 · 보스2 43~50초 · 보스3 75~81초 · 간격 최소 25/25초) · G.bossSchedule = windows.map(w => { enterAt: 구간 랜덤(소수 2자리), warningAt: enterAt - 0.5 }) 판당 1회 롤 · 보스 경고/스폰 판정 (G.bossSchedule[i] ? .warningAt/.enterAt : BOSS_SEQ[i]) · BOSS_SEQ maxHp 1900/1900/1800 · reward 12,000 · gaugeHeal 5 · comboBonus 5/8/10 · 패턴 100% 그대로 ⑥ 🪜 1단계 워밍업 15초 → 10초 단축 — STAGES sortie from 15 → 10 (난이도 곡선 0/10/30/45/60/75초 · 3~6단계 30/45/60/75 100% 불변) ⑦ 그 외 로직 전부 v15.85 그대로(20%/25% · 1위 + 25,860 ×0 하드 캡 · 3.0초 하락 · version.json 게이트 · game_guide.jpg 불변) · version.json v15.86 · 스플래시 버전 배지 v15.86
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -4136,7 +4137,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.85</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.86</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -4532,7 +4533,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.85';
+  var APP_VERSION = 'v15.86';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
@@ -4610,7 +4611,16 @@
     return true;
   }
   // v15.16: 📦 황금 택배 상자 운용 상수 — 18 / 42 / 68초 총 3회 · 6.5초 체류 후 위로 도망 · y 18~42% 좌우 파도
-  var GOLD_BOX_TIMES = [18.0, 42.0, 68.0];   // 한 판 등장 시각(초) — 약 2~3회 · 보스 직후/피버 때 만나면 대박 쾌감!
+  var GOLD_BOX_TIMES = [18.0, 42.0, 68.0];   // 한 판 등장 시각(초) — 폴백/길이 참고용 (v15.86: 실제 판은 G.goldTimes = rollGoldBoxTimes() 12~80초 완전 자유 랜덤 3회 · 최소 10초 간격)
+  // v15.86: 📦 황금 택배 상자 등장 시각 3개 — [12.0, 80.0] 완전 자유 랜덤 · 최소 간격 10.0초 · 오름차순 (여유 구간 균등 샘플 → 재시도 루프 0)
+  function rollGoldBoxTimes() {
+    var count = 3, minT = 12.0, maxT = 80.0, minGap = 10.0;
+    var slack = (maxT - minT) - (count - 1) * minGap; // 68 - 20 = 48
+    var pts = [];
+    for (var i = 0; i < count; i++) pts.push(Math.random() * slack);
+    pts.sort(function(a, b) { return a - b; });
+    return pts.map(function(p, i) { return +(minT + p + i * minGap).toFixed(2); });
+  }
   var GOLD_BOX_LIFE = 6.5;                   // 등장 후 체류 시간(초) — 못 깨면 위로 빠르게 퇴각!
   var GOLD_BOX_ENTER_SPEED = 230;            // 위 → y 18~42% 구간으로 내려오는 속도(px/s × sc)
   var GOLD_BOX_RETREAT_SPEED = 340;          // 퇴각 속도(px/s × sc) — 일반 몹(150)보다 빠르게 도망
@@ -4655,7 +4665,7 @@
   var OBSTACLE_HP_STAGE_MULT = [1, 1, 1.1, 1.1, 1.2, 1.2];
   // v15.6: 보스 탄막 피격 데미지 — 한 곳 상수로 관리(-8% → -6%) · v15.14: -5% · v15.16: -7% · v15.19: -5% (밸런스 확정) · v15.21: -7% (적 총알 +2%p 상향) · v15.23: -8% · v15.25: -10% · v15.43: -8% · v15.45: -7% · v15.46: -5% · v15.59: -4%
   var BOSS_SHOT_DMG = 4; // v15.43: 10 → 8 · v15.45: 8 → 7 · v15.46: 7 → 5 · v15.59: 5 → 4
-  // 90초 6단계 난이도 곡선 (0/15/30/45/60/75초)
+  // v15.86: 90초 6단계 난이도 곡선 (0/10/30/45/60/75초 — 1단계 워밍업 15→10초 단축 · 3~6단계 30/45/60/75 불변)
   var STAGES = [
     { id: 'warmup', label: '🌱 워밍업', toast: '🌱 1단계 워밍업 — 몸풀기 시작!',
       from: 0, speed: 1.15, ramp: 0.004,
@@ -4663,7 +4673,7 @@
       zigAmp: [14, 24], zigFreq: [1.4, 2.0], bounceV: [70, 100], burstDelay: [0.55, 0.8], burstMult: 1.55,
       buffMin: 4.0, buffMax: 6.2, bulletMin: 9.0, bulletMax: 12.5, scoreMult: 1.0 },
     { id: 'sortie', label: '🚀 본격 출격!', toast: '🚀 2단계 본격 출격! 빨라집니다',
-      from: 15, speed: 1.40, ramp: 0.008,
+      from: 10, speed: 1.40, ramp: 0.008, // v15.86: 1단계 워밍업 15→10초 단축(2단계 10~30초 · 12~18초 보스1과 연결)
       spawnMin: 0.58, spawnMax: 0.78, wave2: 0.38, wave3: 0.10, maxActive: 6, bossMaxActive: 5, // v15.45: 2단계 몹 밀도 +35% (0.70/0.95/0.26/0.06 → 0.58/0.78/0.38/0.10) · 동시 활성 6/5
       zigAmp: [26, 42], zigFreq: [1.9, 2.6], bounceV: [90, 130], burstDelay: [0.5, 0.7], burstMult: 1.6,
       buffMin: 4.3, buffMax: 6.5, bulletMin: 7.5, bulletMax: 10.5, scoreMult: 1.15 },
@@ -4742,11 +4752,13 @@
   var RIVAL_LEADER_PHASE_A = 0.90;     // 🚨 1위 경신 직전 경고: 1위 점수의 90% 이상
   var LEADER_CHECK_SPAWN_MULT = 1.12;  // 👑 1위 독주 견제: 몹 스폰 간격 ÷1.12 (+12% 압박)
   var LEADER_CHECK_BULLET_MULT = 1.10; // 👑 1위 독주 견제: 새로 나는 적 총알 속도 ×1.10
-  var REVERSAL_SPAWN_AT = 35.0;        // v15.84: ⚡ 역전 찬스 육진대 로고 상자 단일 발동 시각(초) — 보스1 25초·보스2 50초 정중앙 (기존 2회 [30,67] · 고착 3회 [14,39,64] 스케줄 폐기)
+  var REVERSAL_SPAWN_MIN = 15.0;       // v15.86: ⚡ 역전 찬스 육진대 로고 상자 단일 발동 시각 랜덤 범위 최소(초) — 판당 1회 G.reversalSpawnAt 롤
+  var REVERSAL_SPAWN_MAX = 70.0;       // v15.86: ⚡ 역전 찬스 육진대 로고 상자 단일 발동 시각 랜덤 범위 최대(초) — 15.0~70.0 사이 1회
   var REVERSAL_RANK4TO10_CHANCE = 0.50; // v15.84: ⚡ 역전 찬스 4~10위 랜덤 출현 확률 50% — 판당 1회 G.reversalMidRoll로 미리 롤 (10위 미만 100% · 1~3위 0%)
   // v15.78: 🤫 10분 고착 타파 스텔스 버프 — TOP 10 최신 기록이 10분 이상 그대로일 때 4~10위 + 10위 미만만 조용히 혜택 (UI·토스트·사운드·진동 0)
   var STAGNATION_MS = 10 * 60 * 1000;  // 10분 고착 기준(ms) (v15.79: 20분→10분)
-  var STAGNATION_SCORE_MULT = 1.12;  // v15.85: 🤫 고착 버프 ON(상한 전) 스텔스 점수 배율 +12%(1.15→1.12 · 0/4/8/12% 등간격) — applyLeaderCapScore()에서만 적용
+  var STAGNATION_SCORE_MULT = 1.12;  // v15.86: 🤫 고착 버프 ON(상한 전) 하위(7~10위 + 10위 미만) 스텔스 점수 배율 +12% — applyLeaderCapScore()에서만 적용(고착 계단 0/8/12%)
+  var STAGNATION_MID_SCORE_MULT = 1.08; // v15.86: 🤫 고착 버프 ON 4~6위(desc[5] <= score < desc[2]) 스텔스 점수 배율 +8% — applyLeaderCapScore()에서만 적용(신선 +4% → 고착 +8%)
   var LOWER_RANK_SCORE_MULT = 1.08;  // v15.84: 🪜 7~10위 + 10위 미만 상시 스텔스 점수 배율 +8% — applyLeaderCapScore()에서만 적용(Math.max · 중첩 곱 없음)
   var MID_RANK_SCORE_MULT = 1.04;    // v15.84: 🪜 4~6위(desc[5] <= score < desc[2]) 상시 스텔스 점수 배율 +4% — applyLeaderCapScore()에서만 적용(Math.max · 1.08/1.15가 더 크면 그쪽 적용)
   // v15.66: 🚨 1위 독주 상한선 + 회복 상한
@@ -4781,7 +4793,7 @@
   //   · 성공 (아빠가 직접 안아 막음): +1,500점 · 필살기 +12% · 엄마 휴식 게이지 +4% (v15.57 · +2% → +4%)
   //   · 실패 (힐링룸 문턱 도착): 엄마 휴식 게이지 -8% (v15.6) + 엄마 화남 리액션
   var KID_EVENT = {
-    times: [20.0, 40.0, 58.0, 78.0, 84.0],
+    times: [20.0, 40.0, 58.0, 78.0, 84.0], // v15.86: 폴백/참고용 — 실제 판은 G.kidTimes = rollKidEventTimes() (12~85초 완전 자유 랜덤 5회 · 최소 6초 간격)
     warn: 1.2,
     hp: 75,          // 내구력(하위 호환) — v15.4 gameplay에선 총알이 닿지 않아 깎이지 않음
     r: 26,           // 기본 판정 반지름(px) — 일반 디버프(~16)보다 살짝 큰 크기 (v15.2: 아이 크기는 그대로 유지)
@@ -4796,6 +4808,17 @@
     gaugeHeal: 4,    // v15.57: 성공 보너스 엄마 휴식 게이지 +2% → +4% (점수 1,500·필살기 +12% 보상은 유지)
     gaugePenalty: 4  // v15.19: 실패 시 게이지 -8% → -4% (밸런스 확정)
   };
+  // v15.86: 🚨 "엄마~!" 돌발 아이 출현 시각 5개 — [12.0, 85.0] 완전 자유 랜덤 · 최소 간격 6.0초 · 오름차순 (여유 구간 균등 샘플 → 재시도 루프 0 · 100% 균등)
+  function rollKidEventTimes() {
+    var count = 5, minT = 12.0, maxT = 85.0, minGap = 6.0;
+    // Exact uniform spacing-preserving trick (zero retry loop, guaranteed valid!):
+    // Sample 5 points in [0, (maxT - minT) - (count - 1) * minGap], sort, then add i * minGap + minT!
+    var slack = (maxT - minT) - (count - 1) * minGap; // 73 - 24 = 49
+    var pts = [];
+    for (var i = 0; i < count; i++) pts.push(Math.random() * slack);
+    pts.sort(function(a, b) { return a - b; });
+    return pts.map(function(p, i) { return +(minT + p + i * minGap).toFixed(2); });
+  }
   var KID_RUN_FRAME = 0.21; // v15.4: 다다다 달리기 2프레임 좌우 반전 간격(초) — 0.20~0.22초마다 ctx.scale(-1, 1)
   var KID_BUBBLE_TEXT = '엄마~!';
   var KID_ALERT_TEXT = '🚨 "엄마~!" 아이가 달려온다! 막아라!';
@@ -5081,7 +5104,9 @@
   var ULT_POPUP_COLORS = { squadron: '#B87900', gigabeam: '#0E6FB8', firebomb: '#C2261E' };
   var ULT_GAUGE_HEAL = 6;    // v13: 발동 시 엄마 휴식 게이지 +6% (회복 슬림화)
   var ULT_SHIELD_TIME = 2;   // 발동 후 무적 방어막 2초
-  var ULT_BOSS_DMG_PCT = 0.35; // 보스 HP의 35% 강타
+  var ULT_BOSS_DMG_PCT = 0.35; // 보스 HP의 35% 강타 (v15.86: 평균 기준값 — 실제 발동은 ULT_BOSS_DMG_MIN~MAX 랜덤)
+  var ULT_BOSS_DMG_MIN = 0.25; // v15.86: ⚡ 필살기 보스 강타 최소 비율 25%
+  var ULT_BOSS_DMG_MAX = 0.45; // v15.86: ⚡ 필살기 보스 강타 최대 비율 45% (평균 35% 동일 · 가끔 45% 크리티컬 대박 손맛)
   var ULT_WIPE_MULT = 2.5;   // 일괄 격파 점수 배율
   var ULT_WIPE_BONUS = 400;  // 일괄 격파 1개당 추가 점수
   // v8: 5종 보스 풀 — 캐릭터 고유 외형·모션·대사·탄막 (난이도·보상은 BOSS_SEQ 슬롯이 결정)
@@ -5169,6 +5194,7 @@
       warnPrefix: '🌙 WARNING! ', warnPre: '최종 보스 · ', warnSuffix: '!', momFlash: true }
   ];
   var BOSS_COUNT = BOSS_SEQ.length;
+  var BOSS_WINDOWS = [[12.0, 18.0], [43.0, 50.0], [75.0, 81.0]]; // v15.86: 🚨 보스 등장 구간별 랜덤 — 판당 1회 G.bossSchedule 롤 (보스1 12~18초 · 보스2 43~50초 · 보스3 75~81초 · 간격 최소 25/25초 · warningAt = enterAt - 0.5 · BOSS_SEQ의 maxHp·reward·패턴은 그대로)
 
   // v15.5: 스테이지별 랜덤 스크롤 배경 8종 — v15.17: 실제 소모임 장소 파스텔 수채화 3종(용산가족공원·파주 해브펀 캠핑장·월드킹) 추가 → 총 11종 풀!
   var BG_THEMES = ['jungle', 'desert', 'city', 'ocean', 'home', 'kitchen', 'snow', 'park', 'yongsan', 'camping', 'worldking'];
@@ -6194,10 +6220,11 @@
     overtakenRivals: [],
     leaderAlertShown: false,
     leaderCheckActive: false,
-    reversalBoxSpawned: false, // v15.84: ⚡ 역전 찬스 35.0초 단일 판정 완료 플래그(판정 후 재판정 0 · 판당 최대 1개)
-    reversalSlotsSpawned: [false], // v15.84: ⚡ 역전 찬스 로고 상자 단일 슬롯 (35.0초 1회)
-    reversalBoxCount: 0, // v15.84: 이번 판 ⚡ 역전 찬스 로고 상자 출현 횟수 (최대 1)
-    reversalMidRoll: false, // v15.84: 4~10위 50% 랜덤 롤 결과 (initRivalRun에서 판당 1회)
+    reversalBoxSpawned: false, // v15.86: ⚡ 역전 찬스 단일 판정 완료 플래그(판정 후 재판정 0 · 판당 최대 1개)
+    reversalSlotsSpawned: [false], // v15.86: ⚡ 역전 찬스 로고 상자 단일 슬롯 (G.reversalSpawnAt 1회)
+    reversalBoxCount: 0, // v15.86: 이번 판 ⚡ 역전 찬스 로고 상자 출현 횟수 (최대 1)
+    reversalMidRoll: false, // v15.86: 4~10위 50% 랜덤 롤 결과 (initRivalRun에서 판당 1회)
+    reversalSpawnAt: REVERSAL_SPAWN_MIN, // v15.86: ⚡ 역전 찬스 단일 판정 시각(초) — initRivalRun에서 15.0~70.0 판당 1회 랜덤 롤
     leaderCapTriggered: false, // v15.66: 🚨 1위 독주 상한선(+25,860) 초과 1회 게이트 — 발동 후 엄마 휴식 게이지 1% + 모든 회복 1회당 최대 +1%
     leaderCapDraining: false, // v15.71: 🫠 독주 상한선 초과 후 0%까지 부드럽게 연속 하락 중
     leaderCapDrainRate: 0, // v15.71: 게이지 하락 속도(%/s) = max(10, 시작 게이지 / 3.0)
@@ -6263,6 +6290,7 @@
     ultActive: false,
     ultT: 0,
     ultImpacted: false,
+    ultBossDmgPct: 0, // v15.86: ⚡ 필살기 보스 강타 실제 굴림 비율(0.25~0.45) — CRITICAL 팝업 % 표시용
     ultShield: 0,
     ultKind: '',
     lastUltKind: '',
@@ -6277,6 +6305,7 @@
     bossWarned: [false, false, false],
     bossSpawned: [false, false, false],
     bossPlan: ['toy', 'cry', 'babyking'],
+    bossSchedule: null, // v15.86: 🚨 보스 등장 구간별 랜덤 [{ enterAt, warningAt } × 3] — initGame에서 판당 1회 롤
     rings: [],
     reflects: [],
     bannerTimer: 0,
@@ -6292,11 +6321,13 @@
     lastBossDeathTheme: '',
     // v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 상태
     kid: null,
+    kidTimes: KID_EVENT.times.slice(), // v15.86: 판당 1회 자유 랜덤 롤된 "엄마~!" 출현 시각 5개 (initGame에서 재롤 · 초기값은 폴백)
     kidSpawned: KID_EVENT.times.map(function () { return false; }),
     kidWarnT: 0,
     kidHitSndCd: 0,
     kidStats: { spawned: 0, stoppedShot: 0, stoppedHug: 0, missed: 0 },
-    // v15.16: 📦 황금 택배 상자 — 등장 시각(18/42/68초)별 1회 스폰 기록 · 격파 수
+    // v15.16: 📦 황금 택배 상자 — 등장 시각별 1회 스폰 기록 · 격파 수
+    goldTimes: GOLD_BOX_TIMES.slice(), // v15.86: 판당 1회 자유 랜덤 롤된 등장 시각 3개 (initGame에서 재롤 · 초기값은 폴백)
     goldSpawned: GOLD_BOX_TIMES.map(function () { return false; }),
     goldKills: 0,
     bgScroll: 0,
@@ -6861,10 +6892,11 @@
     G.overtakenRivals = [];
     G.leaderAlertShown = false;
     G.leaderCheckActive = false;
-    G.reversalBoxSpawned = false; // v15.84: ⚡ 역전 찬스 35.0초 단일 판정 플래그 초기화
-    G.reversalSlotsSpawned = [false]; // v15.84: 단일 슬롯 초기화
-    G.reversalBoxCount = 0; // v15.84: 출현 횟수 초기화 (판당 최대 1)
-    G.reversalMidRoll = (Math.random() < REVERSAL_RANK4TO10_CHANCE); // v15.84: 4~10위 50% 랜덤 롤 — 판당 1회만 뽑는다
+    G.reversalBoxSpawned = false; // v15.86: ⚡ 역전 찬스 단일 판정 플래그 초기화
+    G.reversalSlotsSpawned = [false]; // v15.86: 단일 슬롯 초기화
+    G.reversalBoxCount = 0; // v15.86: 출현 횟수 초기화 (판당 최대 1)
+    G.reversalMidRoll = (Math.random() < REVERSAL_RANK4TO10_CHANCE); // v15.86: 4~10위 50% 랜덤 롤 — 판당 1회만 뽑는다
+    G.reversalSpawnAt = REVERSAL_SPAWN_MIN + Math.random() * (REVERSAL_SPAWN_MAX - REVERSAL_SPAWN_MIN); // v15.86: ⚡ 역전 찬스 단일 판정 시각 — 판당 1회 15.0~70.0초 랜덤 롤
     G.topLastChangeMs = Number(top10LastChangeMsCache) || 0; // v15.77: 🤫 30분 고착 판정 기준 시각 스냅샷
     G.leaderCapTriggered = false; // v15.66: 🚨 1위 독주 상한선 판당 1회 게이트 초기화
     G.leaderCapDraining = false; // v15.71: 🫠 부드러운 연속 하락 상태 초기화
@@ -7104,12 +7136,12 @@
       if (G.score >= leaderCapScore) triggerLeaderCapStealth();
     }
 
-    // ---- ③ ⚡ 역전 찬스 육진대 로고 상자 — v15.84: 35.0초 단일 1회 판정 (판당 최대 1개 · 고착 여부·순위대 로직은 이 단일 규칙으로 대체) ----
-    //   · 35.0초(보스1 25초·보스2 50초 정중앙) 도달 시 딱 1회만 판정하고 G.reversalBoxSpawned = true (이후 67/70/85초 추가 스폰 0)
+    // ---- ③ ⚡ 역전 찬스 육진대 로고 상자 — v15.86: 판당 1회 랜덤 시각(15.0~70.0초) 단일 판정 (판당 최대 1개 · 고착 여부·순위대 로직은 이 단일 규칙으로 대체) ----
+    //   · 판당 1회 뽑아 둔 랜덤 시각 G.reversalSpawnAt(15.0~70.0초) 도달 시 딱 1회만 판정하고 G.reversalBoxSpawned = true (이후 추가 스폰 0)
     //   · 1~3위(desc[2] 이상): 판정 완료만, 스폰 0
     //   · 10위 미만(desc[last] 미만 · 신규): 100% 스폰 1개
     //   · 4~10위(desc[last] <= score < desc[2]): 판당 1회 미리 뽑아 둔 50% 랜덤 롤(G.reversalMidRoll)이 true일 때만 스폰 1개
-    if (G.running && G.gauge > 0 && !G.reversalBoxSpawned && G.elapsed >= REVERSAL_SPAWN_AT) {
+    if (G.running && G.gauge > 0 && !G.reversalBoxSpawned && G.elapsed >= G.reversalSpawnAt) {
       var revDesc = G.liveRivalList.slice().sort(function (a, b) { return b.score - a.score; });
       if (revDesc.length > 0) {
         G.reversalBoxSpawned = true; // 판정 완료 — 판당 최대 1회
@@ -7500,6 +7532,10 @@
     G.bossWarned = [false, false, false];
     G.bossSpawned = [false, false, false];
     G.bossPlan = buildBossPlan();
+    G.bossSchedule = BOSS_WINDOWS.map(function (w) {
+      var enter = +(w[0] + Math.random() * (w[1] - w[0])).toFixed(2);
+      return { enterAt: enter, warningAt: +(enter - 0.5).toFixed(2) };
+    }); // v15.86: 🚨 보스 등장 구간별 랜덤(12~18 / 43~50 / 75~81초 · warningAt = enterAt - 0.5)
     G.bgScroll = 0;
     G.bgPlan = buildBgPlan();
     G.bgCur = '';
@@ -7518,13 +7554,15 @@
     G.bossDeathTheme = '';
     G.lastBossDeathTheme = '';
     stopBgm();
-    // v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 초기화
+    // v15.1: "엄마~!" 달려가는 아이 돌발 이벤트 초기화 (v15.86: 판당 1회 완전 자유 랜덤 5회 — 12~85초 · 최소 6초 간격)
     G.kid = null;
-    G.kidSpawned = KID_EVENT.times.map(function () { return false; });
+    G.kidTimes = rollKidEventTimes();
+    G.kidSpawned = G.kidTimes.map(function () { return false; });
     G.kidWarnT = 0;
     G.kidHitSndCd = 0;
     G.kidStats = { spawned: 0, stoppedShot: 0, stoppedHug: 0, missed: 0 };
-    G.goldSpawned = GOLD_BOX_TIMES.map(function () { return false; }); // v15.16: 황금 택배 상자 스폰 기록 초기화
+    G.goldTimes = rollGoldBoxTimes(); // v15.86: 📦 황금 택배 상자 등장 시각 3개 — 판당 1회 완전 자유 랜덤(12~80초 · 최소 10초 간격)
+    G.goldSpawned = G.goldTimes.map(function () { return false; }); // v15.16: 황금 택배 상자 스폰 기록 초기화
     G.goldKills = 0;
     hideKidAlert();
     // v15.42: 👑 파이널 올인 러시 초기화 (판마다 75초 진입 컷인 1회 다시 · 뱃지 끄기)
@@ -7977,14 +8015,13 @@
     // v8: 1945 스타일 스크롤 배경(패럴랙스) — 단계가 올라갈수록 조금씩 빨라지는 전진감
     G.bgScroll += bgScrollSpeed() * dt;
 
-    // ---- v7: 보스 3연전 트리거 + v8: 매 판 5종 중 랜덤 3마리(중복 없음) — 24.5→25초 / 49.5→50초 / 74.5→75초 ----
+    // ---- v7: 보스 3연전 트리거 + v8: 매 판 5종 중 랜덤 3마리(중복 없음) — v15.86: 등장 시각 구간별 랜덤(12~18 / 43~50 / 75~81초) ----
     for (var bq = 0; bq < BOSS_SEQ.length; bq++) {
-      var sq = BOSS_SEQ[bq];
-      if (!G.bossWarned[bq] && G.elapsed >= sq.warningAt) {
+      if (!G.bossWarned[bq] && G.elapsed >= (G.bossSchedule && G.bossSchedule[bq] ? G.bossSchedule[bq].warningAt : BOSS_SEQ[bq].warningAt)) {
         G.bossWarned[bq] = true;
         triggerBossWarning(bq);
       }
-      if (!G.bossSpawned[bq] && G.elapsed >= sq.enterAt) {
+      if (!G.bossSpawned[bq] && G.elapsed >= (G.bossSchedule && G.bossSchedule[bq] ? G.bossSchedule[bq].enterAt : BOSS_SEQ[bq].enterAt)) {
         G.bossSpawned[bq] = true;
         spawnBoss(G.bossPlan[bq], bq);
       }
@@ -7999,13 +8036,14 @@
     }
     var st = G.stage;
 
-    // ---- v15.2: "엄마~!" 달려가는 아이 돌발 이벤트 (v15.58: 20.0 / 40.0 / 58.0 / 78.0 / 84.0초 · 75.0초 이후 파이널 러시엔 보스가 살아 있어도 출현 · 그 전엔 보스 퇴장 후 출발) ----
+    // ---- v15.2: "엄마~!" 달려가는 아이 돌발 이벤트 (v15.86: G.kidTimes 완전 자유 랜덤 5회 · 12~85초 · 최소 6초 간격 · 폴백 20.0/40.0/58.0/78.0/84.0초 · 75.0초 이후 파이널 러시엔 보스가 살아 있어도 출현 · 그 전엔 보스 퇴장 후 출발) ----
     if (G.kidWarnT > 0) {
       G.kidWarnT -= dt;
       if (G.kidWarnT <= 0) hideKidAlert();
     }
-    for (var kq = 0; kq < KID_EVENT.times.length; kq++) {
-      if (!G.kidSpawned[kq] && G.elapsed >= KID_EVENT.times[kq] && !G.kid && (!G.boss || G.elapsed >= 75.0)) {
+    var kidTimes = (G.kidTimes || KID_EVENT.times); // v15.86: 판당 1회 랜덤 롤된 출현 시각(폴백 KID_EVENT.times)
+    for (var kq = 0; kq < kidTimes.length; kq++) {
+      if (!G.kidSpawned[kq] && G.elapsed >= kidTimes[kq] && !G.kid && (!G.boss || G.elapsed >= 75.0)) {
         G.kidSpawned[kq] = true;
         spawnKidEvent();
       }
@@ -8062,10 +8100,11 @@
       G.spawnTimer = Math.max(st.spawnMin / (G.leaderCheckActive ? LEADER_CHECK_SPAWN_MULT : 1), mobGap);
     }
 
-    // ---- v15.16: 📦 황금 택배 상자 레어 보너스 몹 — 18 / 42 / 68초에 한 번씩 (한 판 최대 3회) ----
+    // ---- v15.16: 📦 황금 택배 상자 레어 보너스 몹 — v15.86: G.goldTimes 완전 자유 랜덤 3회(12~80초 · 최소 10초 간격 · 한 판 최대 3회) ----
     //   이미 화면에 떠 있으면 그 회차는 비워 두고, 사라진 뒤 즉시 등장 (일반 몹 상한·보스전과 무관)
-    for (var gq = 0; gq < GOLD_BOX_TIMES.length; gq++) {
-      if (!G.goldSpawned[gq] && G.elapsed >= GOLD_BOX_TIMES[gq]) {
+    var goldTimes = (G.goldTimes || GOLD_BOX_TIMES); // v15.86: 판당 1회 랜덤 롤된 등장 시각(폴백 GOLD_BOX_TIMES)
+    for (var gq = 0; gq < goldTimes.length; gq++) {
+      if (!G.goldSpawned[gq] && G.elapsed >= goldTimes[gq]) {
         var goldAlive = false;
         for (var gi = 0; gi < G.items.length; gi++) {
           var go = G.items[gi];
@@ -10037,10 +10076,12 @@
     G.shake = Math.max(G.shake, 1.6);
     playUltBlast();
     try { if (navigator.vibrate) navigator.vibrate([30, 40, 110]); } catch (e) {}
-    // 활성 보스 HP 35% 강타
+    // 활성 보스 HP 35% 강타 → v15.86: 25%~45% 랜덤 강타(평균 35% 동일)
     if (G.boss && (G.boss.state === 'fight' || G.boss.state === 'enter')) {
-      var bdmg = Math.round(G.boss.maxHp * ULT_BOSS_DMG_PCT);
-      damageBoss(bdmg, G.boss.x, G.boss.y + G.boss.h * 0.12, 1);
+      var ultPct = ULT_BOSS_DMG_MIN + Math.random() * (ULT_BOSS_DMG_MAX - ULT_BOSS_DMG_MIN);
+      var bossDmg = Math.max(1, Math.round(G.boss.maxHp * ultPct));
+      G.ultBossDmgPct = ultPct; // v15.86: CRITICAL 팝업에 실제 굴림 % 표시용
+      damageBoss(bossDmg, G.boss.x, G.boss.y + G.boss.h * 0.12, 1);
     }
     addPopup(cx, Math.max(70 * sc, cy - 84 * sc), '육진대 맨투맨 풀파워!', '#B87900', 17);
     if (wiped > 0) addPopup(G.W / 2, G.H * 0.5, '적 몹·탄막 ' + wiped + '개 일괄 격파!', '#E5396B', 16);
@@ -11017,11 +11058,11 @@
     var px = (hx === undefined) ? b.x : hx;
     var py = (hy === undefined) ? (b.y - b.h * 0.2) : hy;
     if (m === 1) {
-      // v7: 육진대 필살기 35% 강타 — 크게 밀려나며 강한 흔들림 + 황금/흰 플래시 + CRITICAL! 팝업 + 충격파 링
+      // v7: 육진대 필살기 25~45% 랜덤 강타(v15.86) — 크게 밀려나며 강한 흔들림 + 황금/흰 플래시 + CRITICAL! 팝업(실제 굴림 %) + 충격파 링
       b.critFlash = 0.35;
       b.knockT = 0.5;
       b.knockDir = (G.dad && G.dad.x > b.x) ? -1 : 1;
-      addPopup(px, Math.min(G.H * 0.60, b.y + b.h * 0.46), 'CRITICAL! -35%', '#B87900', 30);
+      addPopup(px, Math.min(G.H * 0.60, b.y + b.h * 0.46), 'CRITICAL! -' + Math.round((G.ultBossDmgPct || ULT_BOSS_DMG_PCT) * 100) + '%', '#B87900', 30);
       addPopup(px, Math.min(G.H * 0.66, b.y + b.h * 0.62), '-' + dmg.toLocaleString(), '#B3122E', 20);
       burstAt(px, py, '#FFD166', 28);
       burstAt(px, py, '#FFFFFF', 14);
@@ -11671,10 +11712,13 @@
     if (!G.running || !(G.liveTop1Score > 0)) return rawPts;
     var cap = G.liveTop1Score + LEADER_GAP_CAP;
     if (G.leaderCapTriggered) return 0; // v15.76: 상한 도달 후 점수 완전 동결(×0)
-    var mult = 1; // v15.85: 🤫 고착 버프 ON && 상한 전 — 스텔스 +12%(1.15→1.12) · v15.84: 🪜 7~10위 상시 +8% · 4~6위 상시 +4% (동시 활성 시 Math.max — 곱하지 않음 · 최대 1.12 · 상한 클램프 전에 적용 · UI·토스트·사운드·진동 0)
-    if (isStagnationBuffActive()) mult = Math.max(mult, STAGNATION_SCORE_MULT);
-    if (isLowerRankScoreBuffActive()) mult = Math.max(mult, LOWER_RANK_SCORE_MULT);
-    if (isMidRankScoreBuffActive()) mult = Math.max(mult, MID_RANK_SCORE_MULT);
+    var mult = 1; // v15.86: 🪜 고착 대칭 계단 — 신선 0/4/8% · 고착 0/8/12% (하위 7~10위↓: 고착 ×1.12 / 신선 ×1.08 · 중위 4~6위: 고착 ×1.08 / 신선 ×1.04 · 1~3위 ×1.00) — Math.max · 곱 없음 · 상한 클램프 전에 적용 · UI·토스트·사운드·진동 0
+    var stag = isStagnationBuffActive();
+    var isLower = isLowerRankScoreBuffActive();
+    var isMid = isMidRankScoreBuffActive();
+    if (isLower) mult = Math.max(mult, stag ? STAGNATION_SCORE_MULT : LOWER_RANK_SCORE_MULT);
+    else if (isMid) mult = Math.max(mult, stag ? STAGNATION_MID_SCORE_MULT : MID_RANK_SCORE_MULT);
+    else if (stag) mult = Math.max(mult, STAGNATION_SCORE_MULT); // fallback only if <6 live rivals
     if (mult > 1) rawPts = Math.round(rawPts * mult);
     if (G.score + rawPts > cap) {
       var under = Math.max(0, cap - G.score); // v15.76: 상한선까지 딱 — 초과분 0 (예: 555,000 + 54,000 vs cap 561,538 → 561,538)
@@ -15329,7 +15373,8 @@
       LEADER_PHASE_A: RIVAL_LEADER_PHASE_A,
       LEADER_SPAWN_MULT: LEADER_CHECK_SPAWN_MULT,
       LEADER_BULLET_MULT: LEADER_CHECK_BULLET_MULT,
-      REVERSAL_SPAWN_AT: REVERSAL_SPAWN_AT, // v15.84: ⚡ 역전 찬스 단일 발동 시각(초) 35.0
+      REVERSAL_SPAWN_MIN: REVERSAL_SPAWN_MIN, // v15.86: ⚡ 역전 찬스 단일 발동 시각 랜덤 범위 최소(초) 15.0
+      REVERSAL_SPAWN_MAX: REVERSAL_SPAWN_MAX, // v15.86: ⚡ 역전 찬스 단일 발동 시각 랜덤 범위 최대(초) 70.0
       REVERSAL_RANK4TO10_CHANCE: REVERSAL_RANK4TO10_CHANCE, // v15.84: 4~10위 랜덤 출현 확률 0.50
       STAGNATION_MS: STAGNATION_MS, // v15.77: 🤫 30분 고착 기준(ms)
       SOOTHAL_SPEED_LV: SOOTHAL_SPEED_LV.slice(), // v15.75: 🧴 수달크림 아빠 이속 배율 [1.15, 1.25, 1.35]
@@ -15358,9 +15403,10 @@
           leaderAlertShown: !!G.leaderAlertShown,
           leaderCheckActive: !!G.leaderCheckActive,
           reversalBoxSpawned: !!G.reversalBoxSpawned,
-          reversalSlotsSpawned: G.reversalSlotsSpawned ? G.reversalSlotsSpawned.slice() : [false], // v15.84: 단일 슬롯
-          reversalBoxCount: G.reversalBoxCount || 0, // v15.84: 판당 최대 1
-          reversalMidRoll: !!G.reversalMidRoll, // v15.84: 4~10위 50% 랜덤 롤
+          reversalSlotsSpawned: G.reversalSlotsSpawned ? G.reversalSlotsSpawned.slice() : [false], // v15.86: 단일 슬롯
+          reversalBoxCount: G.reversalBoxCount || 0, // v15.86: 판당 최대 1
+          reversalMidRoll: !!G.reversalMidRoll, // v15.86: 4~10위 50% 랜덤 롤
+          reversalSpawnAt: Number(G.reversalSpawnAt) || 0, // v15.86: ⚡ 역전 찬스 단일 판정 시각(초 · 15.0~70.0 랜덤)
           leaderCapTriggered: !!G.leaderCapTriggered,
           leaderCapDraining: !!G.leaderCapDraining,
           leaderCapDrainRate: G.leaderCapDrainRate || 0,
@@ -15399,12 +15445,15 @@
         if (stageToast) { stageToast.hidden = true; stageToast.classList.remove('show'); }
         G.toastTimer = 0;
         var i;
-        for (i = 0; i < KID_EVENT.times.length; i++) { if (KID_EVENT.times[i] <= G.elapsed) G.kidSpawned[i] = true; }
+        var kidTimesForJump = (G.kidTimes || KID_EVENT.times); // v15.86: 랜덤 롤된 출현 시각 기준
+        for (i = 0; i < kidTimesForJump.length; i++) { if (kidTimesForJump[i] <= G.elapsed) G.kidSpawned[i] = true; }
         for (i = 0; i < BOSS_SEQ.length; i++) {
-          if (BOSS_SEQ[i].warningAt <= G.elapsed) G.bossWarned[i] = true;
-          if (BOSS_SEQ[i].enterAt <= G.elapsed) G.bossSpawned[i] = true;
+          var bJump = (G.bossSchedule && G.bossSchedule[i]) ? G.bossSchedule[i] : BOSS_SEQ[i]; // v15.86: 랜덤 보스 시각 기준
+          if (bJump.warningAt <= G.elapsed) G.bossWarned[i] = true;
+          if (bJump.enterAt <= G.elapsed) G.bossSpawned[i] = true;
         }
-        for (i = 0; i < GOLD_BOX_TIMES.length; i++) { if (GOLD_BOX_TIMES[i] <= G.elapsed) G.goldSpawned[i] = true; }
+        var goldTimesForJump = (G.goldTimes || GOLD_BOX_TIMES); // v15.86: 랜덤 롤된 등장 시각 기준
+        for (i = 0; i < goldTimesForJump.length; i++) { if (goldTimesForJump[i] <= G.elapsed) G.goldSpawned[i] = true; }
         updateLastSpurtUI();
         return G.elapsed;
       },
