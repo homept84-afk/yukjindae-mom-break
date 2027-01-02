@@ -413,6 +413,7 @@
    *    v15.69: ⚡ 역전 찬스 황금상자 발동 완화 + 🥩 따라잡기 보정 평균 기준 5~10위 — ① ⚡ 역전 찬스: 발동 시각 75초 → 60초 · 다음 순위와의 점수 간격 10% → 15% 이내면 판당 1회 G.reversalBoxSpawned = true + 기존 spawnGoldBox() 재사용 · 토스트 `⚡ 역전 찬스! 황금 상자 출현!`·차임·오프라인/빈 목록/이미 1위 가드 그대로 ② 🥩 따라잡기 보정 기준 평균: computeTop10Baseline() 4~10위(desc.slice(3, 10)) → 5~10위(desc.slice(4, 10)) · 1~4명이면 그 구성원 평균 · 빈 목록/오프라인 폴백 300,000 그대로 · G.top10BaselineRange '4-10' → '5-10' ('1-3' → '1-4') · 드랍률 테이블·그 외 로직·수치·UI·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.69
    *    v15.70: 🤫 👑 1위 독주 견제 스텔스화 + 🎉 추월 배너 축포(색종이·불꽃) — ① 1위 돌파 시 `👑 1위 독주 견제 ON! 집중!` 토스트·전용 비프(playRivalLeaderOn) 제거 · G.leaderCheckActive = true → 몹 스폰 간격 ÷1.12 · 새로 나는 적 총알 속도 ×1.10 메커니즘은 그대로 조용히 발동 · 1위 돌파 골드 배너 `👑 실시간 1위 닉네임님 돌파!!` + 팡파레 + 진동 [40,30,80] 그대로 · Stage 3(1위 +25,860 초과 시 게이지 1%·회복 최대 +1%) 완전 스텔스 그대로 ② 🎉 추월 배너 축포 — `🔥 N위 닉네임님 추월!!`(2~10위) 순간 상단 배너 자리에서 컬러 색종이·미니 불꽃 20개(0.9~1.1초) · `👑 실시간 1위 닉네임님 돌파!!` 순간 골드/앰버/화이트/코랄 불꽃·색종이 40개 + 골드 링 팝(1.2~1.4초) · 기존 Canvas 파티클(G.particles·drawFx의 'confetti'/'star'/'dot'/'ring') 재사용 · DOM 추가 0 · 포인터/게임 흐름 차단 0 ③ 그 외 로직·수치·UI·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.70
    *    v15.71: 🫠 👑 1위 독주 상한선(+25,860) 스텔스 게이지 하락을 1프레임 즉시 낙하(1%) → 약 3.0초 부드러운 연속 하락(0% 도달 시 기존 자연 게임오버)으로 변경 — ① 1위 +25,860 초과 순간 G.leaderCapTriggered = true(판당 1회) + G.leaderCapDraining = true · G.leaderCapDrainRate = Math.max(10, G.gauge / 3.0)(%/s) → update(dt)에서 매 프레임 G.gauge = max(0, G.gauge - rate × dt) · updateGaugeUI()/updateMomState(false)로 게이지 바가 스르륵 하락 ② 0% 도달 시 G.leaderCapDraining = false 후 기존 정상 게임오버 경로(G.gauge <= 0 → endGame('gauge'))로 자연 종료 — 별도 토스트/비프/진동/'독주·상한' 문구 없음(완전 스텔스) ③ 50%/20% 임팩트 컷인 게이트(momHalfShown·momDangerShown·momCutinFired[2])를 발동 즉시 통과 처리 → 하락 중 컷인·히트스톱 0 ④ 회복 상한(발동 후 1회당 최대 +1%) 그대로 유지 — 하락 중 버프를 먹어도 자연 종료 ⑤ QA용 window.__YKD_RIVAL__에 leaderCapDraining/leaderCapDrainRate 추가 · 그 외 로직·수치·UI·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.71
+   *    v15.72: 🤫 👑 1위 독주 상한선(+25,860) 발동 후 점수 획득 ×0.1 스텔스 축소 — ① LEADER_CAP_SCORE_MULT = 0.1 · 독주 상한선 발동(leaderCapTriggered) 순간부터 모든 점수 획득(G.score += 11곳 전부)이 단일 헬퍼 applyLeaderCapScore(rawPts)를 거쳐 ×0.1(Math.max(1, Math.round(pts × 0.1)))로 축소 ② 상한을 넘기는 단일 대형 타격(예: 보스 격파 +54,000)은 상한선까지(under)는 원점수 그대로 + 초과분(over)만 ×0.1 → 예: 555,000 + 54,000 vs cap 561,538 → 561,538 + 4,746 = 566,284 ③ 팝업·HUD 표시 점수도 헬퍼 반환값을 사용해 실제 증가분과 100% 일치 ④ 상한 미발동·오프라인(liveTop1Score 0)·상한 이하 정상 플레이 100% 불변 ⑤ 토스트·비프·진동·'독주/상한' 문구 0(완전 스텔스) ⑥ QA용 window.__YKD_RIVAL__에 LEADER_CAP_SCORE_MULT·applyLeaderCapScoreForTest 추가 · 스플래시 버전 배지 v15.72
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -4058,7 +4059,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.71</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.72</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -4445,7 +4446,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.71';
+  var APP_VERSION = 'v15.72';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
@@ -4659,6 +4660,7 @@
   var LEADER_GAP_CAP = 25860;          // 🚨 1위 독주 상한선 — 실시간 1위 점수 + 25,860점 '초과' 순간 판당 1회 · v15.71 약 3.0초 부드럽게 0%까지 하락(완전 스텔스)
   var LEADER_CAP_HEAL_MAX = 1;         // 🚨 독주 상한선 초과(leaderCapTriggered) 이후 엄마 휴식 게이지 회복 1회당 최대 +1% (원본 회복 상수·테이블 불변)
   var LEADER_CAP_DRAIN_TIME = 3.0;     // v15.71: 🫠 독주 상한선 초과 후 엄마 휴식 게이지가 0%까지 부드럽게 하락하는 시간(초)
+  var LEADER_CAP_SCORE_MULT = 0.1;     // v15.72: 🤫 독주 상한선 발동 후 점수 획득 ×0.1 축소 (스텔스 · 미발동·오프라인·상한 이하는 기존 그대로)
   // v14: PPL 5종 정의(아이콘·가중치·역할·컷인 문구의 단일 출처) — meeting은 돗자리 모임 사진 스티커 icon_group.png에 연결
   var PPL_DEFS = {
     hanwoo:     { key: 'hanwoo',     name: '우정한우육가공', weight: 17, icon: 'icon_hanwoo.png',   cutinImg: 'icon_hanwoo.png',   aura: '#B3122E', cls: 'ppl-hanwoo',   dad: false, line: '우정한우육가공! 일정시간 점수 ×2~×3!' },
@@ -8186,6 +8188,7 @@
     var shotMult = it.isShot ? 1.5 : 1;
     var pts = Math.round(it.score * G.stage.scoreMult * comboMultNow() * shotMult * feverMult()) * 2; // v15.14: 피버 ×2 포함
     pts = Math.round(pts * lastSpurtMult()); // v15.41: 🔥 라스트 스퍼트 ×1.5
+    pts = applyLeaderCapScore(pts); // v15.72: 🤫 독주 상한선 발동 후 ×0.1 (스텔스 · 팝업도 실제 반영값)
     G.score += pts;
     burstAt(it.x, it.y, it.isShot ? '#FFD166' : it.color, 14);
     spawnImpactRing(it.x, it.y, '#FFD166');
@@ -8208,6 +8211,7 @@
     if (crossed && G.combo >= 5) {
       var bonus = Math.round(G.combo * 20 * G.stage.scoreMult * feverMult()); // v15.14: 피버 ×2 포함
       bonus = Math.round(bonus * lastSpurtMult()); // v15.41: 🔥 라스트 스퍼트 ×1.5
+      bonus = applyLeaderCapScore(bonus); // v15.72: 🤫 독주 상한선 발동 후 ×0.1 (스텔스 · 팝업도 실제 반영값)
       G.score += bonus;
       addPopup(x, y, '회피! +' + bonus, '#E5396B', 16);
       addUlt(ultGainCombo()); // v15.11: 1~3단계 +3% · 4~6단계 +4.5%
@@ -8278,7 +8282,7 @@
     if (!it || it.dead) return 0;
     it.dead = true;
     var sc = G.sc;
-    var pts = withFever(SCRUM_SCORE);
+    var pts = applyLeaderCapScore(withFever(SCRUM_SCORE)); // v15.72: 🤫 독주 상한선 발동 후 ×0.1 (스텔스 · 팝업도 실제 반영값)
     G.score += pts;
     var clampX = Math.max(10 * sc, Math.min(G.W - 10 * sc, it.x));
     var sy = scrumBannerTop() + 4 * sc; // v15.20: 현수막 윗선에서 팅!
@@ -8614,7 +8618,7 @@
     var px = k.x;
     var py = kidPopupY(k);
     // 1) 점수 +1,500 (v15.14: 피버 중이면 ×2)
-    var kidPts = withFever(KID_EVENT.score);
+    var kidPts = applyLeaderCapScore(withFever(KID_EVENT.score)); // v15.72: 🤫 독주 상한선 발동 후 ×0.1 (스텔스 · 팝업도 실제 반영값)
     G.score += kidPts;
     // 2) 필살기 게이지 +12% — G.ult = Math.min(100, G.ult + 12)
     var prevUlt = G.ult;
@@ -8813,7 +8817,7 @@
       }
     }
     // v14: 3명 만땅일 땐 "아빠 만땅!" 팝업 없이 조용히 +300점만 추가! (v15.14: 피버 중이면 ×2)
-    G.score += withFever(DAD_FULL_BONUS);
+    G.score += applyLeaderCapScore(withFever(DAD_FULL_BONUS)); // v15.72: 🤫 독주 상한선 발동 후 ×0.1
     updateHudScore();
     return false;
   }
@@ -8904,7 +8908,7 @@
       var soGain = soothalUltGain(lv);
       G.buffs.soothal = Math.max(G.buffs.soothal, soDur);
       addUlt(soGain);
-      G.score += withFever(300);
+      G.score += applyLeaderCapScore(withFever(300)); // v15.72: 🤫 독주 상한선 발동 후 ×0.1
       updateHudScore();
       addPopup(it.x, it.y, '수달크림! 필살기 게이지 +' + soGain + '%!', '#0F766E', 16);
       addPopup(it.x, it.y + 22, lvTag(lv) + ' · 필살기 게이지 UP! (+' + soGain + '%)', '#0F766E', 13);
@@ -9691,7 +9695,7 @@
       comboAdd += 2;
     }
     if (wiped > 0) {
-      G.score += addedScore;
+      G.score += applyLeaderCapScore(addedScore); // v15.72: 🤫 독주 상한선 발동 후 ×0.1
       G.combo += comboAdd;
       if (G.combo > G.maxCombo) G.maxCombo = G.combo;
     }
@@ -10073,7 +10077,7 @@
       return true;
     }
     // v15.11: 적 몹 명중 보상 — 점수 +20 (v15.26: 10 → 20 2배 · v15.30 점수 ×2/×2.5/×3 = +40/+50/+60) · 필살기 +0.2% (v15.14 하향 · 2~3타마다 +1% 느낌)
-    var hitPts = withFever(MOB_HIT_SCORE);
+    var hitPts = applyLeaderCapScore(withFever(MOB_HIT_SCORE)); // v15.72: 🤫 독주 상한선 발동 후 ×0.1 (스텔스 · 팝업도 실제 반영값)
     G.score += hitPts;
     addUlt(ultGainMobHit());
     burstAt(o.x, o.y, '#FFE08A', 3);
@@ -10108,6 +10112,7 @@
     var fever = feverActive();
     var goldMult = feverMult() * lastSpurtMult(); // v15.41: 🔥 라스트 스퍼트 ×1.5 포함 표시 배율
     var pts = withFever(GOLD_BOX_SCORE); // v15.30: +2,500 · 점수 ×2/×2.5/×3 = +5,000/+6,250/+7,500 (단계·콤보 배율 곱하지 않음 · Math.round 정수)
+    pts = applyLeaderCapScore(pts); // v15.72: 🤫 독주 상한선 발동 후 ×0.1 (스텔스 · 팝업도 실제 반영값)
     G.score += pts;
     addUlt(goldBoxUltGain());            // v15.16: +4% · 후반(4~6단계) ×1.5 = +6%
     goldConfetti(it.x, it.y, 34);
@@ -10140,6 +10145,7 @@
     var bonus = (def && def.bonus) || it.score || 300;
     var pts = Math.round(bonus * G.stage.scoreMult * comboMultNow() * feverMult()); // v15.14: 피버 ×2 포함
     pts = Math.round(pts * lastSpurtMult()); // v15.41: 🔥 라스트 스퍼트 ×1.5
+    pts = applyLeaderCapScore(pts); // v15.72: 🤫 독주 상한선 발동 후 ×0.1 (스텔스 · 팝업도 실제 반영값)
     G.score += pts;
     burstAt(it.x, it.y, it.color || '#FFE08A', 18);
     burstAt(it.x, it.y, '#FFE08A', 8);
@@ -10973,7 +10979,7 @@
     b.dyingT = 0;
     G.bossDying = BOSS_DYING_DUR; // v15.16: 3.10초 연쇄 폭발 퇴장 시작!
     G.bossDefeated++;
-    G.score += withFever(def.reward); // v15.14: 피버 중이면 ×2
+    G.score += applyLeaderCapScore(withFever(def.reward)); // v15.14: 피버 중이면 ×2 · v15.72: 🤫 독주 상한선 발동 후 ×0.1
     var bossHeal = applyGaugeHeal(def.gaugeHeal); // v15.66: 독주 상한선 초과 후에는 회복 1회당 최대 +1% (팝업도 적용량 표시)
     G.combo += def.comboBonus;
     if (G.combo > G.maxCombo) G.maxCombo = G.combo;
@@ -11300,6 +11306,24 @@
     var amt = gaugeHealDelta(amount);
     if (amt > 0) G.gauge = Math.min(100, G.gauge + amt);
     return amt;
+  }
+  // ======================= v15.72: 🤫 독주 상한선 발동 후 점수 획득 ×0.1 (완전 스텔스) =======================
+  //  · G.leaderCapTriggered === true(또는 하락 중·이미 상한 초과)면 모든 점수 증가는 이 헬퍼를 거쳐 ×0.1(Math.max(1, Math.round(rawPts × 0.1)))만 반영된다.
+  //  · 상한을 넘기는 단일 대형 타격은 상한선까지(under)는 원점수 그대로 + 초과분(over)만 ×0.1 — 예: 555,000 + 54,000 vs cap 561,538 → 566,284.
+  //  · 발동 전·오프라인(liveTop1Score 0)·상한 이하에서는 rawPts 그대로(기존 100% 동일) · 토스트/비프/진동/문구 0.
+  function applyLeaderCapScore(rawPts) {
+    if (!(rawPts > 0)) return rawPts;
+    if (!G.running || !(G.liveTop1Score > 0)) return rawPts;
+    var cap = G.liveTop1Score + LEADER_GAP_CAP;
+    if (G.leaderCapTriggered || G.leaderCapDraining || G.score > cap) {
+      return Math.max(1, Math.round(rawPts * LEADER_CAP_SCORE_MULT));
+    }
+    if (G.score + rawPts > cap) {
+      var under = Math.max(0, cap - G.score);
+      var over = rawPts - under;
+      return under + Math.max(1, Math.round(over * LEADER_CAP_SCORE_MULT));
+    }
+    return rawPts;
   }
   function updateGaugeUI() {
     var g = Math.max(0, Math.min(100, G.gauge));
@@ -14862,6 +14886,7 @@
       LEADER_GAP_CAP: LEADER_GAP_CAP,
       LEADER_CAP_HEAL_MAX: LEADER_CAP_HEAL_MAX,
       LEADER_CAP_DRAIN_TIME: LEADER_CAP_DRAIN_TIME,
+      LEADER_CAP_SCORE_MULT: LEADER_CAP_SCORE_MULT,
       leaderGapCap: LEADER_GAP_CAP,
       BASE_MEETING_HEAL_LV: MEETING_HEAL_LV.slice(),
       BASE_HANWOO_HEAL_LV: HANWOO_HEAL_LV.slice(),
@@ -14926,6 +14951,8 @@
       // v15.66: 회복 상한 검증 — 실제 회복 6곳이 모두 거치는 applyGaugeHeal() 그대로 호출
       applyGaugeHealForTest: function (amount) { var before = G.gauge; var applied = applyGaugeHeal(amount); updateGaugeUI(); return { before: before, after: G.gauge, applied: applied }; },
       gaugeHealDeltaForTest: function (amount) { return gaugeHealDelta(amount); },
+      // v15.72: 🤫 독주 상한선 발동 후 점수 ×0.1 검증 — 실제 모든 G.score 증가가 거치는 applyLeaderCapScore() 그대로 호출
+      applyLeaderCapScoreForTest: function (pts) { return applyLeaderCapScore(pts); },
       setLiveTopForTest: function (list) { liveTop = normalizeLiveTop(list || []); top10ListCache = liveTop.slice(); },
       forceCheck: function () { updateRivalSystem(0); },
       // 1위 독주 견제 총알 속도 검증: 같은 시점에서 견제 OFF/ON일 때 새 적 총알(pellet) 속도를 각각 만들어 비교
