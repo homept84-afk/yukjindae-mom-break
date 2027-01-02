@@ -428,6 +428,7 @@
    *    v15.84: 🪜 스텔스 점수 계단(+8%/+4%) + ⚡ 역전 찬스 육진대 로고 35.0초 단일 1회 — ① LOWER_RANK_SCORE_MULT 1.08(7~10위 + 10위 미만 상시) · MID_RANK_SCORE_MULT 1.04(4~6위 상시) · applyLeaderCapScore(): Math.max(1.15 고착, 1.08 하위, 1.04 중위) — 곱 없음(최대 1.15) · isLowerRankScoreBuffActive(): G.score < desc[5] · isMidRankScoreBuffActive(): desc[5] <= G.score < desc[2] · 100% 스텔스 ② REVERSAL_SPAWN_AT 35.0 · REVERSAL_RANK4TO10_CHANCE 0.50 · G.reversalMidRoll 판당 1회 롤 · 35.0초 단일 판정: 1~3위(>= desc[2]) 스폰 0 · 10위 미만(< desc[last]) 100% 1개 · 4~10위 롤 true만 1개 · 이후 추가 스폰 0(판당 최대 1개) · 기존 2회 [30,67]·고착 3회 [14,39,64] 스케줄·존 삭제 · isReversal 로고·후광·토스트·올버프 +1Lv 100% 그대로 · 그 외 로직 전부 v15.83 그대로 · game_guide.jpg 불변 · version.json v15.84 · 스플래시 버전 배지 v15.84
    *    v15.85: 🤫 고착 버프 스텔스 점수 +12% — STAGNATION_SCORE_MULT 1.15 → 1.12(고착 버프 ON · 상한 전 · applyLeaderCapScore()에서만 적용) · LOWER_RANK_SCORE_MULT 1.08(7~10위 + 10위 미만) · MID_RANK_SCORE_MULT 1.04(4~6위) · Math.max 유지(곱 없음 · 최대 1.12) → 신선 0%/+4%/+8% · 고착 4~10위 + 10위 미만 +12% · 1~3위 0% 클린 등간격(0/4/8/12%) · 인라인 주석 +15%/1.15 → +12%/1.12 · 그 외 로직 전부 v15.84 그대로(역전 35.0초 단일 1회 · 20%/25% · 1위 + 25,860 ×0 하드 캡 · 3.0초 하락 · version.json 게이트 · game_guide.jpg 불변) · version.json v15.85 · 스플래시 버전 배지 v15.85
    *    v15.86: 🪜 고착 대칭 계단(0/8/12%) + ⚡ 역전 찬스 랜덤 시각(15.0~70.0초) + 🚨 "엄마~!" 자유 랜덤 5회(12~85초 · 최소 6초 간격) — ① STAGNATION_MID_SCORE_MULT 1.08 신설(고착 버프 ON 4~6위 +8%) · applyLeaderCapScore(): var stag/isLower/isMid 후 if (isLower) Math.max(mult, stag ? STAGNATION_SCORE_MULT(1.12) : LOWER_RANK_SCORE_MULT(1.08)) · else if (isMid) Math.max(mult, stag ? STAGNATION_MID_SCORE_MULT(1.08) : MID_RANK_SCORE_MULT(1.04)) · else if (stag) Math.max(mult, STAGNATION_SCORE_MULT)(라이벌 6명 미만 폴백) · Math.max 유지(곱 없음 · 상한 클램프 전 · 100% 스텔스) → 신선 0/4/8% · 고착 0/8/12% ② ⚡ 역전 찬스 육진대 로고 상자 단일 판정 시각 랜덤화 — REVERSAL_SPAWN_AT 35.0 고정 → REVERSAL_SPAWN_MIN 15.0 · REVERSAL_SPAWN_MAX 70.0 · initRivalRun()에서 판당 1회 G.reversalSpawnAt = 15.0 + Math.random() × 55.0 롤 · updateRivalSystem() 조건 G.elapsed >= G.reversalSpawnAt · 자격 규칙 100% 그대로(1~3위 0 · 10위 미만 100% 1개 · 4~10위 REVERSAL_RANK4TO10_CHANCE 0.50 G.reversalMidRoll 1개 · 판당 최대 1개) · 스냅샷 reversalSpawnAt 추가 ③ 🚨 "엄마~!" 돌발 아이 출현 시각 완전 자유 랜덤 5회 — rollKidEventTimes(): [12.0, 85.0] 여유 구간(slack 49)에서 5점 균등 샘플 → 정렬 → +i×6.0+12.0 → 오름차순 5개(최소 간격 6.0초 · 재시도 루프 0) · KID_EVENT.times [20,40,58,78,84] 폴백 유지 · initGame에서 G.kidTimes = rollKidEventTimes() · 스폰 판정 (G.kidTimes || KID_EVENT.times) · warn 1.2 · speed 262.5 · score 1,500 · ultGain 12 · gaugeHeal 4 · gaugePenalty 4 · 75.0초 파이널 러시 규칙 그대로 ④ ⚡ 필살기 보스 강타 25%~45% 랜덤(평균 35% 동일) — ULT_BOSS_DMG_MIN 0.25 · ULT_BOSS_DMG_MAX 0.45 신설(ULT_BOSS_DMG_PCT 0.35 유지) · applyUltImpact(): ultPct = 0.25 + Math.random() × 0.20 · bossDmg = Math.max(1, Math.round(G.boss.maxHp × ultPct)) · G.ultBossDmgPct 기록 후 damageBoss(bossDmg, ..., 1) · CRITICAL! 팝업 -35% 고정 → 실제 굴림 % 표시 · ⑤ 📦 황금 택배 상자·보스 등장 시각 랜덤 — rollGoldBoxTimes(): [12.0, 80.0] 여유 구간(slack 48)에서 3점 균등 샘플 → 정렬 → +i×10.0+12.0 → 최소 간격 10.0초 3개(재시도 0) · initGame에서 G.goldTimes = rollGoldBoxTimes() · 황금 상자 스폰 판정 (G.goldTimes || GOLD_BOX_TIMES) · GOLD_BOX_TIMES [18,42,68] 폴백 유지 · BOSS_WINDOWS [[12.0,18.0],[43.0,50.0],[75.0,81.0]](보스1 12~18초 · 보스2 43~50초 · 보스3 75~81초 · 간격 최소 25/25초) · G.bossSchedule = windows.map(w => { enterAt: 구간 랜덤(소수 2자리), warningAt: enterAt - 0.5 }) 판당 1회 롤 · 보스 경고/스폰 판정 (G.bossSchedule[i] ? .warningAt/.enterAt : BOSS_SEQ[i]) · BOSS_SEQ maxHp 1900/1900/1800 · reward 12,000 · gaugeHeal 5 · comboBonus 5/8/10 · 패턴 100% 그대로 ⑥ 🪜 1단계 워밍업 15초 → 10초 단축 — STAGES sortie from 15 → 10 (난이도 곡선 0/10/30/45/60/75초 · 3~6단계 30/45/60/75 100% 불변) ⑦ 그 외 로직 전부 v15.85 그대로(20%/25% · 1위 + 25,860 ×0 하드 캡 · 3.0초 하락 · version.json 게이트 · game_guide.jpg 불변) · version.json v15.86 · 스플래시 버전 배지 v15.86
+   *    v15.87: 👑 MEGA UPDATE — 보스 8종 로스터(일반 7종: 칭얼 대장 · 컨디션 5% 대장 · 고열 38.5°C 대장 · 드러눕는 아기 · 안아~안아 아기 · 놀자!놀자! 아기 · 카시트 탈출 닌자 + 레어 특수 보스 '진노한 엄마' 7% · HP ×1.5 · 공격 데미지 ×1.5(6%) · 5갈래/링 브레스 · 격파 +30,000점 · 올버프 +1Lv · 엄마 휴식 +10% · 전용 컷인 배너 `🚨 위험~ 위험~ 진노한 엄마가 왔다!!` + 화면 흔들림) — ① 보스별 고유 탄막 패턴(wail·ring·bombs·shockwave·aim3·zigzag·dash3·breath) + 대사 확충 ② PHASE 2 각성(HP 50% 이하 · 붉은 눈/날개 오라 · 발사 간격 ×0.78 · 탄 +1 · 탄각 ×1.25) ③ 보스 말풍선 대형화(굵은 흰 박스 + 진한 테두리 · 보스 머리 위 · 모든 총알·오라 위 최상단 z-order) ④ 필살기 보스 방패막이 10%(피해 ×0.5 · 파란 육각 방패 1.4초 · 큰 말풍선 `막았지롱~😜` 1.4초) ⑤ 일반 몹 8종 교체(급야근 유령 1,100 · 기저귀 폭탄 몹 900 · 레고 지뢰 몹 1,000 · 우유 엎지름 몹 700 · 주말 회사 카톡 몹 1,300 · 사라진 양말 유령 850 · 브로콜리 괴수 1,200 · 유튜브 틀어줘 몬스터 1,400 · 황금 택배 상자 그대로) + 몹 말풍선 강화(확률 45% · 동시 3기 · 쿨다운 2.4~4.0초 · 2.0~2.4초 표시 · 흰 바탕 + 굵은 진한 테두리 · 8종 각 5~6줄) ⑥ BOSS_WINDOWS [[12.0,18.0],[42.0,48.0],[71.0,80.0]] ⑦ 스텔스 점수 4단 계단(신규 +12%/+16% · 7~10위 +8%/+12% · 4~6위 +4%/+8% · 1~3위 0%) ⑧ 역전 로고 1~3위 20% 추가(4~10위 50% · 신규 100%) · version.json v15.87 · 스플래시 버전 배지 v15.87
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -2929,6 +2930,10 @@
   .boss-bar.is-chores { border-color: #9BE7C7; }
   .boss-bar.is-chores .boss-bar-name { color: #D9FFF0; }
   .boss-bar.is-chores .boss-hp-fill { background: linear-gradient(90deg, #1F9E7A, #57D6AE 55%, #C9F7E3); }
+  /* v15.87: 🚨 특수 보스 '진노한 엄마' 전용 보스 바 */
+  .boss-bar.is-angrymom { border-color: #FF7A8A; }
+  .boss-bar.is-angrymom .boss-bar-name { color: #FFD1DA; }
+  .boss-bar.is-angrymom .boss-hp-fill { background: linear-gradient(90deg, #7F0F1D, #E5396B 55%, #FFD166); }
   .boss-bar.is-rage { border-color: #FF5C7A; box-shadow: 0 0 0 2px rgba(255, 92, 122, 0.5), 0 0 16px rgba(220, 38, 80, 0.6); }
   .boss-bar.is-rage .boss-bar-name { color: #FFD1DA; }
   .boss-bar.is-rage .boss-hp-fill { background: linear-gradient(90deg, #B3122E, #FF5C7A 55%, #FFB020); }
@@ -2974,6 +2979,28 @@
   }
   .boss-banner.show.is-win {
     animation: bossWinIn 0.34s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+  /* v15.87: 🚨 특수 보스 '진노한 엄마' 전용 강렬 경고 배너 */
+  .boss-banner.is-danger {
+    background: linear-gradient(135deg, #2A0410, #7F0F1D 55%, #D31B33);
+    border: 3px solid #FFE066;
+    color: #FFFFFF;
+    font-size: clamp(17px, 5.4vw, 22px);
+    font-weight: 800;
+    text-shadow: 0 2px 0 #4A0610, 0 0 12px rgba(255, 90, 90, 0.85);
+    box-shadow: 0 0 0 5px rgba(255, 70, 90, 0.45), 0 14px 32px rgba(120, 8, 24, 0.65);
+  }
+  .boss-banner.show.is-danger {
+    animation: bossDangerIn 0.30s cubic-bezier(0.2, 1.6, 0.4, 1) both, bossDangerFlash 0.32s ease-in-out 0.30s infinite alternate;
+  }
+  @keyframes bossDangerIn {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.45) rotate(-5deg); }
+    65% { opacity: 1; transform: translate(-50%, -50%) scale(1.14) rotate(2deg); }
+    100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  }
+  @keyframes bossDangerFlash {
+    from { box-shadow: 0 0 0 5px rgba(255, 70, 90, 0.45), 0 14px 32px rgba(120, 8, 24, 0.65); }
+    to { box-shadow: 0 0 0 11px rgba(255, 224, 102, 0.75), 0 16px 38px rgba(229, 40, 70, 0.95); }
   }
   @keyframes bossWarnIn {
     from { opacity: 0; transform: translate(-50%, -50%) scale(0.6) rotate(-3deg); }
@@ -4137,7 +4164,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.86</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.87</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -4533,7 +4560,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.86';
+  var APP_VERSION = 'v15.87';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
@@ -4575,26 +4602,36 @@
   // v15.24: ⚖️ 일반 몹 격파 점수 상향 — 칭얼 200→320 · 컨디션 300→500 · 급야근 450→700 · 고열 600→950 (황금 택배 상자 2,500 유지)
   // v15.31: 🎯 잡몹 점수 한 번 더 상향(+55%) — 칭얼 320→500 · 컨디션 500→800 · 급야근 700→1,100 · 고열 950→1,500 (황금 택배 상자 2,500 · 보스 12,000 · 명중 20 그대로)
   // v15.18: 몹이 좀 더 나오고 총알을 쏘게 — 발사 주기 fireMin/fireMax 약 -15~-18% 단축 (피해·총알 크기는 그대로!)
+  // v15.87: 🧸 일반 몹 8종 전면 교체 — 급야근 유령 1,100 · 기저귀 폭탄 몹 900 · 레고 지뢰 몹 1,000 · 우유 엎지름 몹 700 · 주말 회사 카톡 몹 1,300 · 사라진 양말 유령 850 · 브로콜리 괴수 1,200 · 유튜브 틀어줘 몬스터 1,400 (점수 700~1,400 · HP 14~62)
   var MOB = {
-    whine:    { type: 'whine',    name: '칭얼 몹',   icon: 'icon_whine.png',    hp: 10, r: 18.6 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 500, shot: 'pellet',  shots: 1, spread: 0,    fireMin: 1.65, fireMax: 2.15, color: '#DB2777' },
-    fatigue:  { type: 'fatigue',  name: '컨디션 몹', icon: 'icon_tired.png',    hp: 24, r: 19.5 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 800, shot: 'ring',    shots: 2, spread: 0.20, fireMin: 2.0, fireMax: 2.5, color: '#8B5CF6' },
-    overtime: { type: 'overtime', name: '급야근 몹', icon: 'icon_overtime.png', hp: 44, r: 19.5 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 1100, shot: 'missile', shots: 1, spread: 0,    fireMin: 2.15, fireMax: 2.65, color: '#7C3AED' },
-    fever:    { type: 'fever',    name: '고열 몹',   icon: 'icon_fever.png',    hp: 68, r: 20.2 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 1500, shot: 'bomb',    shots: 3, spread: 0.30, fireMin: 2.45, fireMax: 3.1, color: '#E5484D' },
+    overtime: { type: 'overtime', name: '급야근 유령', icon: 'mob_overtime.png', hp: 40, r: 19.5 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 1100, shot: 'missile', shots: 1, spread: 0,    fireMin: 2.15, fireMax: 2.65, color: '#7C3AED' },
+    diaper:   { type: 'diaper',   name: '기저귀 폭탄 몹', icon: 'mob_diaper.png', hp: 24, r: 20.0 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 900,  shot: 'ring',    shots: 2, spread: 0.20, fireMin: 2.0,  fireMax: 2.5,  color: '#A78BFA' },
+    lego:     { type: 'lego',     name: '레고 지뢰 몹',   icon: 'mob_lego.png',   hp: 30, r: 20.2 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 1000, shot: 'pellet',  shots: 3, spread: 0.28, fireMin: 1.95, fireMax: 2.45, color: '#E5484D' },
+    milk:     { type: 'milk',     name: '우유 엎지름 몹', icon: 'mob_milk.png',   hp: 14, r: 20.0 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 700,  shot: 'pellet',  shots: 1, spread: 0,    fireMin: 1.7,  fireMax: 2.2,  color: '#60A5FA' },
+    kakao:    { type: 'kakao',    name: '주말 회사 카톡 몹', icon: 'mob_kakao.png', hp: 54, r: 20.4 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 1300, shot: 'missile', shots: 2, spread: 0.20, fireMin: 2.6,  fireMax: 3.15, color: '#EAB308' },
+    sock:     { type: 'sock',     name: '사라진 양말 유령', icon: 'mob_sock.png',  hp: 18, r: 19.2 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 850,  shot: 'pellet',  shots: 2, spread: 0.18, fireMin: 1.85, fireMax: 2.35, color: '#F472B6' },
+    broccoli: { type: 'broccoli', name: '브로콜리 괴수',  icon: 'mob_broccoli.png', hp: 46, r: 20.4 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 1200, shot: 'ring',    shots: 3, spread: 0.24, fireMin: 2.3,  fireMax: 2.9,  color: '#34D399' },
+    youtube:  { type: 'youtube',  name: '유튜브 틀어줘 몬스터', icon: 'mob_youtube.png', hp: 62, r: 20.6 * MOB_SIZE_MULT * MOB_SIZE_BOOST, bonus: 1400, shot: 'bomb',    shots: 2, spread: 0.28, fireMin: 2.5,  fireMax: 3.1,  color: '#38BDF8' },
     // v15.16: 📦 황금 택배 상자 — 레어 보너스 몹 (HP 55 고정 · 총알 0발 · 격파 +2,500점 / 피버 +5,000점 · 필살기 +4%)
     goldbox:  { type: 'goldbox',  name: '황금 택배 상자', icon: 'icon_gold_box.png', hp: 55, r: 24.5 * MOB_SIZE_MULT, bonus: 2500, shot: null,   shots: 0, spread: 0,    fireMin: 0,   fireMax: 0,   color: '#FFC83D', flatHp: true }
   };
   // v15.25: 💬 일반 몹 4종 가끔 말풍선 멘트 — 전부 다는 절대 X · ~25% 몹만(talker) · 3~5초 쿨다운 · 1.8~2.2초 표시 · 동시 최대 2기
+  // v15.87: 💬 일반 몹 8종 말풍선 멘트 — 각 5~6줄 · 확률 25% → 45%(거의 절반) · 동시 3기 · 쿨다운 2.4~4.0초 · 2.0~2.4초 표시
   var MOB_SAY = {
-    whine:    ['엄마 어디야~', '안아 줘!', '졸린데 안 자!', '쪽쪽이 내놔!'],
-    fatigue:  ['배고파요…', '심심해~', '놀아 줘!', '짜증 났어!'],
-    overtime: ['부장님 호출!', '오늘 야근!', '카톡 99+!', '회의 연장!'],
-    fever:    ['38.5도!', '응급실 각?', '해열제!', '열나요~']
+    overtime: ['부장님 호출!', '오늘 또 야근!', '카톡 99+!', '회의 연장!', '칼퇴는 꿈이야…', '커피 한 잔 더!'],
+    diaper:   ['응가했어!', '새기 전에 잡아!', '물티슈 10장!', '오줌발 주의!', '기저귀 갈 시간!', '냄새 좀 나지?'],
+    lego:     ['밟으면 사망!', '왜 여기 있어?', '야간 지뢰 매설!', '맨발 금지!', '악!! 발바닥!', '치우면 또 나와!'],
+    milk:     ['우유 쏟았어…', '엎지름 주의!', '한 모금만 더!', '바닥이 미끌미끌!', '냉장고 문 열렸어!'],
+    kakao:    ['잠깐 통화 가능?', '월요일에 봅시다', '카톡 99+!', '주말인데 죄송', '이거 확인 좀…', '긴급! 잠깐만!'],
+    sock:     ['한 짝 어디 갔어?', '세탁기 속 미아!', '또 사라졌다…', '니 짝은 내가 먹었어', '양말 도깨비다!'],
+    broccoli: ['채소 싫어어!', '싫어 싫어!', '몰래 버릴 거야!', '초록이는 싫어!', '한입만… 안 돼!', '브로콜리 마법!'],
+    youtube:  ['유튜브 틀어줘!', '하나만 더 보자!', '광고 스킵!', '숏츠 1개만!', '다음 영상 보기!', '볼륨 좀 키워!']
   };
-  var MOB_SAY_CHANCE = 0.25;     // v15.25: 몹이 '수다쟁이(talker)'가 될 확률 ~25% (20~28% 범위)
-  var MOB_SAY_CD_MIN = 3.0, MOB_SAY_CD_MAX = 5.0; // 말풍선 사이 쿨다운 3~5초
-  var MOB_SAY_DUR_MIN = 1.8, MOB_SAY_DUR_MAX = 2.2; // 말풍선 표시 1.8~2.2초
-  var MOB_SAY_MAX_AT_ONCE = 2;   // 동시에 말풍선을 띄우는 몹 최대 2기
-  var MOB_SAY_EDGE = { whine: '#FF8FB1', fatigue: '#A78BFA', overtime: '#8B7CF0', fever: '#FF6B6E' };
+  var MOB_SAY_CHANCE = 0.45;     // v15.87: 몹이 '수다쟁이(talker)'가 될 확률 25% → 45%
+  var MOB_SAY_CD_MIN = 2.4, MOB_SAY_CD_MAX = 4.0; // v15.87: 말풍선 사이 쿨다운 2.4~4.0초 (구 3~5초)
+  var MOB_SAY_DUR_MIN = 2.0, MOB_SAY_DUR_MAX = 2.4; // v15.87: 말풍선 표시 2.0~2.4초 (구 1.8~2.2초)
+  var MOB_SAY_MAX_AT_ONCE = 3;   // v15.87: 동시에 말풍선을 띄우는 몹 최대 3기 (구 2기)
+  var MOB_SAY_EDGE = { overtime: '#7C3AED', diaper: '#A78BFA', lego: '#E5484D', milk: '#60A5FA', kakao: '#EAB308', sock: '#F472B6', broccoli: '#34D399', youtube: '#38BDF8' };
   function mobTalkCount() {
     var n = 0;
     for (var i = 0; i < G.items.length; i++) { var o = G.items[i]; if (o.isMob && !o.isGold && o.sayT > 0 && !o.dead) n++; }
@@ -4698,14 +4735,15 @@
       zigAmp: [38, 60], zigFreq: [2.6, 3.4], bounceV: [140, 190], burstDelay: [0.38, 0.52], burstMult: 1.7,
       buffMin: 5.3, buffMax: 7.8, bulletMin: 4.5, bulletMax: 7.0, scoreMult: 1.95 }
   ];
-  // v15.8: 6단계 적 몹 구성 — 칭얼(소형)·컨디션(중형)·급야근(중대형)·고열(대형) (단계가 오를수록 고열·급야근 비중 상승, 합계 100 · v15.7 가중치 그대로)
+  // v15.87: 🧸 6단계 적 몹 8종 가중치 — 모든 스테이지에서 8종 전부 출현(합계 100)
+  //   milk(4% 펠릿) · sock(4%) · diaper(5% 링) · lego(4% 3팬) · overtime(6% 미사일) · broccoli(5% 3링) · kakao(6% 유도 미사일 2) · youtube(7% 폭탄 2)
   var TYPE_TABLE = [
-    [['whine', 35], ['overtime', 30], ['fatigue', 25], ['fever', 10]],
-    [['whine', 30], ['overtime', 28], ['fatigue', 24], ['fever', 18]],
-    [['whine', 26], ['overtime', 26], ['fatigue', 24], ['fever', 24]],
-    [['whine', 24], ['overtime', 25], ['fatigue', 24], ['fever', 27]],
-    [['whine', 22], ['overtime', 24], ['fatigue', 24], ['fever', 30]],
-    [['whine', 20], ['overtime', 24], ['fatigue', 24], ['fever', 32]]
+    [['milk', 20], ['sock', 18], ['overtime', 18], ['diaper', 16], ['lego', 12], ['broccoli', 8], ['kakao', 4], ['youtube', 4]],
+    [['milk', 16], ['sock', 17], ['overtime', 17], ['diaper', 15], ['lego', 12], ['broccoli', 10], ['kakao', 6], ['youtube', 7]],
+    [['milk', 14], ['sock', 15], ['overtime', 16], ['diaper', 14], ['lego', 12], ['broccoli', 11], ['kakao', 8], ['youtube', 10]],
+    [['milk', 12], ['sock', 14], ['overtime', 15], ['diaper', 13], ['lego', 12], ['broccoli', 12], ['kakao', 10], ['youtube', 12]],
+    [['milk', 11], ['sock', 13], ['overtime', 14], ['diaper', 12], ['lego', 12], ['broccoli', 13], ['kakao', 11], ['youtube', 14]],
+    [['milk', 10], ['sock', 12], ['overtime', 13], ['diaper', 11], ['lego', 12], ['broccoli', 13], ['kakao', 13], ['youtube', 16]]
   ];
   // v13: 변칙 패턴 추가 — 1단계 직선/약한 sway → 2단계부터 turn·bounce → 3~6단계 dash·scurve 비중 확대
   //   straight(직선) · zigzag(느린 sway) · bounce(벽 튕김) · burst(멈칫 급강하) · turn(꺾기 급선회) · dash(조준 돌진) · scurve(S자 급커브)
@@ -4754,13 +4792,16 @@
   var LEADER_CHECK_BULLET_MULT = 1.10; // 👑 1위 독주 견제: 새로 나는 적 총알 속도 ×1.10
   var REVERSAL_SPAWN_MIN = 15.0;       // v15.86: ⚡ 역전 찬스 육진대 로고 상자 단일 발동 시각 랜덤 범위 최소(초) — 판당 1회 G.reversalSpawnAt 롤
   var REVERSAL_SPAWN_MAX = 70.0;       // v15.86: ⚡ 역전 찬스 육진대 로고 상자 단일 발동 시각 랜덤 범위 최대(초) — 15.0~70.0 사이 1회
-  var REVERSAL_RANK4TO10_CHANCE = 0.50; // v15.84: ⚡ 역전 찬스 4~10위 랜덤 출현 확률 50% — 판당 1회 G.reversalMidRoll로 미리 롤 (10위 미만 100% · 1~3위 0%)
+  var REVERSAL_RANK4TO10_CHANCE = 0.50; // v15.84: ⚡ 역전 찬스 4~10위 랜덤 출현 확률 50% — 판당 1회 G.reversalMidRoll로 미리 롤 (10위 미만 100% · 1~3위는 v15.87부터 20%)
+  var REVERSAL_TOP3_CHANCE = 0.20;    // v15.87: ⚡ 역전 찬스 1~3위 랜덤 출현 확률 20% — 판당 1회 G.reversalTop3Roll로 미리 롤 (4~10위 50% · 신규 100%)
   // v15.78: 🤫 10분 고착 타파 스텔스 버프 — TOP 10 최신 기록이 10분 이상 그대로일 때 4~10위 + 10위 미만만 조용히 혜택 (UI·토스트·사운드·진동 0)
   var STAGNATION_MS = 10 * 60 * 1000;  // 10분 고착 기준(ms) (v15.79: 20분→10분)
   var STAGNATION_SCORE_MULT = 1.12;  // v15.86: 🤫 고착 버프 ON(상한 전) 하위(7~10위 + 10위 미만) 스텔스 점수 배율 +12% — applyLeaderCapScore()에서만 적용(고착 계단 0/8/12%)
   var STAGNATION_MID_SCORE_MULT = 1.08; // v15.86: 🤫 고착 버프 ON 4~6위(desc[5] <= score < desc[2]) 스텔스 점수 배율 +8% — applyLeaderCapScore()에서만 적용(신선 +4% → 고착 +8%)
   var LOWER_RANK_SCORE_MULT = 1.08;  // v15.84: 🪜 7~10위 + 10위 미만 상시 스텔스 점수 배율 +8% — applyLeaderCapScore()에서만 적용(Math.max · 중첩 곱 없음)
   var MID_RANK_SCORE_MULT = 1.04;    // v15.84: 🪜 4~6위(desc[5] <= score < desc[2]) 상시 스텔스 점수 배율 +4% — applyLeaderCapScore()에서만 적용(Math.max · 1.08/1.15가 더 크면 그쪽 적용)
+  var NEWBIE_SCORE_MULT = 1.12;      // v15.87: 🪜 신규(10위 밖 · desc[last] 미만) 상시 스텔스 점수 배율 +12% — applyLeaderCapScore()에서만 적용(신선 0/4/8/12% 대칭 계단)
+  var STAGNATION_NEWBIE_SCORE_MULT = 1.16; // v15.87: 🤫 고착 버프 ON 신규(10위 밖) 스텔스 점수 배율 +16% — applyLeaderCapScore()에서만 적용(고착 0/8/12/16% 대칭 계단)
   // v15.66: 🚨 1위 독주 상한선 + 회복 상한
   var LEADER_GAP_CAP = 25860;          // 🚨 1위 독주 상한선 — 실시간 1위 점수 + 25,860점 '초과' 순간 판당 1회 · v15.71 약 3.0초 부드럽게 0%까지 하락(완전 스텔스)
   var LEADER_CAP_HEAL_MAX = 1;         // 🚨 독주 상한선 초과(leaderCapTriggered) 이후 엄마 휴식 게이지 회복 1회당 최대 +1% (원본 회복 상수·테이블 불변)
@@ -5107,65 +5148,107 @@
   var ULT_BOSS_DMG_PCT = 0.35; // 보스 HP의 35% 강타 (v15.86: 평균 기준값 — 실제 발동은 ULT_BOSS_DMG_MIN~MAX 랜덤)
   var ULT_BOSS_DMG_MIN = 0.25; // v15.86: ⚡ 필살기 보스 강타 최소 비율 25%
   var ULT_BOSS_DMG_MAX = 0.45; // v15.86: ⚡ 필살기 보스 강타 최대 비율 45% (평균 35% 동일 · 가끔 45% 크리티컬 대박 손맛)
+  var ULT_BOSS_SHIELD_CHANCE = 0.10; // v15.87: 🛡️ 필살기 보스 방패막이 확률 10% — 발동 시 최종 피해 절반(×0.5) · 파란 육각 방패 1.4초 · '막았지롱~😜'
+  var ULT_BOSS_SHIELD_TIME = 1.4;   // v15.87: 방패 플래시·도발 말풍선 표시 시간(초)
   var ULT_WIPE_MULT = 2.5;   // 일괄 격파 점수 배율
   var ULT_WIPE_BONUS = 400;  // 일괄 격파 1개당 추가 점수
-  // v8: 5종 보스 풀 — 캐릭터 고유 외형·모션·대사·탄막 (난이도·보상은 BOSS_SEQ 슬롯이 결정)
-  var BOSS_POOL = ['toy', 'cry', 'babyking', 'monday', 'chores'];
+  // v15.87: 👑 보스 8종 로스터 — 일반 7종(BOSS_POOL) + 레어 특수 보스 '진노한 엄마'(angry_mom · 7% · 판당 최대 1회 · 슬롯 2 또는 3 교체)
+  var BOSS_POOL = ['whine', 'fatigue', 'fever', 'lie', 'hug', 'play', 'carseat'];
+  var SPECIAL_BOSS_CHANCE = 0.07;   // v15.87: 🚨 레어 특수 보스 '진노한 엄마' 등장 확률 7% — 판당 1회 롤 · 최대 1회
+  var SPECIAL_BOSS_KIND = 'angry_mom';
+  var SPECIAL_BOSS_WARN_TEXT = '🚨 위험~ 위험~ 진노한 엄마가 왔다!!';
+  var SPECIAL_BOSS_HP_MULT = 1.5;   // HP ×1.5 → 2,700~2,850
+  var SPECIAL_BOSS_SHOT_MULT = 1.5; // 공격 데미지 ×1.5 → 6%
+  var SPECIAL_BOSS_REWARD = 30000;  // 격파 +30,000점
+  var SPECIAL_BOSS_HEAL = 10;       // 엄마 휴식 +10%
   var BOSS_DEFS = {
-    toy: {
-      kind: 'toy', name: '장난감 폭격 대장', img: 'boss_toy.png', imgW: 193, imgH: 260, sizeH: 0.386, capH: 172,
-      hpLabel: '💥 장난감 폭격 대장', defeatIcon: '🎉', defeatName: '장난감 폭격 대장',
-      shotTypes: ['ring', 'pellet'],
-      moveSpeed: 1.15, moveAmp: 0.27, wave: 0,
-      say: { enter: ['블록 폭격 개시!', '블록 다 밟을 거야!'],
-        attack: ['젖병 받아라!', '블록 세례다!', '밟으면 아파!', '정리 안 해!'],
-        hit: ['으악 내 블록!', '부서졌잖아!', '다시 쌓을래!'],
-        taunt: ['치우기 전엔 못 자!', '장난감 지옥이다!', '아빠도 밟아 봐!'],
-        defeat: '조립 실패...' }
+    whine: {
+      kind: 'whine', name: '칭얼 대장', img: 'boss_whine_v2.png', imgW: 360, imgH: 360, sizeH: 0.40, capH: 190,
+      hpLabel: '😭 칭얼 대장', defeatIcon: '😭', defeatName: '칭얼 대장',
+      shotTypes: ['pellet'], pattern: 'wail',
+      moveSpeed: 1.25, moveAmp: 0.27, wave: 1,
+      say: { enter: ['엄마아아~ 칭얼 대장 등장!!', '울면 이기는 줄 알았지?'],
+        attack: ['꺄아아앙!!', '칭얼칭얼~ 칭얼칭얼~', '쪽쪽이 안 주면 울어!', '안아 달라고오오!', '눈물 폭탄 간다!'],
+        hit: ['으앙 더 세게 울 거야!', '때리지 마아아!', '칭얼 게이지 MAX!'],
+        taunt: ['엄마는 내가 이긴다!', '달래도 소용없어~', '울음 3단 콤보!', '칭얼은 멈추지 않아!'],
+        defeat: '흐에엥… 목이 쉬었다…' }
     },
-    cry: {
-      kind: 'cry', name: '거대 떼쓰기 대마왕', img: 'boss_cry.png', imgW: 243, imgH: 260, sizeH: 0.437, capH: 189,
-      hpLabel: '💢 거대 떼쓰기 대마왕', defeatIcon: '💢', defeatName: '거대 떼쓰기 대마왕',
-      shotTypes: ['pellet', 'bomb', 'missile'],
-      moveSpeed: 1.35, moveAmp: 0.25, wave: 1,
-      say: { enter: ['엄마아아아~!!', '내 맘대로 안 되면 울어!'],
-        attack: ['다 싫어!! 울 거야!!', '이거 아니야!!', '또 울 거야!', '엄마가 안아 줘!'],
-        hit: ['으앙 더 울 거야!', '때리지 마아!', '흐에엥!!'],
-        taunt: ['바닥에 눕기 시작!', '울음 3단 콤보!', '달랜다고 안 돼!'],
-        defeat: '잠깐... 지쳤다...' }
+    fatigue: {
+      kind: 'fatigue', name: '컨디션 5% 대장', img: 'boss_fatigue_v2.png', imgW: 360, imgH: 360, sizeH: 0.40, capH: 188,
+      hpLabel: '🪫 컨디션 5% 대장', defeatIcon: '🪫', defeatName: '컨디션 5% 대장',
+      shotTypes: ['ring'], pattern: 'ring',
+      moveSpeed: 1.05, moveAmp: 0.24, wave: 0,
+      say: { enter: ['컨디션 5%… 배터리 없음…', '오늘은 아무것도 못 해…'],
+        attack: ['방전 직전~', '기운 없어…', '아무것도 하기 싫다…', '충전기 내놔…', '낮잠이 필요해…'],
+        hit: ['더 기운 없어져…', '으윽… 방전…', '건드리지 마…'],
+        taunt: ['배터리 1% 남았다…', '충전 없인 못 일어나…', '그냥 누워 있을래…', '컨디션 최악…'],
+        defeat: '아… 완전 방전…' }
     },
-    babyking: {
-      kind: 'babyking', name: '새벽 3시 불면 아기킹', img: 'boss_babyking.png', imgW: 212, imgH: 260, sizeH: 0.454, capH: 193,
-      hpLabel: '🌙 새벽 3시 불면 아기킹', defeatIcon: '🌙', defeatName: '아기킹',
-      shotTypes: ['bomb', 'missile', 'ring'],
-      moveSpeed: 1.25, moveAmp: 0.3, wave: 1, orbit: true,
-      say: { enter: ['새벽 3시! 아직 안 자!', '수면 교육? 그게 뭐야?'],
-        attack: ['물 줘! 놀아 줘!', '한 번 더 읽어 줘!', '무서운 꿈 꿨어!', '이불 치워!'],
-        hit: ['자장가 안 통함!', '눕기 싫어!', '더 놀래!'],
-        taunt: ['아직 밤이다~', '손 잡고 있어!', '한 잔만 더!'],
-        defeat: '하암... 드디어 잔다..' }
+    fever: {
+      kind: 'fever', name: '고열 38.5°C 대장', img: 'boss_fever_v2.png', imgW: 360, imgH: 360, sizeH: 0.41, capH: 192,
+      hpLabel: '🤒 고열 38.5°C 대장', defeatIcon: '🤒', defeatName: '고열 38.5°C 대장',
+      shotTypes: ['bomb', 'missile'], pattern: 'bombs',
+      moveSpeed: 1.2, moveAmp: 0.26, wave: 1,
+      say: { enter: ['체온 38.5°C! 고열 대장 등장!', '열이 오른다… 으윽…'],
+        attack: ['해열제 내놔…', '이마에 쿨패치!', '38.5도 간다!', '열 폭탄이다…', '몸이 뜨거워…'],
+        hit: ['열이 더 오른다…', '으윽… 오한…', '체온계 터지겠어…'],
+        taunt: ['해열제 없으면 못 참아!', '열꽃이 피어난다…', '병원 갈 시간…', '체온계 보여 줄까?'],
+        defeat: '후아… 열이 좀 내렸다…' }
     },
-    monday: {
-      kind: 'monday', name: '월요일 아침 출근 대마왕', img: 'boss_monday.png', imgW: 188, imgH: 260, sizeH: 0.42, capH: 185,
-      hpLabel: '💼 월요일 아침 출근 대마왕', defeatIcon: '💼', defeatName: '월요일 아침 출근 대마왕',
-      shotTypes: ['missile', 'ring', 'bomb'],
-      moveSpeed: 1.45, moveAmp: 0.28, wave: 0,
-      say: { enter: ['벌써 월요일!!', '주말이 너무 짧다!'],
-        attack: ['출근 지각이야!', '지하철 끊겼어!', '미팅 있어!', '커피가 없어!'],
-        hit: ['회의 밀렸어!', '월요병 심해!', '다 지각이야!'],
-        taunt: ['알람 다시 울려!', '주 4일제 어디 갔어!', '오늘만 버티자...'],
-        defeat: '연차 쓸래...' }
+    lie: {
+      kind: 'lie', name: '드러눕는 아기', img: 'boss_lie.png', imgW: 360, imgH: 360, sizeH: 0.42, capH: 190,
+      hpLabel: '🛌 드러눕는 아기', defeatIcon: '🛌', defeatName: '드러눕는 아기',
+      shotTypes: ['pellet'], pattern: 'shockwave',
+      moveSpeed: 1.15, moveAmp: 0.25, wave: 0,
+      say: { enter: ['드러누워 버리겠다!', '안 일어날 거야!'],
+        attack: ['드러운다!!', '바닥이 내 침대다!', '일으키지 마!', '땅에 데굴데굴~', '누운 채로 쏜다!'],
+        hit: ['으앙… 안 일어나!', '땅바닥이 좋아!', '더 누워 있을래!'],
+        taunt: ['여기서 안 움직여!', '업어 줘야 일어나!', '드러누워도 이긴다!', '바닥 최고~'],
+        defeat: '데굴… 데굴… 지쳤다…' }
     },
-    chores: {
-      kind: 'chores', name: '주말 집안일 괴수', img: 'boss_chores.png', imgW: 184, imgH: 260, sizeH: 0.42, capH: 185,
-      hpLabel: '🧹 주말 집안일 괴수', defeatIcon: '🧹', defeatName: '주말 집안일 괴수',
-      shotTypes: ['ring', 'missile', 'pellet', 'bomb'],
-      moveSpeed: 1.20, moveAmp: 0.26, wave: 1,
-      say: { enter: ['설거지 산이다!!', '빨래 쏟아진다!'],
-        attack: ['빨래 좀 개자!', '걸레 한 번 더!', '화장실 청소!', '분리수거 각!'],
-        hit: ['먼지 다시 생김!', '물때가 괴로워!', '빨래 불어!'],
-        taunt: ['쉬면 또 쌓인다!', '쉬는 날이 없어!', '집안일은 끝이 없어!'],
-        defeat: '청소 끝... 휴!' }
+    hug: {
+      kind: 'hug', name: '안아~안아 아기', img: 'boss_hug.png', imgW: 360, imgH: 360, sizeH: 0.42, capH: 192,
+      hpLabel: '🤗 안아~안아 아기', defeatIcon: '🤗', defeatName: '안아~안아 아기',
+      shotTypes: ['missile', 'pellet'], pattern: 'aim3',
+      moveSpeed: 1.3, moveAmp: 0.27, wave: 1,
+      say: { enter: ['안아~ 안아~!', '두 팔 벌려 기다렸어!'],
+        attack: ['안아 줘어어!', '한 번만 안아 줘!', '팔 벌렸어!', '안아~안아!', '업어 줘어!'],
+        hit: ['안아 주기 전엔 안 끝나!', '으앙 팔 아파!', '안아 줘어어!'],
+        taunt: ['기어이 안겨서 울 거야!', '팔이 아파도 계속~', '안아야만 멈춰!', '엄마 품 어디 있어!'],
+        defeat: '흐에엥… 안아 줘…' }
+    },
+    play: {
+      kind: 'play', name: '놀자!놀자! 아기', img: 'boss_play.png', imgW: 360, imgH: 360, sizeH: 0.42, capH: 190,
+      hpLabel: '🎈 놀자!놀자! 아기', defeatIcon: '🎈', defeatName: '놀자!놀자! 아기',
+      shotTypes: ['pellet'], pattern: 'zigzag',
+      moveSpeed: 1.5, moveAmp: 0.29, wave: 1,
+      say: { enter: ['놀자! 놀자! 어서 와!', '지금부터 같이 놀자!'],
+        attack: ['놀자! 놀자!', '이리로 와~', '숨바꼭질 한다!', '돌아돌아~', '잡아 봐라~'],
+        hit: ['앗 이거 재밌다!', '더 놀아 줘!', '멈출 줄 모른다!'],
+        taunt: ['밤 12시까지 놀자!', '한 번 더! 한 번 더!', '공 튕기기 놀이야!', '잠은 싫어!'],
+        defeat: '후아… 잠깐만 쉬자…' }
+    },
+    carseat: {
+      kind: 'carseat', name: '카시트 탈출 닌자', img: 'boss_carseat.png', imgW: 360, imgH: 360, sizeH: 0.42, capH: 190,
+      hpLabel: '🥷 카시트 탈출 닌자', defeatIcon: '🥷', defeatName: '카시트 탈출 닌자',
+      shotTypes: ['pellet', 'missile'], pattern: 'dash3',
+      moveSpeed: 1.4, moveAmp: 0.28, wave: 0,
+      say: { enter: ['카시트 탈출 성공!', '벨트 끊고 나왔다!'],
+        attack: ['닌자 대시!', '벨트 따위 못 묶어!', '빠르게 빠르게!', '문 열고 도주!', '잡기 전에 간다!'],
+        hit: ['으윽… 도망친다!', '빠르다고 얕보지 마!', '카시트로 돌아갈 순 없어!'],
+        taunt: ['이미 시트 밖이다!', '안전벨트는 무용지물!', '비켜라 비켜!', '그림자 이동 중~'],
+        defeat: '카시트에… 다시 묶였다…' }
+    },
+    angry_mom: {
+      kind: 'angry_mom', name: '진노한 엄마', img: 'boss_angry_mom.png', imgW: 360, imgH: 360, sizeH: 0.47, capH: 206,
+      hpLabel: '🚨 진노한 엄마', defeatIcon: '😡', defeatName: '진노한 엄마', special: true,
+      shotTypes: ['bomb', 'ring', 'pellet'], pattern: 'breath',
+      moveSpeed: 1.55, moveAmp: 0.30, wave: 1,
+      say: { enter: ['위험~ 위험~ 진노한 엄마가 왔다!!', '이게 육아냐?!'],
+        attack: ['똑바로 육아 안 해?!', '용서 못 해!!', '불 뿜는다!!', '잠 깨면 피곤해!', '당장 낮잠 재워!'],
+        hit: ['으르르르…', '네가 나를 화나게 했어!', '진노 MAX!'],
+        taunt: ['엄마는 화났다!', '오늘 밤 낙관 없어!', '집안 분위기 최악!', '제대로 혼내 줄게!'],
+        defeat: '하… 빠… 잠깐… 숨 돌리자…' }
     }
   };
   // v8: 슬롯 1(25초/+8,000) · 슬롯 2(50초/+12,000) · 슬롯 3(75초/+20,000) — v14: 보스 HP 약 1.5배 상향 → v14.1: 난이도 완화로 1150 / 1700 / 2100
@@ -5180,21 +5263,21 @@
   // v15.46: 보스 HP 하향 — BOSS_SEQ maxHp 2300/2300/2200 → 1900/1900/1800 (1·2번째 1900 · 파이널 보스 1800) · reward 12000 · rewardText '12,000' · gaugeHeal 5 그대로
   // 어떤 보스가 어느 슬롯에 배치되어도 난이도·보상은 이 슬롯 값으로 통일된다.
   var BOSS_SEQ = [
-    { warningAt: 24.5, enterAt: 25.0, maxHp: 1900, reward: 12000, rewardText: '12,000', gaugeHeal: 5, comboBonus: 5,
+    { warningAt: 14.5, enterAt: 15.0, maxHp: 1900, reward: 12000, rewardText: '12,000', gaugeHeal: 5, comboBonus: 5,
       reflectDmg: 45, ramDmg: 18, ramTick: 0.16, fireMin: 1.35, fireMax: 1.7, volley: [2, 3],
       shotSpeed: 215, spread: 0.34, lifeMax: 15,
       warnPrefix: '🚨 WARNING! ', warnPre: '', warnSuffix: ' 등장!', momFlash: false },
-    { warningAt: 49.5, enterAt: 50.0, maxHp: 1900, reward: 12000, rewardText: '12,000', gaugeHeal: 5, comboBonus: 8,
+    { warningAt: 44.5, enterAt: 45.0, maxHp: 1900, reward: 12000, rewardText: '12,000', gaugeHeal: 5, comboBonus: 8,
       reflectDmg: 52, ramDmg: 22, ramTick: 0.15, fireMin: 1.65, fireMax: 2.05, volley: [2, 3],
       shotSpeed: 220, spread: 0.42, lifeMax: 15,
       warnPrefix: '🚨 WARNING! ', warnPre: '보스 2 · ', warnSuffix: '!', momFlash: true },
-    { warningAt: 74.5, enterAt: 75.0, maxHp: 1800, reward: 12000, rewardText: '12,000', gaugeHeal: 5, comboBonus: 10,
+    { warningAt: 75.0, enterAt: 75.5, maxHp: 1800, reward: 12000, rewardText: '12,000', gaugeHeal: 5, comboBonus: 10,
       reflectDmg: 58, ramDmg: 24, ramTick: 0.14, fireMin: 1.7, fireMax: 2.1, volley: [2, 3],
       shotSpeed: 225, spread: 0.5, lifeMax: 15,
       warnPrefix: '🌙 WARNING! ', warnPre: '최종 보스 · ', warnSuffix: '!', momFlash: true }
   ];
   var BOSS_COUNT = BOSS_SEQ.length;
-  var BOSS_WINDOWS = [[12.0, 18.0], [43.0, 50.0], [75.0, 81.0]]; // v15.86: 🚨 보스 등장 구간별 랜덤 — 판당 1회 G.bossSchedule 롤 (보스1 12~18초 · 보스2 43~50초 · 보스3 75~81초 · 간격 최소 25/25초 · warningAt = enterAt - 0.5 · BOSS_SEQ의 maxHp·reward·패턴은 그대로)
+  var BOSS_WINDOWS = [[12.0, 18.0], [42.0, 48.0], [71.0, 80.0]]; // v15.87: 🚨 보스 등장 구간별 랜덤 — 판당 1회 G.bossSchedule 롤 (보스1 12~18초 · 보스2 42~48초 · 보스3 71~80초 · 간격 최소 24/23초 · warningAt = enterAt - 0.5 · 최종 보스가 1~9초 남기고 등장)
 
   // v15.5: 스테이지별 랜덤 스크롤 배경 8종 — v15.17: 실제 소모임 장소 파스텔 수채화 3종(용산가족공원·파주 해브펀 캠핑장·월드킹) 추가 → 총 11종 풀!
   var BG_THEMES = ['jungle', 'desert', 'city', 'ocean', 'home', 'kitchen', 'snow', 'park', 'yongsan', 'camping', 'worldking'];
@@ -5219,24 +5302,37 @@
   }
 
   function buildBossPlan() {
-    // 5종을 피셔-예이츠 셔플해 중복 없이 상위 3종을 슬롯 1·2·3에 배치
+    // v15.87: 7종 일반 보스를 피셔-예이츠 셔플해 중복 없이 3종을 슬롯 1·2·3에 배치 + 특수 보스 '진노한 엄마' 7% 판당 1회 롤
+    var specialRoll = Math.random();
+    var specialSpawned = specialRoll < SPECIAL_BOSS_CHANCE;
     var pool = BOSS_POOL.slice();
     for (var i = pool.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
       var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
     }
-    return pool.slice(0, BOSS_COUNT);
+    var plan = pool.slice(0, BOSS_COUNT);
+    plan.specialRoll = specialRoll;
+    plan.specialSpawned = specialSpawned;
+    plan.specialSlot = -1;
+    if (specialSpawned) {
+      // 슬롯 2 또는 3(인덱스 1·2) 중 하나를 교체 — 최대 1회
+      var slotPick = (Math.random() < 0.5) ? 1 : 2;
+      plan[slotPick] = SPECIAL_BOSS_KIND;
+      plan.specialSlot = slotPick;
+    }
+    return plan;
   }
 
   function bossWarnText(kind, slotIdx) {
     var def = BOSS_DEFS[kind];
     var slot = BOSS_SEQ[slotIdx] || BOSS_SEQ[0];
     if (!def) return '';
+    if (kind === SPECIAL_BOSS_KIND) return SPECIAL_BOSS_WARN_TEXT; // v15.87: 🚨 진노한 엄마 전용 경고 문구
     return slot.warnPrefix + slot.warnPre + def.name + slot.warnSuffix;
   }
 
   function resolveBossDef(kind, slotIdx) {
-    var base = BOSS_DEFS[kind] || BOSS_DEFS.toy;
+    var base = BOSS_DEFS[kind] || BOSS_DEFS.whine;
     var slot = BOSS_SEQ[slotIdx] || BOSS_SEQ[0];
     var def = {};
     for (var k in base) {
@@ -5245,8 +5341,18 @@
     def.slot = slotIdx || 0;
     def.maxHp = slot.maxHp;
     def.reward = slot.reward;
+    def.rewardText = slot.rewardText;
     def.gaugeHeal = slot.gaugeHeal;
     def.comboBonus = slot.comboBonus;
+    // v15.87: 🚨 특수 보스 '진노한 엄마' — HP ×1.5(2,700~2,850) · 격파 +30,000점 · 엄마 휴식 +10% · 공격 데미지 ×1.5(6%)
+    if (base.special) {
+      def.maxHp = Math.round(slot.maxHp * SPECIAL_BOSS_HP_MULT);
+      def.reward = SPECIAL_BOSS_REWARD;
+      def.rewardText = '30,000';
+      def.gaugeHeal = SPECIAL_BOSS_HEAL;
+      def.comboBonus = 10;
+    }
+    def.shotDmg = Math.round(BOSS_SHOT_DMG * (base.special ? SPECIAL_BOSS_SHOT_MULT : 1));
     def.reflectDmg = slot.reflectDmg;
     def.ramDmg = slot.ramDmg;
     def.ramTick = slot.ramTick;
@@ -5257,7 +5363,7 @@
     def.spread = slot.spread;
     def.lifeMax = slot.lifeMax;
     def.warn = bossWarnText(kind, def.slot);
-    def.defeatText = (base.defeatIcon || '🎉') + ' ' + (base.defeatName || base.name) + ' 격파! +' + (slot.rewardText || String(slot.reward)) + '점';
+    def.defeatText = (base.defeatIcon || '🎉') + ' ' + (base.defeatName || base.name) + ' 격파! +' + (def.rewardText || String(slot.reward)) + '점';
     return def;
   }
 
@@ -5643,12 +5749,12 @@
     beep(784, 0.14, 'triangle', 0.12, 0.17);
   }
   function playBlock(type, combo) {
-    // v15.8: 적 몹 격파음 — 칭얼(높은 톤) · 컨디션 · 급야근 · 고열(낮고 묵직) (총알 키도 호환)
-    var baseMap = { whine: 600, fatigue: 400, overtime: 430, fever: 320, pellet: 600, ring: 400, missile: 430, bomb: 320 };
+    // v15.87: 적 몹 8종 격파음 — milk/sock/lego(높은 톤) · diaper/broccoli · overtime · kakao · youtube(낮고 묵직) (총알 키도 호환)
+    var baseMap = { overtime: 430, diaper: 400, lego: 600, milk: 320, kakao: 430, sock: 600, broccoli: 400, youtube: 320, pellet: 600, ring: 400, missile: 430, bomb: 320 };
     var f = (baseMap[type] || 440) * (1 + Math.min(combo || 0, 12) * 0.022);
     beep(f, 0.09, 'triangle', 0.14);
     beep(f * 1.5, 0.07, 'sine', 0.08, 0.028);
-    if (type === 'fever' || type === 'whine' || type === 'bomb' || type === 'pellet') beep(f * 1.9, 0.06, 'square', 0.04, 0.055);
+    if (type === 'youtube' || type === 'milk' || type === 'bomb' || type === 'pellet') beep(f * 1.9, 0.06, 'square', 0.04, 0.055);
   }
   function playCombo(combo) {
     var base = 600 + Math.min(combo || 0, 20) * 18;
@@ -6145,17 +6251,21 @@
     sweatshirt: PPL_DEFS.sweatshirt.icon,
     meeting: PPL_DEFS.meeting.icon,
     heart: 'icon_heart.png',
-    whine: 'icon_whine.png',
-    fatigue: 'icon_tired.png',
-    overtime: 'icon_overtime.png',
-    fever: 'icon_fever.png',
+    overtime: 'mob_overtime.png',
+    diaper: 'mob_diaper.png',
+    lego: 'mob_lego.png',
+    milk: 'mob_milk.png',
+    kakao: 'mob_kakao.png',
+    sock: 'mob_sock.png',
+    broccoli: 'mob_broccoli.png',
+    youtube: 'mob_youtube.png',
     goldbox: 'icon_gold_box.png',
     logo: 'yukjindae_logo.png' // v15.74: ⚡ 역전 찬스 전용 육진대 공식 로고(원형 클립 드로잉)
   };
   var imgIcon = {};
   var imgIconOk = {};
   (function loadIconImgs() {
-    var keys = ['hanwoo', 'kimchips', 'soothal', 'sweatshirt', 'meeting', 'heart', 'whine', 'fatigue', 'overtime', 'fever', 'goldbox', 'logo'];
+    var keys = ['hanwoo', 'kimchips', 'soothal', 'sweatshirt', 'meeting', 'heart', 'overtime', 'diaper', 'lego', 'milk', 'kakao', 'sock', 'broccoli', 'youtube', 'goldbox', 'logo'];
     for (var i = 0; i < keys.length; i++) {
       (function (k) {
         var im = new Image();
@@ -6168,15 +6278,17 @@
   })();
 
   // v8: 보스 일러스트 5종 (장난감 폭격 대장 · 거대 떼쓰기 대마왕 · 아기킹 · 월요일 아침 출근 대마왕 · 주말 집안일 괴수)
-  var imgBoss = { toy: new Image(), cry: new Image(), babyking: new Image(), monday: new Image(), chores: new Image() };
-  var imgBossOk = { toy: false, cry: false, babyking: false, monday: false, chores: false };
+  var imgBoss = {};
+  var imgBossOk = {};
   (function loadBossImgs() {
-    var keys = ['toy', 'cry', 'babyking', 'monday', 'chores'];
+    var keys = ['whine', 'fatigue', 'fever', 'lie', 'hug', 'play', 'carseat', 'angry_mom']; // v15.87: 보스 8종
     for (var i = 0; i < keys.length; i++) {
       (function (k) {
+        var im = new Image();
         imgBossOk[k] = false;
-        imgBoss[k].onload = function () { imgBossOk[k] = true; };
-        imgBoss[k].src = BOSS_DEFS[k].img;
+        im.onload = function () { imgBossOk[k] = true; };
+        im.src = BOSS_DEFS[k].img;
+        imgBoss[k] = im;
       })(keys[i]);
     }
   })();
@@ -6224,6 +6336,7 @@
     reversalSlotsSpawned: [false], // v15.86: ⚡ 역전 찬스 로고 상자 단일 슬롯 (G.reversalSpawnAt 1회)
     reversalBoxCount: 0, // v15.86: 이번 판 ⚡ 역전 찬스 로고 상자 출현 횟수 (최대 1)
     reversalMidRoll: false, // v15.86: 4~10위 50% 랜덤 롤 결과 (initRivalRun에서 판당 1회)
+    reversalTop3Roll: false, // v15.87: ⚡ 역전 찬스 1~3위 20% 랜덤 롤 결과 (initRivalRun에서 판당 1회)
     reversalSpawnAt: REVERSAL_SPAWN_MIN, // v15.86: ⚡ 역전 찬스 단일 판정 시각(초) — initRivalRun에서 15.0~70.0 판당 1회 랜덤 롤
     leaderCapTriggered: false, // v15.66: 🚨 1위 독주 상한선(+25,860) 초과 1회 게이트 — 발동 후 엄마 휴식 게이지 1% + 모든 회복 1회당 최대 +1%
     leaderCapDraining: false, // v15.71: 🫠 독주 상한선 초과 후 0%까지 부드럽게 연속 하락 중
@@ -6291,6 +6404,7 @@
     ultT: 0,
     ultImpacted: false,
     ultBossDmgPct: 0, // v15.86: ⚡ 필살기 보스 강타 실제 굴림 비율(0.25~0.45) — CRITICAL 팝업 % 표시용
+    ultBossShielded: false, // v15.87: 🛡️ 필살기 보스 방패막이 발동 여부 (10%) — 피해 절반 · '막았지롱~😜'
     ultShield: 0,
     ultKind: '',
     lastUltKind: '',
@@ -6304,7 +6418,7 @@
     bossDefeated: 0,
     bossWarned: [false, false, false],
     bossSpawned: [false, false, false],
-    bossPlan: ['toy', 'cry', 'babyking'],
+    bossPlan: ['whine', 'fatigue', 'fever'],
     bossSchedule: null, // v15.86: 🚨 보스 등장 구간별 랜덤 [{ enterAt, warningAt } × 3] — initGame에서 판당 1회 롤
     rings: [],
     reflects: [],
@@ -6802,6 +6916,13 @@
     if (desc.length < 6) return false;
     return G.score >= desc[5] && G.score < desc[2]; // 4~6위만 — 1~3위(>= desc[2])·7위 이하(< desc[5]) OFF
   }
+  // v15.87: 🪜 신규(10위 밖 · desc[last] 미만) 상시 스텔스 점수 +12% (고착 +16%) — 10위 진입 즉시 7~10위 계단(+8%/+12%)으로 자연 복귀 · 완전 스텔스
+  function isBelowTop10ScoreBuffActive() {
+    if (!G.liveRivalList || !G.liveRivalList.length) return false;
+    var desc = getTopDescScores();
+    if (!desc.length) return false;
+    return G.score < desc[desc.length - 1]; // 10위 컷(desc[last]) 미만만 ON
+  }
 
   function prefetchTop10Avg(force) {
     if (top10AvgLoading) return;
@@ -6896,6 +7017,7 @@
     G.reversalSlotsSpawned = [false]; // v15.86: 단일 슬롯 초기화
     G.reversalBoxCount = 0; // v15.86: 출현 횟수 초기화 (판당 최대 1)
     G.reversalMidRoll = (Math.random() < REVERSAL_RANK4TO10_CHANCE); // v15.86: 4~10위 50% 랜덤 롤 — 판당 1회만 뽑는다
+    G.reversalTop3Roll = (Math.random() < REVERSAL_TOP3_CHANCE); // v15.87: ⚡ 1~3위 20% 랜덤 롤 — 판당 1회만 뽑는다
     G.reversalSpawnAt = REVERSAL_SPAWN_MIN + Math.random() * (REVERSAL_SPAWN_MAX - REVERSAL_SPAWN_MIN); // v15.86: ⚡ 역전 찬스 단일 판정 시각 — 판당 1회 15.0~70.0초 랜덤 롤
     G.topLastChangeMs = Number(top10LastChangeMsCache) || 0; // v15.77: 🤫 30분 고착 판정 기준 시각 스냅샷
     G.leaderCapTriggered = false; // v15.66: 🚨 1위 독주 상한선 판당 1회 게이트 초기화
@@ -7148,7 +7270,7 @@
         var revLowest = revDesc[revDesc.length - 1].score;
         var revSpawn = false;
         if (revDesc.length >= 3 && G.score >= revDesc[2].score) {
-          revSpawn = false; // 1~3위: 스폰 0
+          revSpawn = !!G.reversalTop3Roll; // v15.87: 1~3위: 판당 1회 20% 랜덤 롤 (G.reversalTop3Roll)
         } else if (G.score < revLowest) {
           revSpawn = true; // 10위 미만(신규): 100% 스폰
         } else if (revDesc.length >= 3) {
@@ -7525,6 +7647,7 @@
     G.lastUltKind = '';
     G.ultCutinId = 0;
     G.ultCutinDur = ULT_CUTIN; // v15.17: 이번 판 첫 컷인은 기본 길이에서 시작해 fireUlt 때 컷인별 길이로 세팅
+    G.ultBossShielded = false; // v15.87: 🛡️ 필살기 방패막이 상태 초기화
     G.ultBlast = null;
     G.ultPopup = null;
     G.boss = null;
@@ -7712,10 +7835,16 @@
   //  · 화면 위(y=-r)에서 화면 상단~중단(16~48%)으로 천천히 내려와 좌우/물결/호버링하며 배회
   //  · 8~12초 체류 후 위로 퇴각(격파 또는 퇴각으로 화면에서 사라짐) — 아래로 돌진하지 않는다!
   //  · 아빠와 직접 충돌하지 않는다 — 피해야 할 대상은 이 몹들이 쏘는 '적 총알'뿐!
+  // v15.87: 🎯 스테이지별 몹 추첨 — 8종 전부 모든 스테이지의 스폰 풀에 포함
+  function pickMobType(si) {
+    var idx = (typeof si === 'number' && si >= 0) ? si : (G.stageIndex < 0 ? 0 : G.stageIndex);
+    var table = TYPE_TABLE[Math.max(0, Math.min(TYPE_TABLE.length - 1, idx))];
+    return pickWeighted(table, null);
+  }
   function spawnMob(forcedType) {
     var si = G.stageIndex < 0 ? 0 : G.stageIndex;
-    var type = forcedType || pickWeighted(TYPE_TABLE[si], null);
-    var def = MOB[type] || MOB.whine;
+    var type = forcedType || pickMobType(si);
+    var def = MOB[type] || MOB.milk;
     var sc = G.sc;
     var r = def.r * sc;
     var bandTop = G.H * MOB_ZONE_TOP, bandBot = G.H * MOB_ZONE_BOTTOM;
@@ -8297,14 +8426,24 @@
             it.vy = Math.cos(nAng) * it.speed;
           }
         }
-        it.x += it.vx * dt;
+        if (it.bounceWall > 0) {
+          // v15.87: 🎈 놀자!놀자! 아기 지그재그 바운스 — sin 좌우 흔들림 + 좌우 벽 반사(최대 3회)
+          it.x += (it.vx + Math.sin(it.age * (it.zigFreq || 9) + it.phase) * (it.zigAmp || 60) * (it.zigDir || 1)) * dt;
+          var bwLo = it.r * 0.5, bwHi = G.W - it.r * 0.5;
+          if (it.x < bwLo) { it.x = bwLo; it.bounceWall--; it.zigDir = 1; }
+          else if (it.x > bwHi) { it.x = bwHi; it.bounceWall--; it.zigDir = -1; }
+        } else {
+          it.x += it.vx * dt;
+        }
         it.y += it.vy * dt;
+        // v15.87: 링/충격파 계열(freeWall)은 좌우 벽에 닿으면 소멸 — 위로 솟거나 벽에 끼는 탄 없이 깔끔하게
+        if (it.freeWall && (it.x < it.r * 0.5 || it.x > G.W - it.r * 0.5)) { it.dead = true; continue; }
         // v15.19: 🥚 육.친.대!! 아빠 스크럼(인간 방패) — 입장 0.45초가 끝나 배리어가 켜지면 내려오는 모든 적 총알을 몸으로 팅! 팅! 막아냄 (피격 0 · +100점)
         if (scrumBarrierOn() && it.y + it.r * 0.6 >= scrumBannerTop() && it.y <= scrumLineY() + 60 * G.sc) {
           blockShotByScrum(it);
           continue;
         }
-        if (it.x < -it.r * 2.5 || it.x > G.W + it.r * 2.5 || it.y > G.H + it.r * 2.5) { it.dead = true; continue; }
+        if (it.x < -it.r * 2.5 || it.x > G.W + it.r * 2.5 || it.y > G.H + it.r * 2.5 || it.y < -it.r * 4) { it.dead = true; continue; }
       } else {
         // ---- 적 몹: 위에서 등장 → 화면 상단~중단(16~48%) 배회 → 체류 시간이 끝나면 위로 퇴각 ----
         it.animT += dt;
@@ -10076,11 +10215,20 @@
     G.shake = Math.max(G.shake, 1.6);
     playUltBlast();
     try { if (navigator.vibrate) navigator.vibrate([30, 40, 110]); } catch (e) {}
-    // 활성 보스 HP 35% 강타 → v15.86: 25%~45% 랜덤 강타(평균 35% 동일)
+    // 활성 보스 HP 35% 강타 → v15.86: 25%~45% 랜덤 강타(평균 35% 동일) · v15.87: 🛡️ 10% 확률 보스 방패막이
+    G.ultBossShielded = false;
     if (G.boss && (G.boss.state === 'fight' || G.boss.state === 'enter')) {
       var ultPct = ULT_BOSS_DMG_MIN + Math.random() * (ULT_BOSS_DMG_MAX - ULT_BOSS_DMG_MIN);
       var bossDmg = Math.max(1, Math.round(G.boss.maxHp * ultPct));
       G.ultBossDmgPct = ultPct; // v15.86: CRITICAL 팝업에 실제 굴림 % 표시용
+      // v15.87: 🛡️ 필살기 보스 방패막이 — 10% 확률로 최종 피해 절반(×0.5) · 파란 육각 방패 1.4초 · 큰 도발 말풍선 '막았지롱~😜'
+      if (Math.random() < ULT_BOSS_SHIELD_CHANCE) {
+        G.ultBossShielded = true;
+        bossDmg = Math.max(1, Math.round(bossDmg * 0.5));
+        G.boss.shieldFlashT = ULT_BOSS_SHIELD_TIME;
+        G.boss.shieldBubbleT = ULT_BOSS_SHIELD_TIME;
+        playBossShieldBlock();
+      }
       damageBoss(bossDmg, G.boss.x, G.boss.y + G.boss.h * 0.12, 1);
     }
     addPopup(cx, Math.max(70 * sc, cy - 84 * sc), '육진대 맨투맨 풀파워!', '#B87900', 17);
@@ -10108,13 +10256,34 @@
     bossBanner.classList.remove('show');
   }
 
+  // v15.87: 🚨 특수 보스 '진노한 엄마' 전용 경보음 — 묵직한 사이렌 5연음
+  function playSpecialBossAlarm() {
+    beep(196, 0.16, 'sawtooth', 0.09, 0, 130);
+    beep(185, 0.16, 'sawtooth', 0.09, 0.18, 120);
+    beep(196, 0.16, 'sawtooth', 0.09, 0.36, 140);
+    beep(392, 0.12, 'square', 0.06, 0.54, 520);
+    beep(147, 0.34, 'sawtooth', 0.10, 0.56, 62);
+  }
+  // v15.87: 🛡️ 필살기 방패막이 효과음 — 맑은 유리 '팅!' 2연음
+  function playBossShieldBlock() {
+    beep(1046, 0.06, 'triangle', 0.08, 0, 1318);
+    beep(1318, 0.09, 'triangle', 0.07, 0.06, 1568);
+    beep(523, 0.12, 'sine', 0.05, 0.02, 392);
+  }
   function triggerBossWarning(bq) {
     var kind = G.bossPlan[bq];
     var def = BOSS_DEFS[kind];
     if (!def) return;
-    showBossBanner(bossWarnText(kind, bq), 'warn', 1.45);
-    playBossWarn();
-    G.shake = Math.max(G.shake, 0.5);
+    if (kind === SPECIAL_BOSS_KIND) {
+      // v15.87: 🚨 진노한 엄마 전용 경고 — 굵은 경고 배너 + 강한 화면 흔들림 + 전용 경보음
+      showBossBanner(SPECIAL_BOSS_WARN_TEXT, 'danger', 2.2);
+      playSpecialBossAlarm();
+      G.shake = Math.max(G.shake, 1.8);
+    } else {
+      showBossBanner(bossWarnText(kind, bq), 'warn', 1.45);
+      playBossWarn();
+      G.shake = Math.max(G.shake, 0.5);
+    }
     if (bq >= 1) {
       // v7: 보스2·최종 보스3 경고 — 엄마 표정 순간 angry 긴장!
       G.momHitTimer = Math.max(G.momHitTimer, 1.5);
@@ -10124,26 +10293,30 @@
     }
   }
 
-  // v8: 보스별 파스텔 톤 (후광 RGB · 잉크 · 버스트)
+  // v8: 보스별 파스텔 톤 (후광 RGB · 잉크 · 버스트) — v15.87: 보스 8종
   function bossColors(kind) {
-    if (kind === 'cry') return { rgb: '124,58,237', ink: '#7C3AED', burst: '#C8A8FF' };
-    if (kind === 'babyking') return { rgb: '110,130,255', ink: '#3B4E9E', burst: '#8FB8FF' };
-    if (kind === 'monday') return { rgb: '86,140,214', ink: '#2F4E9E', burst: '#A9CCFF' };
-    if (kind === 'chores') return { rgb: '72,184,146', ink: '#23735A', burst: '#B7EED6' };
-    return { rgb: '255,159,67', ink: '#B87900', burst: '#FFD166' };
+    if (kind === 'fatigue') return { rgb: '139,124,246', ink: '#5B4BC4', burst: '#C8B8FF' };
+    if (kind === 'fever') return { rgb: '255,107,110', ink: '#B3262A', burst: '#FFC2C2' };
+    if (kind === 'lie') return { rgb: '94,205,160', ink: '#1F7A5A', burst: '#B7F0DC' };
+    if (kind === 'hug') return { rgb: '255,190,90', ink: '#A26A00', burst: '#FFE0A8' };
+    if (kind === 'play') return { rgb: '255,140,170', ink: '#B23A63', burst: '#FFC2D6' };
+    if (kind === 'carseat') return { rgb: '90,120,200', ink: '#2F4E9E', burst: '#A9CCFF' };
+    if (kind === 'angry_mom') return { rgb: '229,50,70', ink: '#8A0F22', burst: '#FF9F43' };
+    return { rgb: '255,159,67', ink: '#B87900', burst: '#FFD166' }; // whine
   }
   // v7: HP 35% 이하 분노 페이즈 → v15.16: HP 50% 이하 PHASE 2 폭주로 앞당김/통합 (모든 보스 5종 공통)
   function bossRage(b) {
     return !!(b && b.maxHp > 0 && b.hp <= b.maxHp * BOSS_PHASE2_HP);
   }
   function bossPhase2On(b) { return !!(b && b.maxHp > 0 && b.hp <= b.maxHp * BOSS_PHASE2_HP && b.state !== 'retreat' && b.state !== 'dying'); }
-  // ======================= v15.16: 보스 PHASE 2 폭주 (HP 50% 이하) =======================
-  //  · 전환 순간: 배너 '⚠️ PHASE 2! 보스 폭주!' + 붉은 폭주 팝업 + 짧은 경보음 · 붉은 오라 맥동 강화
-  //  · 난이도 업: 공격 쿨다운 ×0.72(-28%) · 탄막 +2발(최대 5갈래) · 탄각 ×1.25 · 좌우 이동 속도 ×1.25(+25%) — 5종 보스 공통!
+  // ======================= v15.16 · v15.87: 보스 PHASE 2 각성 (HP 50% 이하) =======================
+  //  · 전환 순간: 배너 '⚠️ PHASE 2! 보스 폭주!' + 붉은 폭주 팝업 + 짧은 경보음 + 화면 흔들림/플래시 · 붉은 오라 맥동 강화
+  //  · 외형: 캔버스 직접 드로잉 — 붉게 이글거리는 눈 + 악마 뿔 + 펄럭이는 진홍 날개(오라 아크)
+  //  · 난이도 업: 발사 간격 ×0.78 · 탄막 +1발 · 탄각 ×1.25 · 좌우 이동 속도 ×1.25(+25%) — 보스 8종 공통!
   var BOSS_PHASE2_HP = 0.5;
   var BOSS_PHASE2_SPEED_MULT = 1.25;
-  var BOSS_PHASE2_FIRE_MULT = 0.72;
-  var BOSS_PHASE2_VOLLEY_ADD = 2;
+  var BOSS_PHASE2_FIRE_MULT = 0.78;
+  var BOSS_PHASE2_VOLLEY_ADD = 1;
   var BOSS_PHASE2_SPREAD_MULT = 1.25;
   var BOSS_PHASE2_TEXT = '⚠️ PHASE 2! 보스 폭주!';
   function playBossPhase2() {
@@ -10161,8 +10334,9 @@
     b.fireTimer = Math.min(b.fireTimer || 0.6, 0.35); // 폭주 전환 직후 한 발 먼저 노린다
     showBossBanner(BOSS_PHASE2_TEXT, 'warn', 1.7);
     addPopup(b.x, Math.min(G.H * 0.70, b.y + b.h * 0.58), BOSS_PHASE2_TEXT, '#D7263D', 21, true);
-    G.shake = Math.max(G.shake, 0.9);
-    G.bossFlash = Math.max(G.bossFlash || 0, 0.10);
+    sayBossLine(b, BOSS_PHASE2_TEXT, 1.6); // v15.87: 각성 순간 보스 말풍선에도 한 줄
+    G.shake = Math.max(G.shake, 1.1);
+    G.bossFlash = Math.max(G.bossFlash || 0, 0.12);
     playBossPhase2();
     try { if (navigator.vibrate) navigator.vibrate([20, 30, 60]); } catch (e) {}
     updateBossBarUI();
@@ -10222,6 +10396,7 @@
       autoSndCd: 0,
       // v15.16: PHASE 2 폭주 · 3.10초 퇴장 테마 · 마지막 발악 총알 웨이브
       phase2: false, phase2T: 0,
+      shieldFlashT: 0, shieldBubbleT: 0, // v15.87: 🛡️ 필살기 방패막이 연출 타이머
       deathTheme: null, themeFxT: 0, zapCd: 0,
       barrageDone: BOSS_BARRAGE_WAVES.map(function () { return false; })
     };
@@ -10232,7 +10407,15 @@
     updateBossBarUI();
     burstAt(G.W / 2, Math.min(G.H - 90 * sc, baseY + h * 0.35), col.burst, 18);
     G.shake = Math.max(G.shake, 0.9);
-    addPopup(G.W / 2, Math.min(G.H - 110 * sc, baseY + h * 0.66), '💥 ' + def.name + ' 등장!', col.ink, 18);
+    // v15.87: 🚨 특수 보스 '진노한 엄마' 전용 등장 컷인 — 굵은 경고 배너 + 강한 화면 흔들림 + 전용 경보음
+    if (def.special) {
+      showBossBanner(SPECIAL_BOSS_WARN_TEXT, 'danger', 1.9);
+      playSpecialBossAlarm();
+      G.shake = Math.max(G.shake, 1.7);
+      addPopup(G.W / 2, Math.min(G.H - 110 * sc, baseY + h * 0.66), '💥 ' + def.name + ' 등장!!', '#B3122E', 22, true);
+    } else {
+      addPopup(G.W / 2, Math.min(G.H - 110 * sc, baseY + h * 0.66), '💥 ' + def.name + ' 등장!', col.ink, 18);
+    }
     // v7: 등장 대사 말풍선
     if (def.say && def.say.enter) sayBossLine(G.boss, def.say.enter[0], 2.5); // v15.25: 2.2 → 2.5초
   }
@@ -10248,10 +10431,11 @@
     if (bossHpFill) bossHpFill.style.width = pct.toFixed(1) + '%';
     if (bossHpText) bossHpText.textContent = Math.max(0, Math.ceil(pct)) + '%';
     if (bossBar) {
-      bossBar.classList.toggle('is-enraged', b.kind === 'cry');
-      bossBar.classList.toggle('is-night', b.kind === 'babyking');
-      bossBar.classList.toggle('is-monday', b.kind === 'monday');
-      bossBar.classList.toggle('is-chores', b.kind === 'chores');
+      bossBar.classList.toggle('is-enraged', b.kind === 'fatigue');
+      bossBar.classList.toggle('is-night', b.kind === 'carseat');
+      bossBar.classList.toggle('is-monday', b.kind === 'fever');
+      bossBar.classList.toggle('is-chores', b.kind === 'lie');
+      bossBar.classList.toggle('is-angrymom', b.kind === 'angry_mom');
       bossBar.classList.toggle('is-rage', b.state === 'fight' && bossRage(b));
       bossBar.classList.toggle('is-phase2', b.state === 'fight' && !!b.phase2);
       bossBar.classList.toggle('is-low', pct <= 30);
@@ -10272,6 +10456,9 @@
     if (b.sayCd > 0) b.sayCd = Math.max(0, b.sayCd - dt);
     if (b.autoSndCd > 0) b.autoSndCd = Math.max(0, b.autoSndCd - dt);
     if (b.zapCd > 0) b.zapCd = Math.max(0, b.zapCd - dt);
+    if (b.phase2) b.phase2T = (b.phase2T || 0) + dt; // v15.87: 각성 경과 시간
+    if (b.shieldFlashT > 0) b.shieldFlashT = Math.max(0, b.shieldFlashT - dt); // v15.87: 🛡️ 방패 플래시 타이머
+    if (b.shieldBubbleT > 0) b.shieldBubbleT = Math.max(0, b.shieldBubbleT - dt); // v15.87: 🛡️ '막았지롱~😜' 말풍선 타이머
     // v15.16: 보스 HP 0 → 3.10초 동안 연쇄 폭발 + 테마 연출 + 마지막 발악 총알 3웨이브 (G.bossDying 카운트다운)
     if (b.state === 'dying') {
       b.dyingT += dt;
@@ -10949,35 +11136,141 @@
     }
   }
 
+  // v15.87: 👑 보스별 고유 탄막 패턴 — whine(칭얼 넓은 팬) · fatigue(느린 링 아크) · fever(조준 폭탄+미사일) · lie(360° 충격파 링) · hug(조준 3갈래) · play(빠른 지그재그 바운스) · carseat(고속 대시 3갈래) · angry_mom(5갈래 ↔ 링 브레스)
+  //   PHASE 2(HP 50% 이하): 탄 +1(BOSS_PHASE2_VOLLEY_ADD) · 탄각 ×1.25(BOSS_PHASE2_SPREAD_MULT) — 8종 공통 · 발사 간격 ×0.78은 updateBoss에서 적용
+  function bossShotItem(b, shotType, x, y, ang, speedMult, extra) {
+    var def = b.def;
+    var sc = G.sc;
+    var bd = BULLET[shotType] || BULLET.pellet;
+    var speed = def.shotSpeed * speedScale() * (speedMult || 1);
+    var it = {
+      type: shotType, kind: 'shot', isBuff: false, isEnemy: true, isMob: false, isShot: true, pattern: 'shot',
+      x: x, baseX: x, y: y, r: bd.r * sc * 0.92, size: 0.92,
+      speed: speed, vx: Math.sin(ang) * speed, vy: Math.cos(ang) * speed,
+      age: 0, animT: 0, phase: Math.random() * Math.PI * 2,
+      swayAmp: 0, swayFreq: 1,
+      hp: 0, maxHp: 0, hitFlash: 0, hitPop: 0, homing: shotType === 'missile',
+      score: Math.round(bd.score * 1.2), gaugeMiss: def.shotDmg || BOSS_SHOT_DMG,
+      color: bd.color, name: bd.name, dead: false
+    };
+    if (extra) { for (var k in extra) { if (Object.prototype.hasOwnProperty.call(extra, k)) it[k] = extra[k]; } }
+    G.items.push(it);
+    return it;
+  }
+  function aimAngleToDad(b) {
+    var d = G.dad;
+    var dx = (d ? d.x : G.W / 2) - b.x;
+    var dy = Math.max(60 * G.sc, (d ? d.y : G.H * 0.85) - (b.y + b.h * 0.16));
+    return Math.max(-1.05, Math.min(1.05, Math.atan2(dx, dy)));
+  }
+  function bossFireSfx(kind, fireCount) {
+    if (kind === 'whine') beep(620 + (fireCount % 2) * 80, 0.10, 'sine', 0.05, 0, 480);
+    else if (kind === 'fatigue') beep(220, 0.13, 'sine', 0.05, 0, 120);
+    else if (kind === 'fever') beep(300, 0.10, 'sawtooth', 0.05, 0, 180);
+    else if (kind === 'lie') beep(260, 0.10, 'triangle', 0.05, 0, 130);
+    else if (kind === 'hug') beep(700 + (fireCount % 2) * 70, 0.08, 'sine', 0.05, 0, 540);
+    else if (kind === 'play') beep(880, 0.06, 'triangle', 0.05, 0, 1200);
+    else if (kind === 'carseat') beep(520, 0.05, 'square', 0.04, 0, 900);
+    else if (kind === 'angry_mom') { beep(150, 0.15, 'sawtooth', 0.07, 0, 70); beep(98, 0.12, 'square', 0.05, 0.03, 60); }
+    else beep(280 + (fireCount % 2) * 60, 0.09, 'square', 0.05, 0, 170);
+  }
   function fireBossVolley(b) {
     var def = b.def;
     var sc = G.sc;
     var rageOn = bossRage(b);
-    var n = def.volley[0] + Math.floor(Math.random() * (def.volley[1] - def.volley[0] + 1));
-    if (rageOn) n = Math.min(5, n + BOSS_PHASE2_VOLLEY_ADD); // v15.16: PHASE 2 폭주 — 탄막 +2발 추가 (최대 5갈래)
-    var spread = def.spread * (rageOn ? BOSS_PHASE2_SPREAD_MULT : 1); // v15.16: 탄각 ×1.25
     var ox = b.x;
     var oy = b.y + b.h * 0.16; // v11: 보스 아래쪽(입)에서 아빠 쪽으로 내려가는 탄막
-    for (var i = 0; i < n; i++) {
-      var frac = n === 1 ? 0 : ((i / (n - 1)) * 2 - 1);
-      var ang = frac * spread;
-      var shotType = def.shotTypes[i % def.shotTypes.length];
-      var bd = BULLET[shotType];
-      if (!bd) continue;
-      var r = bd.r * sc * 0.92;
-      var speed = def.shotSpeed * speedScale();
-      var it = {
-        type: shotType, kind: 'shot', isBuff: false, isEnemy: true, isMob: false, isShot: true, pattern: 'shot',
-        x: ox + frac * b.w * 0.16, baseX: ox + frac * b.w * 0.16, y: oy,
-        r: r, size: 0.92,
-        speed: speed, vx: Math.sin(ang) * speed, vy: speed, // v11: 위(보스) → 아래(아빠)로 내려오는 탄막
-        age: 0, animT: 0, phase: Math.random() * Math.PI * 2,
-        swayAmp: 0, swayFreq: 1,
-        hp: 0, maxHp: 0, hitFlash: 0, hitPop: 0, homing: false,
-        score: Math.round(bd.score * 1.2), gaugeMiss: BOSS_SHOT_DMG, // v15.59: 보스 탄막 피격 -4% (v15.25 -10% → v15.43 -8% → v15.45 -7% → v15.46 -5% → v15.59 -4%)
-        color: bd.color, name: bd.name, dead: false
-      };
-      G.items.push(it);
+    var pattern = def.pattern || 'fan';
+    var add = rageOn ? BOSS_PHASE2_VOLLEY_ADD : 0; // v15.87: PHASE 2 탄 +1발
+    var spMult = rageOn ? BOSS_PHASE2_SPREAD_MULT : 1; // v15.87: PHASE 2 탄각 ×1.25
+    var i, ang, frac, n, baseA;
+    if (pattern === 'wail') {
+      // 😭 칭얼 대장 — 넓은 부채꼴 펠릿 팬 (3↔4갈래 번갈아 · PHASE 2 +1)
+      n = Math.min(6, 3 + (b.fireCount % 2) + add);
+      for (i = 0; i < n; i++) {
+        frac = n === 1 ? 0 : ((i / (n - 1)) * 2 - 1);
+        ang = frac * (0.52 * spMult) + Math.sin(b.fireCount * 1.7) * 0.10;
+        bossShotItem(b, 'pellet', ox + frac * b.w * 0.22, oy, ang, 1);
+      }
+    } else if (pattern === 'ring') {
+      // 🪫 컨디션 5% 대장 — 아래로 퍼지는 느린 링 아크 (9발 · PHASE 2 +2)
+      n = 9 + add + (rageOn ? 1 : 0);
+      for (i = 0; i < n; i++) {
+        frac = (i / (n - 1)) * 2 - 1;
+        ang = frac * (0.98 * spMult);
+        bossShotItem(b, 'ring', ox + frac * b.w * 0.14, oy, ang, 0.92, { freeWall: true });
+      }
+    } else if (pattern === 'bombs') {
+      // 🤒 고열 38.5°C 대장 — 아빠를 향해 조준한 폭탄+미사일 (3발 · PHASE 2 +1)
+      n = 3 + add;
+      baseA = aimAngleToDad(b);
+      for (i = 0; i < n; i++) {
+        frac = n === 1 ? 0 : ((i / (n - 1)) * 2 - 1);
+        ang = baseA + frac * (0.24 * spMult);
+        bossShotItem(b, (i % 2 === 0) ? 'bomb' : 'missile', ox + frac * b.w * 0.12, oy, ang, 0.96);
+      }
+    } else if (pattern === 'shockwave') {
+      // 🛌 드러눕는 아기 — 360° 충격파 링 (10발 · PHASE 2 +3)
+      n = 10 + add + (rageOn ? 2 : 0);
+      for (i = 0; i < n; i++) {
+        ang = (-Math.PI) + (i / n) * Math.PI * 2 + (b.fireCount % 2) * (Math.PI / n);
+        bossShotItem(b, 'pellet', ox, oy, ang, 0.86, { freeWall: true });
+      }
+    } else if (pattern === 'aim3') {
+      // 🤗 안아~안아 아기 — 아빠를 향한 정확한 3갈래 (PHASE 2 +1)
+      n = 3 + add;
+      baseA = aimAngleToDad(b);
+      for (i = 0; i < n; i++) {
+        frac = n === 1 ? 0 : ((i / (n - 1)) * 2 - 1);
+        ang = baseA + frac * (0.20 * spMult);
+        bossShotItem(b, (i === Math.floor(n / 2)) ? 'pellet' : 'missile', ox + frac * b.w * 0.12, oy, ang, 1.02);
+      }
+    } else if (pattern === 'zigzag') {
+      // 🎈 놀자!놀자! 아기 — 좌우 벽에 튕기며 지그재그로 내려오는 빠른 탄 (3발 · PHASE 2 +1)
+      n = 3 + add;
+      baseA = aimAngleToDad(b);
+      for (i = 0; i < n; i++) {
+        frac = n === 1 ? 0 : ((i / (n - 1)) * 2 - 1);
+        ang = baseA + frac * (0.30 * spMult);
+        bossShotItem(b, 'pellet', ox + frac * b.w * 0.16, oy, ang, 1.18, {
+          bounceWall: 3, zigAmp: (70 + (i % 2) * 26) * sc, zigFreq: 9.5 + (b.fireCount % 3) * 1.3, zigDir: (i % 2 === 0) ? 1 : -1
+        });
+      }
+    } else if (pattern === 'dash3') {
+      // 🥷 카시트 탈출 닌자 — 고속 대시 3갈래 (PHASE 2 +1)
+      n = 3 + add;
+      baseA = aimAngleToDad(b);
+      for (i = 0; i < n; i++) {
+        frac = n === 1 ? 0 : ((i / (n - 1)) * 2 - 1);
+        ang = baseA + frac * (0.16 * spMult);
+        bossShotItem(b, 'pellet', ox + frac * b.w * 0.10, oy, ang, 1.42);
+      }
+    } else if (pattern === 'breath') {
+      // 🚨 진노한 엄마 — 5갈래 부채(폭탄+링) ↔ 360° 링 브레스를 번갈아 (PHASE 2 +1 · 링 +5)
+      if (b.fireCount % 2 === 0) {
+        n = 5 + add;
+        for (i = 0; i < n; i++) {
+          frac = n === 1 ? 0 : ((i / (n - 1)) * 2 - 1);
+          ang = frac * (0.62 * spMult);
+          bossShotItem(b, (i % 2 === 0) ? 'bomb' : 'ring', ox + frac * b.w * 0.20, oy, ang, 1.04);
+        }
+      } else {
+        n = 12 + add * 3 + (rageOn ? 2 : 0);
+        for (i = 0; i < n; i++) {
+          ang = (-Math.PI) + (i / n) * Math.PI * 2 + (b.fireCount % 4) * 0.2;
+          bossShotItem(b, 'ring', ox, oy, ang, 0.95, { freeWall: true });
+        }
+      }
+    } else {
+      // 기본 fan — 부채꼴 (방어용 폴백)
+      n = def.volley[0] + Math.floor(Math.random() * (def.volley[1] - def.volley[0] + 1));
+      if (rageOn) n = Math.min(5, n + BOSS_PHASE2_VOLLEY_ADD);
+      var spread = def.spread * spMult;
+      for (i = 0; i < n; i++) {
+        frac = n === 1 ? 0 : ((i / (n - 1)) * 2 - 1);
+        ang = frac * spread;
+        bossShotItem(b, def.shotTypes[i % def.shotTypes.length], ox + frac * b.w * 0.16, oy, ang, 1);
+      }
     }
     b.fireCount++;
     b.fireKick = 0.28; // v7: 발사 직후 팡! 튀어오름
@@ -10988,10 +11281,7 @@
       var al = def.say.attack;
       sayBossLine(b, al[b.fireCount % al.length], 1.8); // v15.25: 1.4 → 1.8초 — 멘트가 더 오래 보이게
     }
-    beep(280 + (b.fireCount % 2) * 60, 0.09, 'square', 0.05, 0, 170);
-    if (def.kind === 'babyking') beep(660, 0.08, 'sine', 0.05, 0.05);
-    else if (def.kind === 'monday') beep(880, 0.07, 'square', 0.05, 0.04, 520);
-    else if (def.kind === 'chores') beep(440, 0.08, 'triangle', 0.05, 0.05, 300);
+    bossFireSfx(def.kind, b.fireCount);
     G.shake = Math.max(G.shake, 0.3);
   }
 
@@ -11060,9 +11350,14 @@
     if (m === 1) {
       // v7: 육진대 필살기 25~45% 랜덤 강타(v15.86) — 크게 밀려나며 강한 흔들림 + 황금/흰 플래시 + CRITICAL! 팝업(실제 굴림 %) + 충격파 링
       b.critFlash = 0.35;
-      b.knockT = 0.5;
+      b.knockT = G.ultBossShielded ? 0.2 : 0.5; // v15.87: 방패에 막히면 넉백도 약하게
       b.knockDir = (G.dad && G.dad.x > b.x) ? -1 : 1;
-      addPopup(px, Math.min(G.H * 0.60, b.y + b.h * 0.46), 'CRITICAL! -' + Math.round((G.ultBossDmgPct || ULT_BOSS_DMG_PCT) * 100) + '%', '#B87900', 30);
+      if (G.ultBossShielded) {
+        // v15.87: 🛡️ 방패막이 성공 — CRITICAL 대신 파란 방패 팝업 (피해 절반)
+        addPopup(px, Math.min(G.H * 0.60, b.y + b.h * 0.46), '🛡️ 방패에 막힘! -' + Math.round((G.ultBossDmgPct || ULT_BOSS_DMG_PCT) * 100) + '%', '#0E6FB8', 26);
+      } else {
+        addPopup(px, Math.min(G.H * 0.60, b.y + b.h * 0.46), 'CRITICAL! -' + Math.round((G.ultBossDmgPct || ULT_BOSS_DMG_PCT) * 100) + '%', '#B87900', 30);
+      }
       addPopup(px, Math.min(G.H * 0.66, b.y + b.h * 0.62), '-' + dmg.toLocaleString(), '#B3122E', 20);
       burstAt(px, py, '#FFD166', 28);
       burstAt(px, py, '#FFFFFF', 14);
@@ -11095,8 +11390,9 @@
 
   function bossExplosion(b, def) {
     var cols = ['#FFD166', '#FF8FB1', '#7FBEFF', '#7EE0C3', '#C8A8FF', '#FF9F43'];
-    if (def.kind === 'babyking') cols = ['#FFE08A', '#FFF3B0', '#8FB8FF', '#C8A8FF', '#FFD166', '#7EC8FF'];
-    var n = def.kind === 'babyking' ? 12 : ((def.kind === 'cry' || def.kind === 'chores') ? 10 : 8);
+    if (def.kind === 'angry_mom') cols = ['#FF5C7A', '#FFD166', '#FF9F43', '#FFFFFF', '#E5396B', '#FFB020'];
+    else if (def.kind === 'play') cols = ['#FFC2D6', '#FFE08A', '#8FB8FF', '#7EE0C3', '#C8A8FF', '#FF9F43'];
+    var n = def.kind === 'angry_mom' ? 16 : ((def.kind === 'whine' || def.kind === 'fever') ? 11 : 9);
     for (var i = 0; i < n; i++) {
       var a = Math.random() * Math.PI * 2;
       var rr = Math.random() * Math.min(G.W, G.H) * 0.42;
@@ -11104,18 +11400,18 @@
       var ey = b.y + b.h * 0.1 + Math.sin(a) * rr * 0.7 - Math.random() * 30 * G.sc;
       ex = Math.max(24, Math.min(G.W - 24, ex));
       ey = Math.max(48, Math.min(G.H - 24, ey));
-      burstAt(ex, ey, cols[i % cols.length], (def.kind === 'cry' || def.kind === 'chores') ? 16 : 12);
+      burstAt(ex, ey, cols[i % cols.length], (def.kind === 'whine' || def.kind === 'angry_mom') ? 16 : 12);
       spawnImpactRing(ex, ey, cols[i % cols.length]);
-      if (def.kind === 'babyking') {
-        // v7: 대형 밤하늘 별폭죽
+      if (def.kind === 'angry_mom') {
+        // v15.87: 진노한 엄마 대형 화염 폭죽
         starBurstGold(ex, ey, 12);
-        burstAt(ex, ey, '#8FB8FF', 10);
-        spawnImpactRing(ex, ey, '#FFE08A');
+        burstAt(ex, ey, '#FF5C7A', 10);
+        spawnImpactRing(ex, ey, '#FFD166');
       }
     }
-    G.rings.push({ x: b.x, y: b.y, color: def.kind === 'babyking' ? '#8FB8FF' : '#FFD166', life: 0, max: 0.6, r0: 16 * G.sc, r1: Math.max(G.W, G.H) * 0.55, big: true });
-    G.rings.push({ x: b.x, y: b.y, color: def.kind === 'babyking' ? '#FFE08A' : '#FF8FB1', life: -0.08, max: 0.6, r0: 16 * G.sc, r1: Math.max(G.W, G.H) * 0.42, big: true });
-    if (def.kind === 'babyking') {
+    G.rings.push({ x: b.x, y: b.y, color: def.kind === 'angry_mom' ? '#FF5C7A' : '#FFD166', life: 0, max: 0.6, r0: 16 * G.sc, r1: Math.max(G.W, G.H) * 0.55, big: true });
+    G.rings.push({ x: b.x, y: b.y, color: def.kind === 'angry_mom' ? '#FFE08A' : '#FF8FB1', life: -0.08, max: 0.6, r0: 16 * G.sc, r1: Math.max(G.W, G.H) * 0.42, big: true });
+    if (def.kind === 'angry_mom') {
       G.rings.push({ x: b.x, y: b.y, color: '#C8A8FF', life: -0.16, max: 0.62, r0: 14 * G.sc, r1: Math.max(G.W, G.H) * 0.62, big: true });
       for (var sj = 0; sj < 26; sj++) {
         G.particles.push({
@@ -11377,6 +11673,13 @@
     var bossUltBonus = ultGainBoss();
     if (bossUltBonus > 0) addUlt(bossUltBonus);
     addPopup(G.W / 2, Math.min(G.H * 0.70, b.y + b.h * 0.66), (def.gaugeHeal > 0 ? ('엄마 휴식 +' + bossHeal + '% · ') : '') + '콤보 +' + def.comboBonus + '!' + (bossUltBonus > 0 ? (' · 필살기 +' + bossUltBonus + '%') : ''), '#1D63DC', 16); // v15.42: gaugeHeal 5 → '엄마 휴식 +5% · ' 문구가 자동으로 붙는다 (gaugeHeal > 0일 때만 표시하는 조건부 로직 그대로)
+    // v15.87: 🚨 특수 보스 '진노한 엄마' 격파 보상 — 5종 올버프 +1Lv (quiet) + 단일 토스트 팝업 (+30,000점 · 엄마 휴식 +10% 는 def.reward·def.gaugeHeal 로 위에서 이미 적용)
+    if (def.special) {
+      grantAllBuffLvUp(b);
+      goldConfetti(b.x, b.y, 30);
+      starBurstGold(b.x, b.y, 16);
+      addPopup(b.x, Math.min(G.H * 0.64, b.y + b.h * 0.56), '🎉 진노한 엄마 격파! 올버프 +1Lv!!', '#D97706', 22, true);
+    }
     bossChainBlasts(b); // v15.16: 12단 연쇄 폭발 큐 (0.00 ~ 2.92초)
     playBossExplode(b.deathTheme); // v15.16: 3.10초 럼블 + 11연발 폭발 + 테마 효과음 + 2.92초 피날레 대폭발·승리 팡파레
     try { if (navigator.vibrate) navigator.vibrate([30, 40, 80, 60, 120]); } catch (e) {}
@@ -11712,11 +12015,13 @@
     if (!G.running || !(G.liveTop1Score > 0)) return rawPts;
     var cap = G.liveTop1Score + LEADER_GAP_CAP;
     if (G.leaderCapTriggered) return 0; // v15.76: 상한 도달 후 점수 완전 동결(×0)
-    var mult = 1; // v15.86: 🪜 고착 대칭 계단 — 신선 0/4/8% · 고착 0/8/12% (하위 7~10위↓: 고착 ×1.12 / 신선 ×1.08 · 중위 4~6위: 고착 ×1.08 / 신선 ×1.04 · 1~3위 ×1.00) — Math.max · 곱 없음 · 상한 클램프 전에 적용 · UI·토스트·사운드·진동 0
+    var mult = 1; // v15.87: 🪜 고착 대칭 4단 계단 — 신선 0/4/8/12% · 고착 0/8/12/16% (신규 10위 밖: 고착 ×1.16 / 신선 ×1.12 · 7~10위: 고착 ×1.12 / 신선 ×1.08 · 4~6위: 고착 ×1.08 / 신선 ×1.04 · 1~3위 ×1.00) — 단일 분기 · 곱 없음 · 상한 클램프 전에 적용 · UI·토스트·사운드·진동 0
     var stag = isStagnationBuffActive();
+    var isNewbie = isBelowTop10ScoreBuffActive();
     var isLower = isLowerRankScoreBuffActive();
     var isMid = isMidRankScoreBuffActive();
-    if (isLower) mult = Math.max(mult, stag ? STAGNATION_SCORE_MULT : LOWER_RANK_SCORE_MULT);
+    if (isNewbie) mult = Math.max(mult, stag ? STAGNATION_NEWBIE_SCORE_MULT : NEWBIE_SCORE_MULT);
+    else if (isLower) mult = Math.max(mult, stag ? STAGNATION_SCORE_MULT : LOWER_RANK_SCORE_MULT);
     else if (isMid) mult = Math.max(mult, stag ? STAGNATION_MID_SCORE_MULT : MID_RANK_SCORE_MULT);
     else if (stag) mult = Math.max(mult, STAGNATION_SCORE_MULT); // fallback only if <6 live rivals
     if (mult > 1) rawPts = Math.round(rawPts * mult);
@@ -12370,6 +12675,7 @@
       ctx.strokeRect(0, 0, W, H);
       ctx.restore();
     }
+    drawBossTalkTop(ctx, sc); // v15.87: 💬 보스 말풍선 — 모든 총알·오라·이펙트 위 최상단 (보스 머리 위 · 흰 바탕 + 굵은 진한 테두리)
   }
 
   // ======================= v9: 스테이지별 랜덤 스크롤 배경 (v15.5: 8종 풀·미러 타일링·크로스페이드) =======================
@@ -13727,122 +14033,189 @@
   }
 
   // v15.25: 💬 일반 몹 말풍선 — 몹 아이콘 바로 위에 작고 선명하게 (꼬리 아래 방향 · 좌우/상단 안전 클램프 · 1.8~2.2초 팝/페이드)
+  // v15.87: 💬 일반 몹 말풍선 — 확실히 커진 흰 바탕 + 굵은 진한 테두리 + 굵은 진한 글씨 (모바일에서도 또렷하게)
   function drawMobTalk(ctx, it, sc, bob) {
     if (!it.say || !(it.sayT > 0) || it.isGold) return;
-    var dur = it.sayDur || 2.0;
+    var dur = it.sayDur || 2.2;
     var k = it.sayT / dur;
     var alpha = k > 0.84 ? (1 - k) / 0.16 : Math.min(1, k / 0.16);
     if (alpha <= 0) return;
     var pop = k > 0.84 ? 0.82 + ((1 - k) / 0.16) * 0.24 : 1;
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-    var fs = 11.5 * sc;
-    ctx.font = '400 ' + fs + 'px Jua, Pretendard, sans-serif';
+    var fs = 14.5 * sc;
+    ctx.font = '700 ' + fs + 'px Jua, Pretendard, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     var tw = ctx.measureText(it.say).width;
-    var padX = 8 * sc, bh = 21 * sc, maxW = G.W - 16 * sc;
+    var padX = 11 * sc, bh = 27 * sc, maxW = G.W - 12 * sc;
     if (tw + padX * 2 > maxW) {
-      fs = Math.max(8 * sc, fs * (maxW - padX * 2) / tw);
-      ctx.font = '400 ' + fs + 'px Jua, Pretendard, sans-serif';
+      fs = Math.max(9 * sc, fs * (maxW - padX * 2) / tw);
+      ctx.font = '700 ' + fs + 'px Jua, Pretendard, sans-serif';
       tw = ctx.measureText(it.say).width;
     }
     var bw = tw + padX * 2;
-    var bx = Math.max(8 * sc + bw / 2, Math.min(G.W - 8 * sc - bw / 2, it.x));
-    var by = it.y + (bob || 0) - it.r * 1.42 - bh / 2;
-    by = Math.max(56 * sc + bh / 2, by); // 상단 HUD 아래로 클램프
-    var edge = MOB_SAY_EDGE[it.type] || '#FFB84D';
+    var bx = Math.max(7 * sc + bw / 2, Math.min(G.W - 7 * sc - bw / 2, it.x));
+    var by = it.y + (bob || 0) - it.r * 1.62 - bh / 2;
+    by = Math.max(58 * sc + bh / 2, by); // 상단 HUD 아래로 클램프
     ctx.translate(bx, by);
     ctx.scale(pop, pop);
+    // 꼬리 — 흰 바탕 + 진한 테두리
     ctx.beginPath();
-    ctx.moveTo(-5 * sc, bh / 2 - 1);
-    ctx.lineTo(0, bh / 2 + 6 * sc);
-    ctx.lineTo(5 * sc, bh / 2 - 1);
+    ctx.moveTo(-6.5 * sc, bh / 2 - 2);
+    ctx.lineTo(0, bh / 2 + 8 * sc);
+    ctx.lineTo(6.5 * sc, bh / 2 - 2);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(255,255,255,0.97)';
+    ctx.fillStyle = '#FFFFFF';
     ctx.fill();
-    rr(ctx, -bw / 2, -bh / 2, bw, bh, 9 * sc);
-    ctx.fillStyle = 'rgba(255,255,255,0.97)';
-    ctx.fill();
-    ctx.strokeStyle = edge;
-    ctx.lineWidth = 1.8 * sc;
+    ctx.strokeStyle = '#14224A';
+    ctx.lineWidth = 3 * sc;
+    ctx.lineJoin = 'round';
     ctx.stroke();
-    ctx.fillStyle = '#1B2C55';
+    // 본체 — 흰 바탕 + 굵은 진한 테두리
+    rr(ctx, -bw / 2, -bh / 2, bw, bh, 11 * sc);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.strokeStyle = '#14224A';
+    ctx.lineWidth = 3 * sc;
+    ctx.stroke();
+    // 글자 — 굵은 진한 남색
+    ctx.fillStyle = '#14224A';
     ctx.fillText(it.say, 0, 0.5 * sc);
     ctx.restore();
   }
 
-  function drawBossTalk(ctx, b, sc, cx, topY, below) {
-    // v7: 보스 캐릭터 대사 말풍선 — v11: 보스 아래쪽(꾁리)에 꽂아 상단에서 잘리지 않게
-    // v15.25: 말풍선 ~28% 확대(폰트 12.5→16 · 박스 높이 26→34 · 패딩 11→15 · 꼬리 8→11) + 화면 안쪽 자동 클램프(긴 멘트는 폰트 자동 축소)
+  // v15.87: 💬 보스 대사 말풍선 — 보스 머리 위 · 흰 바탕 + 굵은 진한 테두리 + 굵은 글씨 · 모든 총알·오라·이펙트 위 최상단 z-order
+  //   + 🛡️ 필살기 방패막이 도발 말풍선 '막았지롱~😜' (큰 글씨 · 두꺼운 외곽선 · 통통 튀는 바운스 · 약 1.4초)
+  function drawBossTalk(ctx, b, sc, cx, topY) {
+    if (!b) return;
+    if (b.shieldBubbleT > 0) {
+      var sk = Math.max(0, Math.min(1, b.shieldBubbleT / ULT_BOSS_SHIELD_TIME));
+      var sAlpha = sk > 0.86 ? (1 - sk) / 0.14 : Math.min(1, sk / 0.14);
+      var sPop = sk > 0.86 ? 0.72 + ((1 - sk) / 0.14) * 0.40 : 1;
+      var bounce = Math.abs(Math.sin(b.shieldBubbleT * 16)) * 5 * sc;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, sAlpha));
+      var sfs = 28 * sc;
+      ctx.font = '700 ' + sfs + 'px Jua, Pretendard, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      var stw = ctx.measureText('막았지롱~😜').width;
+      var spadX = 18 * sc, sbh = 52 * sc, smaxW = G.W - 12 * sc;
+      if (stw + spadX * 2 > smaxW) { sfs = Math.max(16 * sc, sfs * (smaxW - spadX * 2) / stw); ctx.font = '700 ' + sfs + 'px Jua, Pretendard, sans-serif'; stw = ctx.measureText('막았지롱~😜').width; }
+      var sbw = stw + spadX * 2;
+      var sbx = Math.max(6 * sc + sbw / 2, Math.min(G.W - 6 * sc - sbw / 2, cx));
+      var sby = Math.max(50 * sc + sbh / 2, topY - sbh / 2 - bounce);
+      ctx.translate(sbx, sby);
+      ctx.scale(sPop, sPop);
+      // 꼬리
+      ctx.beginPath();
+      ctx.moveTo(-12 * sc, sbh / 2 - 2);
+      ctx.lineTo(0, sbh / 2 + 15 * sc);
+      ctx.lineTo(12 * sc, sbh / 2 - 2);
+      ctx.closePath();
+      ctx.fillStyle = '#FFFBE0';
+      ctx.fill();
+      ctx.strokeStyle = '#16224A';
+      ctx.lineWidth = 5 * sc;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      // 본체
+      rr(ctx, -sbw / 2, -sbh / 2, sbw, sbh, 20 * sc);
+      ctx.fillStyle = '#FFFBE0';
+      ctx.fill();
+      ctx.strokeStyle = '#16224A';
+      ctx.lineWidth = 5 * sc;
+      ctx.stroke();
+      // 글자 — 노란 글씨 + 두꺼운 진한 외곽선
+      ctx.font = '700 ' + sfs + 'px Jua, Pretendard, sans-serif';
+      ctx.lineWidth = 8 * sc;
+      ctx.strokeStyle = '#16224A';
+      ctx.lineJoin = 'round';
+      ctx.strokeText('막았지롱~😜', 0, 1 * sc);
+      ctx.fillStyle = '#FFD23F';
+      ctx.fillText('막았지롱~😜', 0, 1 * sc);
+      ctx.restore();
+      return;
+    }
     if (!b.say || b.sayT <= 0) return;
     var dur = b.sayDur || 1.3;
     var k = b.sayT / dur;
     var alpha = k > 0.82 ? (1 - k) / 0.18 : Math.min(1, k / 0.18);
     if (alpha <= 0) return;
-    var pop = k > 0.82 ? 0.8 + ((1 - k) / 0.18) * 0.25 : 1;
+    var pop = k > 0.82 ? 0.82 + ((1 - k) / 0.18) * 0.22 : 1;
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-    var fs = 16 * sc;
-    ctx.font = '400 ' + fs + 'px Jua, Pretendard, sans-serif';
+    var fs = 19 * sc;
+    ctx.font = '700 ' + fs + 'px Jua, Pretendard, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     var tw = ctx.measureText(b.say).width;
-    var padX = 15 * sc, bh = 34 * sc, maxW = G.W - 16 * sc;
+    var padX = 14 * sc, bh = 42 * sc, maxW = G.W - 14 * sc;
     if (tw + padX * 2 > maxW) {
-      fs = Math.max(10 * sc, fs * (maxW - padX * 2) / tw);
-      ctx.font = '400 ' + fs + 'px Jua, Pretendard, sans-serif';
+      fs = Math.max(11 * sc, fs * (maxW - padX * 2) / tw);
+      ctx.font = '700 ' + fs + 'px Jua, Pretendard, sans-serif';
       tw = ctx.measureText(b.say).width;
     }
     var bw = tw + padX * 2;
-    var bx = Math.max(8 * sc + bw / 2, Math.min(G.W - 8 * sc - bw / 2, cx));
-    var by;
-    if (below) {
-      by = Math.min(G.H - 84 * sc - bh / 2, topY + bh / 2);
-      by = Math.max(64 * sc + bh / 2, by);
-    } else {
-      by = Math.max(48 * sc + bh / 2 + 8 * sc, topY - bh / 2);
-    }
-    var edge = b.kind === 'cry' ? '#A79BC8' : (b.kind === 'babyking' ? '#8FB8FF' : (b.kind === 'monday' ? '#7FB0F0' : (b.kind === 'chores' ? '#6FD3B0' : '#FFB020')));
-    var ink = b.kind === 'cry' ? '#5B2A8A' : (b.kind === 'babyking' ? '#2B3E8A' : (b.kind === 'monday' ? '#27407E' : (b.kind === 'chores' ? '#1F6B53' : '#8A4A00')));
+    var bx = Math.max(7 * sc + bw / 2, Math.min(G.W - 7 * sc - bw / 2, cx));
+    var by = Math.max(48 * sc + bh / 2, topY - bh / 2); // 보스 머리 위 (상단 HUD 아래로 자동 클램프)
     ctx.translate(bx, by);
     ctx.scale(pop, pop);
+    // 본체 그림자 + 흰 바탕
+    ctx.save();
+    ctx.shadowColor = 'rgba(10, 20, 50, 0.35)';
+    ctx.shadowBlur = 10 * sc;
+    ctx.shadowOffsetY = 4 * sc;
+    rr(ctx, -bw / 2, -bh / 2, bw, bh, 16 * sc);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.restore();
+    // 꼬리 — 흰 바탕 + 굵은 진한 테두리 (보스 머리 쪽으로)
     ctx.beginPath();
-    if (below) {
-      ctx.moveTo(-9 * sc, -bh / 2 + 1);
-      ctx.lineTo(0, -bh / 2 - 11 * sc);
-      ctx.lineTo(9 * sc, -bh / 2 + 1);
-    } else {
-      ctx.moveTo(-9 * sc, bh / 2 - 1);
-      ctx.lineTo(0, bh / 2 + 11 * sc);
-      ctx.lineTo(9 * sc, bh / 2 - 1);
-    }
+    ctx.moveTo(-11 * sc, bh / 2 - 2);
+    ctx.lineTo(0, bh / 2 + 13 * sc);
+    ctx.lineTo(11 * sc, bh / 2 - 2);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(255,255,255,0.97)';
+    ctx.fillStyle = '#FFFFFF';
     ctx.fill();
-    rr(ctx, -bw / 2, -bh / 2, bw, bh, 15 * sc);
-    ctx.fillStyle = 'rgba(255,255,255,0.97)';
-    ctx.fill();
-    ctx.strokeStyle = edge;
-    ctx.lineWidth = 2.8 * sc;
+    ctx.strokeStyle = '#16224A';
+    ctx.lineWidth = 4 * sc;
+    ctx.lineJoin = 'round';
     ctx.stroke();
-    ctx.fillStyle = ink;
+    // 본체 — 흰 바탕 + 굵은 진한 테두리
+    rr(ctx, -bw / 2, -bh / 2, bw, bh, 16 * sc);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.strokeStyle = '#16224A';
+    ctx.lineWidth = 4 * sc;
+    ctx.stroke();
+    // 글자 — 굵은 진한 남색
+    ctx.fillStyle = '#16224A';
     ctx.fillText(b.say, 0, 1 * sc);
     ctx.restore();
+  }
+  function drawBossTalkTop(ctx, sc) {
+    var b = G.boss;
+    if (!b || b.state === 'retreat') return;
+    drawBossTalk(ctx, b, sc, b.x, b.y - b.h * 0.52);
   }
 
   // v15.18: 보스 PHASE 2(HP 50% 이하) 각성 외형 — 5종 보스 전부 Canvas 직접 드로잉
   //   · 붉게 이글거리는 눈(글로우 + 빛줄기) · 다크/붉은 악마 뿔 한 쌍(머리 위) · 펄럭이는 박쥐/악마 날개 한 쌍(몸통 뒤/옆, 사인파 펄럭임)
   var BOSS_PHASE2_FX = {
-    toy:      { eyes: [[0.254, 0.215], [0.471, 0.223]], eyeR: 0.032, hornX: 0.165, hornY: 0.055, hornH: 0.17, wingX: 0.28, wingY: 0.02, wingSpan: 0.52 },
-    cry:      { eyes: [[0.395, 0.327], [0.576, 0.331]], eyeR: 0.036, hornX: 0.205, hornY: 0.150, hornH: 0.16, wingX: 0.28, wingY: 0.06, wingSpan: 0.56 },
-    babyking: { eyes: [[0.387, 0.354], [0.585, 0.354]], eyeR: 0.038, hornX: 0.185, hornY: 0.170, hornH: 0.15, wingX: 0.27, wingY: 0.07, wingSpan: 0.52 },
-    monday:   { eyes: [[0.372, 0.415], [0.649, 0.415]], eyeR: 0.042, hornX: 0.215, hornY: 0.165, hornH: 0.15, wingX: 0.28, wingY: 0.10, wingSpan: 0.54 },
-    chores:   { eyes: [[0.380, 0.404], [0.609, 0.404]], eyeR: 0.042, hornX: 0.205, hornY: 0.160, hornH: 0.15, wingX: 0.28, wingY: 0.10, wingSpan: 0.54 }
+    whine:     { eyes: [[0.408, 0.352], [0.575, 0.345]], eyeR: 0.034, hornX: 0.165, hornY: 0.075, hornH: 0.16, wingX: 0.27, wingY: 0.06, wingSpan: 0.52 },
+    fatigue:   { eyes: [[0.440, 0.470], [0.610, 0.465]], eyeR: 0.034, hornX: 0.185, hornY: 0.160, hornH: 0.15, wingX: 0.27, wingY: 0.08, wingSpan: 0.52 },
+    fever:     { eyes: [[0.400, 0.400], [0.545, 0.405]], eyeR: 0.034, hornX: 0.170, hornY: 0.095, hornH: 0.16, wingX: 0.27, wingY: 0.06, wingSpan: 0.52 },
+    lie:       { eyes: [[0.675, 0.285], [0.760, 0.275]], eyeR: 0.030, hornX: 0.250, hornY: 0.060, hornH: 0.14, wingX: 0.25, wingY: 0.04, wingSpan: 0.48 },
+    hug:       { eyes: [[0.420, 0.400], [0.575, 0.400]], eyeR: 0.036, hornX: 0.190, hornY: 0.100, hornH: 0.16, wingX: 0.28, wingY: 0.08, wingSpan: 0.56 },
+    play:      { eyes: [[0.365, 0.340], [0.500, 0.345]], eyeR: 0.036, hornX: 0.185, hornY: 0.075, hornH: 0.16, wingX: 0.28, wingY: 0.06, wingSpan: 0.56 },
+    carseat:   { eyes: [[0.310, 0.350], [0.410, 0.350]], eyeR: 0.034, hornX: 0.140, hornY: 0.090, hornH: 0.15, wingX: 0.26, wingY: 0.07, wingSpan: 0.52 },
+    angry_mom: { eyes: [[0.462, 0.205], [0.545, 0.205]], eyeR: 0.030, hornX: 0.140, hornY: 0.060, hornH: 0.18, wingX: 0.30, wingY: 0.00, wingSpan: 0.60 }
   };
   function drawBossPhase2Fx(ctx, b, t, sc, layer) {
     if (!bossPhase2On(b)) return;
-    var fx = BOSS_PHASE2_FX[b.kind] || BOSS_PHASE2_FX.toy;
+    var fx = BOSS_PHASE2_FX[b.kind] || BOSS_PHASE2_FX.whine;
     var w = b.w, h = b.h, sgn;
     if (layer === 'back') {
       // 박쥐/악마 날개 한 쌍 — 좌우 몸통 뒤/옆, 사인파로 펄럭임
@@ -13993,57 +14366,6 @@
     ctx.beginPath();
     ctx.arc(cx, cy, b.w * 0.72, 0, Math.PI * 2);
     ctx.fill();
-    // v7: 새벽 3시 불면 아기킹 — 밤하늘 별빛 오라 회전
-    if (b.kind === 'babyking') {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(t * 0.9);
-      var orbitR = b.w * 0.56;
-      var spCols = ['#FFE08A', '#8FB8FF', '#C8A8FF', '#FFF3B0', '#7EC8FF'];
-      for (var si = 0; si < 6; si++) {
-        var sa = (si / 6) * Math.PI * 2;
-        var sx2 = Math.cos(sa) * orbitR, sy2 = Math.sin(sa) * orbitR * 0.82;
-        var tw2 = 0.55 + 0.45 * Math.sin(t * 6 + si * 1.7);
-        ctx.globalAlpha = 0.35 + 0.5 * tw2;
-        drawStar(ctx, sx2, sy2, (5 + 3 * tw2) * sc, spCols[si % spCols.length]);
-      }
-      ctx.globalAlpha = 1;
-      ctx.beginPath();
-      ctx.arc(-orbitR * 0.92, -orbitR * 0.78, 9 * sc, 0.6, Math.PI * 1.45);
-      ctx.strokeStyle = '#FFE08A';
-      ctx.lineWidth = 3.4 * sc;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-      ctx.restore();
-    }
-    // v8: 신규 보스 고유 소품 오라 — 월요일 알람 진동 호 / 집안일 비눗방울
-    if (b.kind === 'monday') {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(120,170,240,' + (0.45 + 0.35 * Math.sin(t * 14)).toFixed(3) + ')';
-      ctx.lineWidth = 2.6 * sc;
-      ctx.lineCap = 'round';
-      for (var mi = 0; mi < 2; mi++) {
-        var mr = b.w * 0.40 + mi * 9 * sc;
-        ctx.beginPath();
-        ctx.arc(cx, cy - b.h * 0.1, mr, -Math.PI * 0.68, -Math.PI * 0.32);
-        ctx.stroke();
-      }
-      ctx.restore();
-    } else if (b.kind === 'chores') {
-      ctx.save();
-      for (var bi2 = 0; bi2 < 3; bi2++) {
-        var bt2 = (t * 0.9 + bi2 * 0.37) % 1;
-        var bxp = cx + b.w * (0.42 + 0.1 * bi2) * (bi2 % 2 ? -1 : 1);
-        var byp = cy - b.h * 0.28 - bt2 * b.h * 0.35;
-        ctx.globalAlpha = (1 - bt2) * 0.75;
-        ctx.strokeStyle = '#8FE3D0';
-        ctx.lineWidth = 1.8 * sc;
-        ctx.beginPath();
-        ctx.arc(bxp + Math.sin(t * 3 + bi2) * 4 * sc, byp, (5 + bi2 * 2) * sc, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
     // v15.16: HP 50% 이하 PHASE 2 폭주 — 붉은 오라 맥동 강화 (v7 분노 오라 계승)
     if (rageOn) {
       var rp = 0.5 + 0.5 * Math.sin(t * 10.5);
@@ -14077,32 +14399,49 @@
       ctx.stroke();
       ctx.restore();
     }
-    // v7: 고유 대기/이동/발사/피격 캔버스 변환 (squash & stretch + tilt + 부유)
+    // v7: 고유 대기/이동/발사/피격 캔버스 변환 (squash & stretch + tilt + 부유) — v15.87: 보스 8종
     var sx = 1, sy = 1, rot = 0;
     var idleT = t + b.wobble;
-    if (b.kind === 'toy') {
-      var hop = Math.abs(Math.sin(idleT * 6.2));
-      sy *= 1 + 0.055 * hop; sx *= 1 - 0.04 * hop;
-      rot += Math.sin(idleT * 3.1) * 0.075;
-    } else if (b.kind === 'cry') {
+    if (b.kind === 'whine') {
+      // 😭 칭얼 대장: 엉엉 흔들며 울음 흔들림
       rot += Math.sin(idleT * 10.5) * 0.085;
-      var cp = 0.5 + 0.5 * Math.sin(idleT * 5.4);
-      sy *= 1 + 0.04 * cp; sx *= 1 + 0.04 * cp;
-    } else if (b.kind === 'babyking') {
-      // 아기킹: 통통 8자 부유 + 작은 기울기
-      rot += Math.sin(idleT * 2.3) * 0.085 + Math.sin(idleT * 4.6) * 0.03;
-      var bk = Math.sin(idleT * 4.4);
-      sy *= 1 + 0.035 * bk; sx *= 1 - 0.02 * bk;
-    } else if (b.kind === 'monday') {
-      // 월요일 대마왕: 알람시계처럼 좌우 갸우뚱 + 부리나케 콩콩
-      rot += Math.sin(idleT * 9.5) * 0.075;
-      var mno = Math.abs(Math.sin(idleT * 7.4));
-      sy *= 1 + 0.05 * mno; sx *= 1 - 0.035 * mno;
+      var wcp = 0.5 + 0.5 * Math.sin(idleT * 5.4);
+      sy *= 1 + 0.04 * wcp; sx *= 1 + 0.04 * wcp;
+    } else if (b.kind === 'fatigue') {
+      // 🪫 컨디션 5% 대장: 축 처진 느린 기울임
+      rot += Math.sin(idleT * 1.8) * 0.09 + 0.05;
+      var fbg = Math.sin(idleT * 2.4);
+      sy *= 1 + 0.03 * fbg; sx *= 1 - 0.02 * fbg;
+    } else if (b.kind === 'fever') {
+      // 🤒 고열 38.5°C 대장: 오한 부들부들 떨림
+      rot += Math.sin(idleT * 12.5) * 0.05;
+      var fv = Math.sin(idleT * 9.4);
+      sx *= 1 + 0.03 * fv; sy *= 1 - 0.025 * fv;
+    } else if (b.kind === 'lie') {
+      // 🛌 드러눕는 아기: 데굴데굴 좌우 구르기
+      rot += Math.sin(idleT * 4.6) * 0.11;
+      var lb = Math.sin(idleT * 5.8);
+      sy *= 1 + 0.035 * lb; sx *= 1 - 0.025 * lb;
+    } else if (b.kind === 'hug') {
+      // 🤗 안아~안아 아기: 팔 벌리고 통통 흔들
+      rot += Math.sin(idleT * 5.2) * 0.07;
+      var hg = Math.abs(Math.sin(idleT * 5.6));
+      sy *= 1 + 0.045 * hg; sx *= 1 - 0.03 * hg;
+    } else if (b.kind === 'play') {
+      // 🎈 놀자!놀자! 아기: 신나게 콩콩 점프
+      var hop = Math.abs(Math.sin(idleT * 6.8));
+      sy *= 1 + 0.06 * hop; sx *= 1 - 0.045 * hop;
+      rot += Math.sin(idleT * 3.6) * 0.085;
+    } else if (b.kind === 'carseat') {
+      // 🥷 카시트 탈출 닌자: 좌우로 살금살금 기울임
+      rot += Math.sin(idleT * 8.5) * 0.09;
+      var cs = Math.sin(idleT * 7.2);
+      sx *= 1 + 0.04 * cs; sy *= 1 - 0.03 * cs;
     } else {
-      // 집안일 괴수: 빨래·청소기 흔들며 쓱쓱
-      rot += Math.sin(idleT * 4.2) * 0.09;
-      var cho = Math.sin(idleT * 6.8);
-      sx *= 1 + 0.05 * cho; sy *= 1 - 0.045 * cho;
+      // 🚨 진노한 엄마: 거대한 분노 펄스 + 떨림
+      rot += Math.sin(idleT * 7.2) * 0.07;
+      var am = Math.sin(idleT * 6.2);
+      sx *= 1 + 0.05 * am; sy *= 1 - 0.045 * am;
     }
     // 탄막 발사 직전 0.35초 웅크림 → 발사 순간 팡! 튀어오름
     if (b.state === 'fight' && b.fireTimer > 0 && b.fireTimer < 0.35) {
@@ -14113,7 +14452,7 @@
     if (b.fireKick > 0) {
       var fk = b.fireKick / 0.28;
       sy *= 1 + 0.15 * fk; sx *= 1 - 0.10 * fk;
-      rot += (b.kind === 'babyking' ? 0.18 : 0.05) * fk * Math.sin(idleT * 22);
+      rot += (b.kind === 'play' ? 0.18 : 0.05) * fk * Math.sin(idleT * 22);
     }
     // 피격 찌부러짐
     var sq = Math.max(0, Math.min(1, (b.hitFlash || 0) / 0.2));
@@ -14194,6 +14533,37 @@
       ctx.fill();
       ctx.restore();
     }
+    // v15.87: 🛡️ 필살기 방패막이 — 보스 주변 파란 육각 방패 플래시 (~1.4초 · 안쪽 원형 실드 링)
+    if (b.shieldFlashT > 0) {
+      var sfk = Math.min(1, b.shieldFlashT / ULT_BOSS_SHIELD_TIME);
+      var sfa = sfk > 0.7 ? (1 - sfk) / 0.3 : Math.min(1, sfk / 0.25);
+      var sfr = Math.max(b.w, b.h) * 0.66;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.globalAlpha = Math.max(0, Math.min(1, 0.35 + 0.65 * sfa));
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+      ctx.strokeStyle = '#4FC3FF';
+      ctx.lineWidth = 5 * sc;
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = '#38BDF8';
+      ctx.shadowBlur = 18 * sc;
+      ctx.beginPath();
+      for (var hi = 0; hi < 6; hi++) {
+        var ha = -Math.PI / 2 + hi * Math.PI / 3 + Math.sin(t * 3) * 0.08;
+        var hx = Math.cos(ha) * sfr, hy = Math.sin(ha) * sfr;
+        if (hi === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.globalAlpha = 0.85 * sfa;
+      ctx.lineWidth = 3 * sc;
+      ctx.strokeStyle = '#BFF4FF';
+      ctx.beginPath();
+      ctx.arc(0, 0, sfr * 0.72, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // 공격 예고: 입/몸 앞쪽 은은한 발사구 광원 — v11: 보스 아래쪽(입)에서 아래로 발사
     if (b.state === 'fight') {
@@ -14205,8 +14575,6 @@
       ctx.arc(b.x, b.y + b.h * 0.16, 26 * sc, 0, Math.PI * 2);
       ctx.fill();
     }
-    // v11: 보스 캐릭터 대사 말풍선 (보스 아래쪽 — 상단 HP바와 겹치지 않게)
-    drawBossTalk(ctx, b, sc, cx, cy + b.h * 0.52, true);
     ctx.restore();
   }
 
@@ -15376,6 +15744,9 @@
       REVERSAL_SPAWN_MIN: REVERSAL_SPAWN_MIN, // v15.86: ⚡ 역전 찬스 단일 발동 시각 랜덤 범위 최소(초) 15.0
       REVERSAL_SPAWN_MAX: REVERSAL_SPAWN_MAX, // v15.86: ⚡ 역전 찬스 단일 발동 시각 랜덤 범위 최대(초) 70.0
       REVERSAL_RANK4TO10_CHANCE: REVERSAL_RANK4TO10_CHANCE, // v15.84: 4~10위 랜덤 출현 확률 0.50
+      REVERSAL_TOP3_CHANCE: REVERSAL_TOP3_CHANCE, // v15.87: 1~3위 랜덤 출현 확률 0.20
+      NEWBIE_SCORE_MULT: NEWBIE_SCORE_MULT, // v15.87: 신규(10위 밖) 상시 스텔스 점수 배율 1.12
+      STAGNATION_NEWBIE_SCORE_MULT: STAGNATION_NEWBIE_SCORE_MULT, // v15.87: 고착 신규 +16%
       STAGNATION_MS: STAGNATION_MS, // v15.77: 🤫 30분 고착 기준(ms)
       SOOTHAL_SPEED_LV: SOOTHAL_SPEED_LV.slice(), // v15.75: 🧴 수달크림 아빠 이속 배율 [1.15, 1.25, 1.35]
       LEADER_GAP_CAP: LEADER_GAP_CAP,
@@ -15406,6 +15777,7 @@
           reversalSlotsSpawned: G.reversalSlotsSpawned ? G.reversalSlotsSpawned.slice() : [false], // v15.86: 단일 슬롯
           reversalBoxCount: G.reversalBoxCount || 0, // v15.86: 판당 최대 1
           reversalMidRoll: !!G.reversalMidRoll, // v15.86: 4~10위 50% 랜덤 롤
+          reversalTop3Roll: !!G.reversalTop3Roll, // v15.87: 1~3위 20% 랜덤 롤
           reversalSpawnAt: Number(G.reversalSpawnAt) || 0, // v15.86: ⚡ 역전 찬스 단일 판정 시각(초 · 15.0~70.0 랜덤)
           leaderCapTriggered: !!G.leaderCapTriggered,
           leaderCapDraining: !!G.leaderCapDraining,
@@ -15512,6 +15884,7 @@
       // v15.77: 🤫 30분 고착 타파 스텔스 버프 QA 훅
       isTop10Stagnant: isTop10Stagnant,
       isStagnationBuffActive: isStagnationBuffActive,
+      isBelowTop10ScoreBuffActive: isBelowTop10ScoreBuffActive, // v15.87: 신규 점수 버프 판정
       getTop3CutoffScore: getTop3CutoffScore,
       getTop5CutoffScore: getTop5CutoffScore,
       setTopLastChangeMsForTest: function (ms) { top10LastChangeMsCache = Number(ms) || 0; G.topLastChangeMs = top10LastChangeMsCache; return G.topLastChangeMs; },
