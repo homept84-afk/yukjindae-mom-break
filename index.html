@@ -422,6 +422,7 @@
    *    v15.78: 🤫 20분 고착 타파 스텔스 버프 조정 — STAGNATION_MS 30분→20분 · BUFF_TABLE_STAGNATION 우정한우 30→26 · 김칩스 19→21 · 수달크림 19→21 · 맨투맨 15 유지 · 모임 17 유지 = 합 100 (4~10위 + 10위 미만 · 역전 로고 3회 22/50/75초 · 100% 스텔스 · 그 외 로직 전부 v15.77 그대로) · version.json v15.78 · 스플래시 버전 배지 v15.78
    *    v15.79: 🤫 10분 고착 타파 스텔스 버프 조정 — STAGNATION_MS 20분→10분 · BUFF_TABLE_STAGNATION 우정한우 26 · 김칩스 21 · 수달크림 21 · 맨투맨 15 · 모임 17 유지 · 4~10위 + 10위 미만 · 역전 로고 3회 22/50/75초 · 100% 스텔스 · 그 외 로직 전부 v15.78 그대로 · version.json v15.79 · 스플래시 버전 배지 v15.79
    *    v15.80: 🤫 고착 버프 스텔스 점수 +15% — applyLeaderCapScore(): !G.leaderCapTriggered && isStagnationBuffActive()일 때만 rawPts = Math.round(rawPts × STAGNATION_SCORE_MULT 1.15) 적용(상한 클램프 전 · 1위 + 25,860 하드 캡 ×0 그대로) · 100% 스텔스(문구·토스트·팝업·사운드·진동·콘솔 0) · 상한 발동 후·3위 이상·신선한 보드·오프라인은 기존 그대로 · 그 외 로직 전부 v15.79 그대로 · version.json v15.80 · 스플래시 버전 배지 v15.80
+   *    v15.81: ⚡ 역전 찬스 육진대 로고 스폰 5초 앞당김 — ① 고착 버프 ON 3회 스케줄 REVERSAL_STAG_TIMES [22.0, 50.0, 75.0] → [17.0, 45.0, 70.0](22/50/75→17/45/70초) ② 평상시(비고착) 2회 스케줄 REVERSAL_SLOT1_AT 35.0 → 30.0 · REVERSAL_SLOT2_AT 72.0 → 67.0 (35/72→30/67초 · 37초 간격 유지) ③ zone 20/15/15% · belowTop10 || gap 문턱 · 3위 진입 시 OFF · isReversal 연출·보상 전부 그대로 · 그 외 로직 전부 v15.80 그대로 · game_guide.jpg 불변 · version.json v15.81 · 스플래시 버전 배지 v15.81
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -4131,7 +4132,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.80</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.81</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -4527,7 +4528,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.80';
+  var APP_VERSION = 'v15.81';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
@@ -4738,14 +4739,14 @@
   var RIVAL_LEADER_PHASE_A = 0.90;     // 🚨 1위 경신 직전 경고: 1위 점수의 90% 이상
   var LEADER_CHECK_SPAWN_MULT = 1.12;  // 👑 1위 독주 견제: 몹 스폰 간격 ÷1.12 (+12% 압박)
   var LEADER_CHECK_BULLET_MULT = 1.10; // 👑 1위 독주 견제: 새로 나는 적 총알 속도 ×1.10
-  var REVERSAL_BOX_ZONE = 0.20;        // ⚡ 역전 찬스 1회차: 35초 이후 다음 순위와 20% 이내 (v15.69: 75초·10% → 60초·15% · v15.73: 50초·20% · v15.74: 35초·20%)
-  var REVERSAL_SLOT1_AT = 35.0;        // v15.74: ⚡ 역전 찬스 로고 상자 1회차 발동 시각(초) — 게임 중반 35초
-  var REVERSAL_SLOT2_AT = 72.0;        // v15.74: ⚡ 역전 찬스 로고 상자 2회차 발동 시각(초) — 파이널 올인 러시 직전 72초 (37초 간격)
+  var REVERSAL_BOX_ZONE = 0.20;        // ⚡ 역전 찬스 1회차: 30초 이후 다음 순위와 20% 이내 (v15.69: 75초·10% → 60초·15% · v15.73: 50초·20% · v15.74: 35초·20% · v15.81: 30초·20%)
+  var REVERSAL_SLOT1_AT = 30.0;        // v15.74: ⚡ 역전 찬스 로고 상자 1회차 발동 시각(초) — 게임 중반 30초 (v15.81: 35.0→30.0)
+  var REVERSAL_SLOT2_AT = 67.0;        // v15.74: ⚡ 역전 찬스 로고 상자 2회차 발동 시각(초) — 파이널 올인 러시 전 67초 (37초 간격 · v15.81: 72.0→67.0)
   var REVERSAL_SLOT2_ZONE = 0.15;      // v15.74: ⚡ 역전 찬스 로고 상자 2회차 존 — 다음 순위와 15% 이내(다음 순위 점수의 85% 이상)
   // v15.78: 🤫 10분 고착 타파 스텔스 버프 — TOP 10 최신 기록이 10분 이상 그대로일 때 4~10위 + 10위 미만만 조용히 혜택 (UI·토스트·사운드·진동 0)
   var STAGNATION_MS = 10 * 60 * 1000;  // 10분 고착 기준(ms) (v15.79: 20분→10분)
   var STAGNATION_SCORE_MULT = 1.15;  // v15.80: 🤫 고착 버프 ON(상한 전) 스텔스 점수 배율 +15% — applyLeaderCapScore()에서만 적용
-  var REVERSAL_STAG_TIMES = [22.0, 50.0, 75.0]; // 고착 버프 ON 시 ⚡ 역전 찬스 육진대 로고 3회 스케줄(초)
+  var REVERSAL_STAG_TIMES = [17.0, 45.0, 70.0]; // 고착 버프 ON 시 ⚡ 역전 찬스 육진대 로고 3회 스케줄(초) (v15.81: 22/50/75 → 17/45/70)
   var REVERSAL_STAG_ZONES = [0.20, 0.15, 0.15]; // 고착 버프 ON 시 회차별 문턱(1회 20% · 2회 15% · 3회 15% — 기존 문턱 그대로 + 3회차는 15%)
   // v15.66: 🚨 1위 독주 상한선 + 회복 상한
   var LEADER_GAP_CAP = 25860;          // 🚨 1위 독주 상한선 — 실시간 1위 점수 + 25,860점 '초과' 순간 판당 1회 · v15.71 약 3.0초 부드럽게 0%까지 하락(완전 스텔스)
@@ -6193,7 +6194,7 @@
     leaderAlertShown: false,
     leaderCheckActive: false,
     reversalBoxSpawned: false,
-    reversalSlotsSpawned: [false, false, false], // v15.74: ⚡ 역전 찬스 로고 상자 2회차 슬롯 (0: 35초·20% 이내 / 1: 72초·15% 이내) — v15.77: 고착 버프 ON 시 3회차(22/50/75초)까지 [false,false,false] 공유
+    reversalSlotsSpawned: [false, false, false], // v15.74: ⚡ 역전 찬스 로고 상자 2회차 슬롯 (0: 30초·20% 이내 / 1: 67초·15% 이내) — v15.77: 고착 버프 ON 시 3회차(17/45/70초)까지 [false,false,false] 공유
     reversalBoxCount: 0, // v15.74: 이번 판 ⚡ 역전 찬스 로고 상자 출현 횟수 (최대 2 · v15.77 고착 버프 ON 시 최대 3)
     leaderCapTriggered: false, // v15.66: 🚨 1위 독주 상한선(+25,860) 초과 1회 게이트 — 발동 후 엄마 휴식 게이지 1% + 모든 회복 1회당 최대 +1%
     leaderCapDraining: false, // v15.71: 🫠 독주 상한선 초과 후 0%까지 부드럽게 연속 하락 중
@@ -6705,7 +6706,7 @@
 
   // ======================= v15.77: 🤫 30분 고착 타파 스텔스 버프 (완전 스텔스) =======================
   //  · TOP 10 최신 기록(원본 top 행 timestamp)이 10분 이상 그대로면 '고착'으로 판단하고,
-  //    지금 4~10위 + 10위 미만인 플레이어에게만 우정한우 26% · ⚡ 역전 로고 3회(22/50/75초)를 조용히 준다.
+  //    지금 4~10위 + 10위 미만인 플레이어에게만 우정한우 26% · ⚡ 역전 로고 3회(17/45/70초)를 조용히 준다.
   //  · 1~3위(3위 점수 이상)가 되는 순간 즉시 OFF · UI·토스트·사운드·진동·문구·콘솔 로그 0.
   //  · GET ?action=list 원본 top 행의 timestamp(ISO) 최신값을 세션 캐시(top10LastChangeMsCache)에 기록한다.
   function computeTopLastChangeMs(top) {
@@ -7086,9 +7087,9 @@
       if (G.score >= leaderCapScore) triggerLeaderCapStealth();
     }
 
-    // ---- ③ ⚡ 역전 찬스 육진대 로고 상자 — v15.77: 🤫 30분 고착 버프 ON이면 최대 3회(22/50/75초), OFF면 기존 2회(35/72초) ----
-    //   · 고착 버프 ON(30분 고착 + 4~10위 + 10위 미만): 스케줄 [22.0, 50.0, 75.0] · zone 20/15/15% · 기존 belowTop10 || gap 문턱 그대로
-    //   · OFF(신선한 보드 OR 1~3위 진입): 기존 v15.75/v15.76 [35.0, 72.0] 그대로 — 100% 불변
+    // ---- ③ ⚡ 역전 찬스 육진대 로고 상자 — v15.77: 🤫 30분 고착 버프 ON이면 최대 3회(17/45/70초), OFF면 2회(30/67초) ----
+    //   · 고착 버프 ON(30분 고착 + 4~10위 + 10위 미만): 스케줄 [17.0, 45.0, 70.0] · zone 20/15/15% · 기존 belowTop10 || gap 문턱 그대로
+    //   · OFF(신선한 보드 OR 1~3위 진입): [30.0, 67.0] (v15.81: 35.0/72.0 → 30.0/67.0 · zone 20/15% 그대로)
     //   · 슬롯 플래그 [false,false,false] 공유: 중간에 3위 이상으로 올라가 OFF돼도 이미 지난 회차는 다시 안 나오고 짝이 맞게 이어진다
     if (G.running && G.gauge > 0) {
       var stagRev = isStagnationBuffActive();
@@ -15316,7 +15317,7 @@
       REVERSAL_SLOT2_AT: REVERSAL_SLOT2_AT, // v15.74
       REVERSAL_SLOT2_ZONE: REVERSAL_SLOT2_ZONE, // v15.74
       STAGNATION_MS: STAGNATION_MS, // v15.77: 🤫 30분 고착 기준(ms)
-      REVERSAL_STAG_TIMES: REVERSAL_STAG_TIMES.slice(), // v15.77: 고착 버프 ON 시 역전 로고 3회 스케줄 [22, 50, 75]
+      REVERSAL_STAG_TIMES: REVERSAL_STAG_TIMES.slice(), // v15.77: 고착 버프 ON 시 역전 로고 3회 스케줄 [17, 45, 70]
       REVERSAL_STAG_ZONES: REVERSAL_STAG_ZONES.slice(), // v15.77: 고착 버프 ON 시 회차별 문턱 [0.20, 0.15, 0.15]
       SOOTHAL_SPEED_LV: SOOTHAL_SPEED_LV.slice(), // v15.75: 🧴 수달크림 아빠 이속 배율 [1.15, 1.25, 1.35]
       LEADER_GAP_CAP: LEADER_GAP_CAP,
