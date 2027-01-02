@@ -411,6 +411,7 @@
    *    v15.67: 💡 로딩 꿀팁 5종 압축 — LOADING_TIPS 11종 → 5종(고기+필살기 보스 점수 · 우정한우+파이널 4.5배 · 막판 15초 1.5배 · 돌발 "엄마~!" +4% · 한우·모임 게이지 회복) · 스플래시 하단 TIP도 같은 배열을 쓰므로 자동 반영 · 그 외 로직·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.67
    *    v15.68: 💡 로딩 꿀팁 1번 문구 수정 + 버프 꿀팁 1종 추가 — LOADING_TIPS 5종 → 6종(① '고기 먹고 필살기로 보스 잡으면 점수 획득 크다!' → '고기(점수X2~3배) 후 보스를 잡으면 점수가 팡팡~!!' · ⑤ '한우·모임으로 엄마 휴식 게이지를 회복해요!' → '육진대 모임은 버프 효과+엄마 회복!' · ⑥ '버프는 3단계까지 중첩! 바닥에서 2번 튕겨요!' 신규 · ②~④ 그대로) · 스플래시 하단 TIP도 같은 배열을 쓰므로 자동 반영 · 그 외 로직·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.68
    *    v15.69: ⚡ 역전 찬스 황금상자 발동 완화 + 🥩 따라잡기 보정 평균 기준 5~10위 — ① ⚡ 역전 찬스: 발동 시각 75초 → 60초 · 다음 순위와의 점수 간격 10% → 15% 이내면 판당 1회 G.reversalBoxSpawned = true + 기존 spawnGoldBox() 재사용 · 토스트 `⚡ 역전 찬스! 황금 상자 출현!`·차임·오프라인/빈 목록/이미 1위 가드 그대로 ② 🥩 따라잡기 보정 기준 평균: computeTop10Baseline() 4~10위(desc.slice(3, 10)) → 5~10위(desc.slice(4, 10)) · 1~4명이면 그 구성원 평균 · 빈 목록/오프라인 폴백 300,000 그대로 · G.top10BaselineRange '4-10' → '5-10' ('1-3' → '1-4') · 드랍률 테이블·그 외 로직·수치·UI·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.69
+   *    v15.70: 🤫 👑 1위 독주 견제 스텔스화 + 🎉 추월 배너 축포(색종이·불꽃) — ① 1위 돌파 시 `👑 1위 독주 견제 ON! 집중!` 토스트·전용 비프(playRivalLeaderOn) 제거 · G.leaderCheckActive = true → 몹 스폰 간격 ÷1.12 · 새로 나는 적 총알 속도 ×1.10 메커니즘은 그대로 조용히 발동 · 1위 돌파 골드 배너 `👑 실시간 1위 닉네임님 돌파!!` + 팡파레 + 진동 [40,30,80] 그대로 · Stage 3(1위 +25,860 초과 시 게이지 1%·회복 최대 +1%) 완전 스텔스 그대로 ② 🎉 추월 배너 축포 — `🔥 N위 닉네임님 추월!!`(2~10위) 순간 상단 배너 자리에서 컬러 색종이·미니 불꽃 20개(0.9~1.1초) · `👑 실시간 1위 닉네임님 돌파!!` 순간 골드/앰버/화이트/코랄 불꽃·색종이 40개 + 골드 링 팝(1.2~1.4초) · 기존 Canvas 파티클(G.particles·drawFx의 'confetti'/'star'/'dot'/'ring') 재사용 · DOM 추가 0 · 포인터/게임 흐름 차단 0 ③ 그 외 로직·수치·UI·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.70
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -4056,7 +4057,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.69</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.70</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -4443,7 +4444,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.69';
+  var APP_VERSION = 'v15.70';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
@@ -6708,14 +6709,61 @@
     beep(988, 0.07, 'triangle', 0.09, 0);
     beep(988, 0.07, 'triangle', 0.09, 0.11);
   }
-  function playRivalLeaderOn() {
-    beep(659, 0.08, 'triangle', 0.09, 0);
-    beep(880, 0.08, 'triangle', 0.09, 0.07);
-    beep(1318, 0.16, 'sine', 0.09, 0.14);
-  }
   function playRivalReversal() {
     beep(988, 0.06, 'triangle', 0.09, 0);
     beep(1318, 0.10, 'triangle', 0.10, 0.055);
+  }
+
+  // ======================= v15.70: 🎉 추월 배너 축포 — Canvas 파티클(색종이·미니 불꽃) =======================
+  //  · 추월 배너가 뜨는 순간 상단 배너 자리에서 사방으로 펑펑 터지며 사라진다(별도 DOM 0 · 포인터/게임 흐름 차단 0 · 기존 G.particles/drawFx 재사용).
+  //  · 2~10위 `🔥 … 추월!!`: 컬러 색종이·미니 불꽃 20개(0.9~1.1초) · 1위 `👑 실시간 1위 … 돌파!!`: 골드/앰버/화이트/코랄 불꽃·색종이 40개 + 골드 링 팝(1.2~1.4초)
+  var RIVAL_FX_FIRE_COLS = ['#FF8A1F', '#FFD166', '#7FBEFF', '#FF8FB1', '#7EE0C3', '#C8A8FF', '#FFFFFF'];
+  var RIVAL_FX_GOLD_COLS = ['#FFD166', '#FFB020', '#FFE08A', '#FFFFFF', '#FF8A6B', '#FFD166', '#FFF3C4'];
+  var rivalFxLog = []; // QA용 — 축포 발사 기록
+  function rivalFxSpawn(isTop) {
+    if (!G.particles) return 0;
+    var sc = G.sc || 1;
+    var cx = G.W / 2;
+    var cy = (wrap && wrap.classList && wrap.classList.contains('has-boss')) ? 92 : 52; // 추월 배너(top 38px / 보스 바 있으면 76px) 중심
+    var cols = isTop ? RIVAL_FX_GOLD_COLS : RIVAL_FX_FIRE_COLS;
+    var n = isTop ? 40 : 20;
+    var spread = (isTop ? 96 : 62) * sc;
+    var born = 0;
+    var i, a, sp, sz, p, r;
+    for (i = 0; i < n; i++) {
+      a = (-0.18 + Math.random() * 1.36) * Math.PI; // 위쪽 배너에서 좌우·아래로 부채꼴 분사
+      sp = (isTop ? 130 + Math.random() * 290 : 100 + Math.random() * 210) * sc;
+      sz = (isTop ? 4.6 + Math.random() * 4.2 : 4 + Math.random() * 3.4) * sc;
+      r = Math.random();
+      p = {
+        x: cx + (Math.random() - 0.5) * spread,
+        y: cy + (Math.random() - 0.5) * 10 * sc,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 34 * sc,
+        life: 0,
+        max: isTop ? 1.2 + Math.random() * 0.2 : 0.9 + Math.random() * 0.2,
+        color: cols[i % cols.length],
+        size: sz,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 16,
+        fx: 'rival'
+      };
+      if (r < (isTop ? 0.58 : 0.68)) {
+        p.shape = 'confetti';
+      } else if (r < 0.86) {
+        p.shape = 'star'; p.noGravity = true; p.size = sz * 0.72;
+      } else {
+        p.shape = 'dot'; p.noGravity = true; p.size = sz * 0.9;
+      }
+      G.particles.push(p);
+      born++;
+    }
+    if (G.rings) {
+      G.rings.push({ x: cx, y: cy, color: isTop ? '#FFD166' : '#FFB020', life: 0, max: isTop ? 0.44 : 0.3, r0: 6 * sc, r1: (isTop ? 108 : 62) * sc, big: !!isTop });
+    }
+    rivalFxLog.push({ kind: isTop ? 'gold' : 'fire', n: born, t: Math.round(G.elapsed * 100) / 100, score: G.score });
+    if (rivalFxLog.length > 40) rivalFxLog.shift();
+    return born;
   }
 
   function updateRivalSystem(dt) {
@@ -6761,9 +6809,11 @@
         showRivalToast('🔥 ' + crossed.rank + '위 ' + crossed.nick + '님 추월!!', 'fire', RIVAL_TOAST_TIME, true);
       }
       playRivalOvertake(isTop);
+      rivalFxSpawn(isTop); // v15.70: 🎉 추월·돌파 배너와 함께 축포 펑펑
     }
 
-    // ---- ② 👑 1위 독주 견제 (Phase A 경고 → Phase B 발동, 각각 판당 1회) ----
+    // ---- ② 👑 1위 독주 견제 (Phase A 경고 → Phase B 스텔스 발동, 각각 판당 1회) ----
+    //   · v15.70: Phase B는 토스트·비프 없이 조용히 G.leaderCheckActive = true만 (골드 돌파 배너·팡파레·축포는 ①에서 그대로)
     if (G.liveTop1Score > 0) {
       if (!G.leaderAlertShown && !G.leaderCheckActive && G.score >= G.liveTop1Score * RIVAL_LEADER_PHASE_A && G.score < G.liveTop1Score) {
         G.leaderAlertShown = true;
@@ -6771,9 +6821,7 @@
         playRivalAlert();
       }
       if (!G.leaderCheckActive && G.score >= G.liveTop1Score) {
-        G.leaderCheckActive = true;
-        showRivalToast('👑 1위 독주 견제 ON! 집중!', 'leader-on', 1.8);
-        playRivalLeaderOn();
+        G.leaderCheckActive = true; // v15.70: 스텔스 발동 — 토스트/비프/진동 없음
       }
     }
 
@@ -14794,6 +14842,7 @@
       BASE_HANWOO_HEAL_LV: HANWOO_HEAL_LV.slice(),
       toastLog: rivalToastLog,
       overtakeLog: rivalOvertakeLog,
+      fxLog: rivalFxLog,
       snapshot: function () {
         var tg = currentRivalTarget();
         return {
@@ -14816,6 +14865,8 @@
           toastText: (G.rivalToastT > 0 && rivalToastText) ? rivalToastText.textContent : '',
           toastKind: G.rivalToastKind || '',
           toastQueue: rivalToastQueue.length,
+          rivalFxAlive: G.particles ? G.particles.filter(function (o) { return o.fx === 'rival'; }).length : 0,
+          rivalFxLogCount: rivalFxLog.length,
           goldBoxesAlive: G.items ? G.items.filter(function (o) { return o.isGold && !o.dead; }).length : 0,
           goldSpawnedFlags: G.goldSpawned ? G.goldSpawned.slice() : [],
           liveRivals: G.liveRivalList.slice(),
