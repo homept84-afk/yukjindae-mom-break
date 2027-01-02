@@ -415,6 +415,7 @@
    *    v15.71: 🫠 👑 1위 독주 상한선(+25,860) 스텔스 게이지 하락을 1프레임 즉시 낙하(1%) → 약 3.0초 부드러운 연속 하락(0% 도달 시 기존 자연 게임오버)으로 변경 — ① 1위 +25,860 초과 순간 G.leaderCapTriggered = true(판당 1회) + G.leaderCapDraining = true · G.leaderCapDrainRate = Math.max(10, G.gauge / 3.0)(%/s) → update(dt)에서 매 프레임 G.gauge = max(0, G.gauge - rate × dt) · updateGaugeUI()/updateMomState(false)로 게이지 바가 스르륵 하락 ② 0% 도달 시 G.leaderCapDraining = false 후 기존 정상 게임오버 경로(G.gauge <= 0 → endGame('gauge'))로 자연 종료 — 별도 토스트/비프/진동/'독주·상한' 문구 없음(완전 스텔스) ③ 50%/20% 임팩트 컷인 게이트(momHalfShown·momDangerShown·momCutinFired[2])를 발동 즉시 통과 처리 → 하락 중 컷인·히트스톱 0 ④ 회복 상한(발동 후 1회당 최대 +1%) 그대로 유지 — 하락 중 버프를 먹어도 자연 종료 ⑤ QA용 window.__YKD_RIVAL__에 leaderCapDraining/leaderCapDrainRate 추가 · 그 외 로직·수치·UI·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.71
    *    v15.72: 🤫 👑 1위 독주 상한선(+25,860) 발동 후 점수 획득 ×0.1 스텔스 축소 — ① LEADER_CAP_SCORE_MULT = 0.1 · 독주 상한선 발동(leaderCapTriggered) 순간부터 모든 점수 획득(G.score += 11곳 전부)이 단일 헬퍼 applyLeaderCapScore(rawPts)를 거쳐 ×0.1(Math.max(1, Math.round(pts × 0.1)))로 축소 ② 상한을 넘기는 단일 대형 타격(예: 보스 격파 +54,000)은 상한선까지(under)는 원점수 그대로 + 초과분(over)만 ×0.1 → 예: 555,000 + 54,000 vs cap 561,538 → 561,538 + 4,746 = 566,284 ③ 팝업·HUD 표시 점수도 헬퍼 반환값을 사용해 실제 증가분과 100% 일치 ④ 상한 미발동·오프라인(liveTop1Score 0)·상한 이하 정상 플레이 100% 불변 ⑤ 토스트·비프·진동·'독주/상한' 문구 0(완전 스텔스) ⑥ QA용 window.__YKD_RIVAL__에 LEADER_CAP_SCORE_MULT·applyLeaderCapScoreForTest 추가 · 스플래시 버전 배지 v15.72
    *    v15.73: 🥩 따라잡기 보정 강화(우정한우 22%→26% · 평균 기준 4~10위 복원) + ⚡ 역전 찬스 황금상자 완화(60초·15% → 50초·20%) — ① BUFF_TABLE_CATCHUP: 우정한우 26 · 김칩스 21 · 수달크림 21 · 맨투맨 15 · 육진대 모임 17 = 합 100 (TOP 10 평균 이하 페이스에서만 사용 · 기본 BUFF_TABLE·PPL_DEFS.weight 17/26/25/15/17 불변) ② REVERSAL_BOX_ZONE 0.15 → 0.20 (다음 순위와 20% 이내 = 80% 이상) · 역전 찬스 발동 시각 G.elapsed >= 60.0 → 50.0 ③ 따라잡기 보정 평균 기준 5~10위 → 4~10위 복원: computeTop10Baseline() 유효 점수(>0) 내림차순 정렬 후 4명 이상이면 4~10위(desc.slice(3, 10), range '4-10') · 1~3명이면 그 구성원 그대로 평균(range '1-3') · 빈 목록/오프라인/오류는 폴백 300,000 그대로 · G.liveRivalList(1~10위 전체)와 v15.65 순위 경쟁 3종 100% 불변 ④ 그 외 로직·수치·UI·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.73
+   *    v15.74: ⚡ 역전 찬스 전용 육진대 로고 상자(판당 최대 2회 · 격파 시 올버프 +1Lv) + 🥩 따라잡기 보정 우정한우 26%→22% — ① ICON_SRC에 logo: yukjindae_logo.png 추가·imgIcon 선로딩(이미지 자산 파일 변경 0) ② spawnGoldBox(opts)에 isReversal 옵션 추가 — ⚡ 역전 찬스만 spawnGoldBox({ isReversal: true })로 호출하고 일반 황금 택배 상자(18/42/68초)는 옵션 없이 100% 그대로(HP 55·+2,500·크기·이동 동일) ③ drawItem에서 isReversal && 로고 로드 시 펄스 황금 후광(radialGradient #FFE66D→#FFB020→투명 + 회전 광선) + ctx.arc() 원형 clip() 안에 yukjindae_logo.png를 꽉 차게 그려 모서리 100% 잘라냄 + 흰·금 원형 스티커 테두리(lineWidth 3px) + 피격 순간 흰 플래시 · 체력 미니 바는 로고 테두리 아래로 살짝 내림 · 기존 별 반짝임·흔들림·게이지 그대로 ④ ⚡ 역전 찬스 2회차 슬롯 — G.reversalSlotsSpawned [false,false]·G.reversalBoxCount 0 (G.reversalBoxSpawned는 1회차 발동 시 true 유지) · 1회차 G.elapsed >= 35.0 && 다음 순위와 20% 이내(REVERSAL_BOX_ZONE 0.20) · 2회차 G.elapsed >= 72.0 && 15% 이내(REVERSAL_SLOT2_ZONE 0.15) · 37초 간격 · else-if로 같은 프레임 동시 발동 금지 · initRivalRun()에서 둘 다 초기화 · 토스트 `⚡ 역전 찬스! 육진대 로고 출현!` ⑤ 🎉 로고 상자 격파 보너스 — destroyGoldBox·applyUltImpact(필살기 일괄 격파) 모두에서 기존 황금 상자 보상(+2,500 × 피버/스퍼트 + goldBoxUltGain)에 더해 grantAllBuffLvUp(): 5종 버프 모두 +1Lv(최대 Lv3) · applyBuff(it, { quiet: true })로 기존 버프 로직(피버·타이머·변신·동료 합류·applyGaugeHeal 독주 상한 +1% 캡)만 재사용하고 PPL 컷인 5장·개별 팝업·개별 사운드·스크럼 생략 · 팝업 `🎉 육진대 올버프 +1Lv!!` 1개 + 황금 색종이 · 일반 황금 상자(isReversal falsy)는 버프 변화 0 ⑥ 🥩 BUFF_TABLE_CATCHUP 우정한우 26→22 · 김칩스 21→23 · 수달크림 21→23 · 맨투맨 15 · 모임 17 = 합 100 (기본 BUFF_TABLE·PPL_DEFS.weight 17/26/25/15/17 · 4~10위 평균 기준 불변) ⑦ QA용 window.__YKD_RIVAL__에 goldBoxes·reversalSlotsSpawned·reversalBoxCount·buffSnapshot·spawnGoldBoxForTest·hasReversalLogoImg·hitGoldBoxForTest 추가 · 그 외 로직·수치·UI·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.74
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -4060,7 +4061,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.73</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.74</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -4447,7 +4448,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.73';
+  var APP_VERSION = 'v15.74';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
@@ -4646,8 +4647,8 @@
   //   (일반 버프 정기모임·소모임·점벙은 완전 삭제 — meeting은 '동료 아빠 합류 전용' PPL로 승격)
   var BUFF_TABLE = [['hanwoo', 17], ['kimchips', 26], ['soothal', 25], ['sweatshirt', 15], ['meeting', 17]]; // v15.35: 한우 15→17 · 김칩스 30→26 · 수달 25 유지 · 맨투맨 15 유지 · 모임 15→17 = 100
   // v15.64: 🥩 TOP 10 평균 이하 따라잡기 보정 테이블 — 초반 5초 이후 현재 점수가 예상 페이스(TOP10 평균 × t/90)보다 낮을 때만 사용
-  //   v15.73: 우정한우 17→26 (+9%p) · 김칩스 26→21 · 수달크림 25→21 · 맨투맨 15 · 모임 17 = 합 100 (기본 BUFF_TABLE·PPL_DEFS.weight는 그대로)
-  var BUFF_TABLE_CATCHUP = [['hanwoo', 26], ['kimchips', 21], ['soothal', 21], ['sweatshirt', 15], ['meeting', 17]];
+  //   v15.74: 우정한우 26→22 (-4%p) · 김칩스 21→23 · 수달크림 21→23 · 맨투맨 15 · 모임 17 = 합 100 (기본 BUFF_TABLE·PPL_DEFS.weight 17/26/25/15/17과 4~10위 평균 기준은 그대로)
+  var BUFF_TABLE_CATCHUP = [['hanwoo', 22], ['kimchips', 23], ['soothal', 23], ['sweatshirt', 15], ['meeting', 17]];
   var TOP10_AVG_FALLBACK = 300000; // v15.64: TOP 10을 못 불러오면(오프라인·빈 목록·fetch 불가) 쓰는 안전 폴백 평균
   var CATCHUP_AFTER_T = 5;         // v15.64: 초반 0~5초는 보정 없음(중립 17%)
   // v15.65: 🏆 실시간 TOP 10 연동 3종 상수 (발동하지 않을 때는 기존 밸런스·상수 100% 그대로)
@@ -4656,7 +4657,10 @@
   var RIVAL_LEADER_PHASE_A = 0.90;     // 🚨 1위 경신 직전 경고: 1위 점수의 90% 이상
   var LEADER_CHECK_SPAWN_MULT = 1.12;  // 👑 1위 독주 견제: 몹 스폰 간격 ÷1.12 (+12% 압박)
   var LEADER_CHECK_BULLET_MULT = 1.10; // 👑 1위 독주 견제: 새로 나는 적 총알 속도 ×1.10
-  var REVERSAL_BOX_ZONE = 0.20;        // ⚡ 역전 찬스: 50초 이후 다음 순위와 20% 이내 (v15.69: 75초·10% → 60초·15% · v15.73: 50초·20%)
+  var REVERSAL_BOX_ZONE = 0.20;        // ⚡ 역전 찬스 1회차: 35초 이후 다음 순위와 20% 이내 (v15.69: 75초·10% → 60초·15% · v15.73: 50초·20% · v15.74: 35초·20%)
+  var REVERSAL_SLOT1_AT = 35.0;        // v15.74: ⚡ 역전 찬스 로고 상자 1회차 발동 시각(초) — 게임 중반 35초
+  var REVERSAL_SLOT2_AT = 72.0;        // v15.74: ⚡ 역전 찬스 로고 상자 2회차 발동 시각(초) — 파이널 올인 러시 직전 72초 (37초 간격)
+  var REVERSAL_SLOT2_ZONE = 0.15;      // v15.74: ⚡ 역전 찬스 로고 상자 2회차 존 — 다음 순위와 15% 이내(다음 순위 점수의 85% 이상)
   // v15.66: 🚨 1위 독주 상한선 + 회복 상한
   var LEADER_GAP_CAP = 25860;          // 🚨 1위 독주 상한선 — 실시간 1위 점수 + 25,860점 '초과' 순간 판당 1회 · v15.71 약 3.0초 부드럽게 0%까지 하락(완전 스텔스)
   var LEADER_CAP_HEAL_MAX = 1;         // 🚨 독주 상한선 초과(leaderCapTriggered) 이후 엄마 휴식 게이지 회복 1회당 최대 +1% (원본 회복 상수·테이블 불변)
@@ -6027,12 +6031,13 @@
     fatigue: 'icon_tired.png',
     overtime: 'icon_overtime.png',
     fever: 'icon_fever.png',
-    goldbox: 'icon_gold_box.png'
+    goldbox: 'icon_gold_box.png',
+    logo: 'yukjindae_logo.png' // v15.74: ⚡ 역전 찬스 전용 육진대 공식 로고(원형 클립 드로잉)
   };
   var imgIcon = {};
   var imgIconOk = {};
   (function loadIconImgs() {
-    var keys = ['hanwoo', 'kimchips', 'soothal', 'sweatshirt', 'meeting', 'heart', 'whine', 'fatigue', 'overtime', 'fever', 'goldbox'];
+    var keys = ['hanwoo', 'kimchips', 'soothal', 'sweatshirt', 'meeting', 'heart', 'whine', 'fatigue', 'overtime', 'fever', 'goldbox', 'logo'];
     for (var i = 0; i < keys.length; i++) {
       (function (k) {
         var im = new Image();
@@ -6097,6 +6102,8 @@
     leaderAlertShown: false,
     leaderCheckActive: false,
     reversalBoxSpawned: false,
+    reversalSlotsSpawned: [false, false], // v15.74: ⚡ 역전 찬스 로고 상자 2회차 슬롯 (0: 35초·20% 이내 / 1: 72초·15% 이내)
+    reversalBoxCount: 0, // v15.74: 이번 판 ⚡ 역전 찬스 로고 상자 출현 횟수 (최대 2)
     leaderCapTriggered: false, // v15.66: 🚨 1위 독주 상한선(+25,860) 초과 1회 게이트 — 발동 후 엄마 휴식 게이지 1% + 모든 회복 1회당 최대 +1%
     leaderCapDraining: false, // v15.71: 🫠 독주 상한선 초과 후 0%까지 부드럽게 연속 하락 중
     leaderCapDrainRate: 0, // v15.71: 게이지 하락 속도(%/s) = max(10, 시작 게이지 / 3.0)
@@ -6606,6 +6613,8 @@
     G.leaderAlertShown = false;
     G.leaderCheckActive = false;
     G.reversalBoxSpawned = false;
+    G.reversalSlotsSpawned = [false, false]; // v15.74: ⚡ 역전 찬스 로고 상자 2회차 슬롯 초기화
+    G.reversalBoxCount = 0; // v15.74: 출현 횟수 초기화
     G.leaderCapTriggered = false; // v15.66: 🚨 1위 독주 상한선 판당 1회 게이트 초기화
     G.leaderCapDraining = false; // v15.71: 🫠 부드러운 연속 하락 상태 초기화
     G.leaderCapDrainRate = 0; // v15.71: 하락 속도 초기화
@@ -6861,14 +6870,23 @@
       }
     }
 
-    // ---- ③ ⚡ 역전 찬스 황금상자 (50초 이후 · 다음 순위와 20% 이내 · 판당 1회 · 기존 spawnGoldBox 재사용 · v15.73 완화) ----
-    if (!G.reversalBoxSpawned && G.elapsed >= 50.0 && G.running && G.gauge > 0) {
-      var rt = currentRivalTarget();
-      if (rt && G.score < rt.score && (rt.score - G.score) <= rt.score * REVERSAL_BOX_ZONE) {
-        G.reversalBoxSpawned = true;
-        spawnGoldBox();
-        showRivalToast('⚡ 역전 찬스! 황금 상자 출현!', 'reversal', 1.8);
-        playRivalReversal();
+    // ---- ③ ⚡ 역전 찬스 육진대 로고 상자 — 판당 최대 2회 (1회차: 35초 이후·20% 이내 / 2회차: 72초 이후·15% 이내 · spawnGoldBox({ isReversal: true }) · v15.74) ----
+    if (G.running && G.gauge > 0) {
+      var revSlot = -1;
+      // else-if: 같은 프레임에 두 슬롯이 동시에 터지지 않게 1회차부터 순서대로 판정
+      if (!G.reversalSlotsSpawned[0] && G.elapsed >= REVERSAL_SLOT1_AT) revSlot = 0;
+      else if (!G.reversalSlotsSpawned[1] && G.elapsed >= REVERSAL_SLOT2_AT) revSlot = 1;
+      if (revSlot >= 0) {
+        var rt = currentRivalTarget();
+        var revZone = (revSlot === 0) ? REVERSAL_BOX_ZONE : REVERSAL_SLOT2_ZONE;
+        if (rt && G.score < rt.score && (rt.score - G.score) <= rt.score * revZone) {
+          G.reversalSlotsSpawned[revSlot] = true;
+          G.reversalBoxCount = (G.reversalBoxCount || 0) + 1;
+          if (revSlot === 0) G.reversalBoxSpawned = true; // 하위 호환
+          spawnGoldBox({ isReversal: true }); // v15.74: 역전 찬스만 육진대 로고 + 황금 후광 (일반 황금 상자는 그대로)
+          showRivalToast('⚡ 역전 찬스! 육진대 로고 출현!', 'reversal', 1.8);
+          playRivalReversal();
+        }
       }
     }
 
@@ -7464,7 +7482,10 @@
   //  · 총알 0발(아빠를 향해 쏘지 않음) · 아빠와 부딪혀도 피해 0 (isMob 공통 규칙)
   //  · HP 55 고정(단계 HP 배율 없음) · 등장 후 6.5초가 지나면 위로 빠르게 도망(retreat)
   //  · 일반 몹 동시 활성 상한과 별개 — 보스전·일반 몹 웨이브와 겹쳐도 방해 없음
-  function spawnGoldBox() {
+  function spawnGoldBox(opts) {
+    // v15.74: opts.isReversal === true → ⚡ 역전 찬스 전용 '육진대 로고' 상자 (HP·보상·크기·이동은 일반 황금 택배 상자와 100% 동일 · 그림만 다름)
+    //        opts 없음/falsy → 기존 일반 황금 택배 상자(icon_gold_box.png) 100% 그대로
+    var isReversal = !!(opts && opts.isReversal);
     var def = MOB.goldbox;
     var sc = G.sc;
     var r = def.r * sc;
@@ -7487,6 +7508,7 @@
     var it = {
       type: 'goldbox', kind: 'mob',
       isBuff: false, isEnemy: true, isMob: true, isShot: false, isGold: true,
+      isReversal: isReversal, // v15.74: ⚡ 역전 찬스 전용 육진대 로고 상자 여부
       pattern: 'hover',
       x: x, baseX: x, y: -r - 6 * sc, targetY: targetY,
       r: r, size: 1.0,
@@ -7567,7 +7589,7 @@
 
   // ======================= v15.64: 🥩 TOP 10 평균 이하 따라잡기 보정 =======================
   //  - 진행 시간 t(0~90초) 기준 예상 페이스 paceScore = G.top10Avg × (t / 90)
-  //  - t >= 5초이고 현재 점수 G.score < paceScore일 때만 보정 테이블(BUFF_TABLE_CATCHUP): 우정한우 17→26 (+9%p · v15.73) · 김칩스 26→21 · 수달크림 25→21 · 맨투맨 15 · 모임 17 = 합 100
+  //  - t >= 5초이고 현재 점수 G.score < paceScore일 때만 보정 테이블(BUFF_TABLE_CATCHUP): 우정한우 17→22 (+5%p · v15.73 26% → v15.74 22%) · 김칩스 26→23 · 수달크림 25→23 · 맨투맨 15 · 모임 17 = 합 100
   //  - 평균 이상 페이스(score >= paceScore)와 초반 0~5초는 기존 BUFF_TABLE(17/26/25/15/17) 그대로 — 유저 UI 문구 없는 숨은 보정
   function catchupPace(t, score, avg) {
     var tt = Math.min(DURATION, Math.max(0, Number(t) || 0));
@@ -8789,7 +8811,7 @@
   function soothalDuration(lv) { return SOOTHAL_DUR_LV[clampLv(lv) - 1]; }      // v15.27: 4.0 / 5.0 / 6.0초 (레벨 유지 타이머)
   // v14: 동료 아빠 합류는 오직 '육진대 모임(meeting)' PPL 전용! (v15.16: 최대 4명 = 메인 1 + 동료 3)
   function canRecruitDad() { return !!(G.mates && G.mates.length < DAD_MAX_COUNT - 1); }
-  function recruitDad(it) {
+  function recruitDad(it, quiet) {
     if (!G.mates) G.mates = [];
     if (G.mates.length < DAD_MAX_COUNT - 1) {
       var usedKeys = [], usedWeapons = [], i;
@@ -8806,14 +8828,14 @@
         G.mates.push({ imgKey: imgKey, weapon: weapon, cd: 0.18 + Math.random() * 0.2 });
         G.dadCount = 1 + G.mates.length;
         var d = G.dad;
-        if (d) {
+        if (d && !quiet) {
           var slot = DAD_FORMATION[G.mates.length] || DAD_FORMATION[1];
           var sx = Math.max(24, Math.min(G.W - 24, d.x + slot.dx * d.w));
           var sy = Math.max(60, Math.min(G.doorY - 30, d.y + slot.dy * d.h));
           starBurstGold(sx, sy, 8);
           spawnImpactRing(sx, sy, '#FFD166');
         }
-        addPopup(it.x, Math.max(84 * G.sc, it.y - 18 * G.sc), '💙 ' + (MATE_WEAPON_NAME[weapon] || '동료') + ' 아빠 합류! ×' + G.dadCount, '#1D63DC', 15);
+        if (!quiet) addPopup(it.x, Math.max(84 * G.sc, it.y - 18 * G.sc), '💙 ' + (MATE_WEAPON_NAME[weapon] || '동료') + ' 아빠 합류! ×' + G.dadCount, '#1D63DC', 15);
         return true;
       }
     }
@@ -8874,8 +8896,9 @@
   // v15.18: 피격 시 버프 Lv -1 다운(downgradeBuffOnHit) 완전 삭제 — 버프는 지속시간 만료로만 자연 종료!
 
   // v14: PPL 5종 획득 — 각자 한 가지 고유 특색만 발동 (중복 부가효과 없음!)
-  function applyBuff(it) {
+  function applyBuff(it, opts) {
     var t = it.type;
+    var quiet = !!(opts && opts.quiet); // v15.74: 🎉 역전 찬스 로고 상자 '올버프 +1Lv' 전용 — 컷인·개별 팝업·사운드 없이 기존 버프 로직만 조용히 재사용
     // 해당 PPL 레벨 +1 (최대 Lv3 MAX — 이미 Lv3이면 레벨 유지, 지속시간·효과는 정상 갱신)
     if (Object.prototype.hasOwnProperty.call(G.buffLv, t)) {
       G.buffLv[t] = Math.min(BUFF_MAX_LV, (G.buffLv[t] || 0) + 1);
@@ -8892,17 +8915,21 @@
       updateGaugeUI();
       updateMomState(false);
       updateFeverUI();
-      addPopup(it.x, it.y, '우정한우육가공! 일정시간 점수 ×' + FEVER_MULT_LV[clampLv(lv) - 1] + '!', '#7C1226', 15);
-      addPopup(it.x, it.y + 22, lvTag(lv) + ' · ' + hFever.toFixed(1) + '초 · 엄마 휴식 +' + hHeal + '%', '#B45309', 13);
-      starBurstGold(it.x, it.y - 6 * G.sc, 8);
+      if (!quiet) {
+        addPopup(it.x, it.y, '우정한우육가공! 일정시간 점수 ×' + FEVER_MULT_LV[clampLv(lv) - 1] + '!', '#7C1226', 15);
+        addPopup(it.x, it.y + 22, lvTag(lv) + ' · ' + hFever.toFixed(1) + '초 · 엄마 휴식 +' + hHeal + '%', '#B45309', 13);
+        starBurstGold(it.x, it.y - 6 * G.sc, 8);
+      }
     } else if (t === 'kimchips') {
       // 🍿 김칩스 (28%) · 하트 공격 강화 전용 — 4.0 / 5.0 / 6.0초 메인 아빠 하트 강화 (v15.48 16뎀 1발 · 16뎀 2갈래 · 20뎀 3갈래)
       var kDur = buffDuration('kimchips', lv);
       var kDmg = kimchipsHeartDmg(lv);
       var kWays = kimchipsWays(lv);
       G.buffs.kimchips = Math.max(G.buffs.kimchips, kDur);
-      addPopup(it.x, it.y, '김칩스! 너무 맛있다.', '#B45309', 16);
-      addPopup(it.x, it.y + 22, lvTag(lv) + ' · ' + kDur.toFixed(1) + '초 · 하트 ' + kDmg + '뎀 ' + kWays + (kWays === 1 ? '발' : '갈래'), '#B45309', 13);
+      if (!quiet) {
+        addPopup(it.x, it.y, '김칩스! 너무 맛있다.', '#B45309', 16);
+        addPopup(it.x, it.y + 22, lvTag(lv) + ' · ' + kDur.toFixed(1) + '초 · 하트 ' + kDmg + '뎀 ' + kWays + (kWays === 1 ? '발' : '갈래'), '#B45309', 13);
+      }
     } else if (t === 'soothal') {
       // 🧴 수달크림 (22%) · 필살기 게이지 즉시 UP 전용 — Lv1 +12% · Lv2 +17% · Lv3 MAX +24% (100% 도달 시 불타는 필살기 버튼!) + 짧은 반짝·소정 점수
       var soDur = soothalDuration(lv);
@@ -8911,17 +8938,21 @@
       addUlt(soGain);
       G.score += applyLeaderCapScore(withFever(300)); // v15.72: 🤫 독주 상한선 발동 후 ×0.1
       updateHudScore();
-      addPopup(it.x, it.y, '수달크림! 필살기 게이지 +' + soGain + '%!', '#0F766E', 16);
-      addPopup(it.x, it.y + 22, lvTag(lv) + ' · 필살기 게이지 UP! (+' + soGain + '%)', '#0F766E', 13);
-      starBurstGold(it.x, it.y - 6 * G.sc, 10);
-      spawnImpactRing(it.x, it.y, '#2DD4BF');
+      if (!quiet) {
+        addPopup(it.x, it.y, '수달크림! 필살기 게이지 +' + soGain + '%!', '#0F766E', 16);
+        addPopup(it.x, it.y + 22, lvTag(lv) + ' · 필살기 게이지 UP! (+' + soGain + '%)', '#0F766E', 13);
+        starBurstGold(it.x, it.y - 6 * G.sc, 10);
+        spawnImpactRing(it.x, it.y, '#2DD4BF');
+      }
     } else if (t === 'sweatshirt') {
       // 👕 육진대 맨투맨 (15%) · 무적+변신 전용 — 4.0 / 5.0 / 6.0초 완전 무적 + 평상복→맨투맨 변신 + 동료 황금 오라
       var sDur = buffDuration('sweatshirt', lv);
       G.buffs.shield = Math.max(G.buffs.shield, sDur);
-      addPopup(it.x, it.y, '육진대 맨투맨 변신!', '#1D63DC', 16);
-      addPopup(it.x, it.y + 22, lvTag(lv) + ' · 완전 무적 ' + sDur.toFixed(1) + '초', '#1D63DC', 13);
-      onDadTransform();
+      if (!quiet) {
+        addPopup(it.x, it.y, '육진대 맨투맨 변신!', '#1D63DC', 16);
+        addPopup(it.x, it.y + 22, lvTag(lv) + ' · 완전 무적 ' + sDur.toFixed(1) + '초', '#1D63DC', 13);
+      }
+      onDadTransform(quiet);
     } else if (t === 'meeting') {
       // 👨‍👦‍👦 육진대 모임 (v15.32 15%) · 동료 아빠 합류(최대 4명 · v15.16) + 엄마 휴식 게이지 소폭 회복(+5/6/8% · v15.59) — v15.14 추가! 만땅이면 +300점(피버 배율)
       var mDur = buffDuration('meeting', lv);
@@ -8931,13 +8962,17 @@
       updateGaugeUI();
       updateMomState(false);
       if (canRecruitDad()) {
-        addPopup(it.x, it.y, '👨‍👦‍👦 육진대 모임! 아빠들 모여라~', '#1650B0', 15);
-        addPopup(it.x, it.y + 22, lvTag(lv) + ' · 동료 아빠 합류! · 엄마 휴식 +' + mHeal + '%', '#1D63DC', 13);
-        recruitDad(it);
+        if (!quiet) {
+          addPopup(it.x, it.y, '👨‍👦‍👦 육진대 모임! 아빠들 모여라~', '#1650B0', 15);
+          addPopup(it.x, it.y + 22, lvTag(lv) + ' · 동료 아빠 합류! · 엄마 휴식 +' + mHeal + '%', '#1D63DC', 13);
+        }
+        recruitDad(it, quiet);
       } else {
-        addPopup(it.x, it.y, '👨‍👦‍👦 육진대 모임! 엄마 휴식 +' + mHeal + '%', '#1650B0', 15);
-        addPopup(it.x, it.y + 22, lvTag(lv) + ' · 아빠 만땅 +300점', '#1D63DC', 13);
-        recruitDad(it); // 만땅: +300점(피버 ×2) · 회복은 그대로
+        if (!quiet) {
+          addPopup(it.x, it.y, '👨‍👦‍👦 육진대 모임! 엄마 휴식 +' + mHeal + '%', '#1650B0', 15);
+          addPopup(it.x, it.y + 22, lvTag(lv) + ' · 아빠 만땅 +300점', '#1D63DC', 13);
+        }
+        recruitDad(it, quiet); // 만땅: +300점(피버 ×2) · 회복은 그대로
       }
     } else {
       var heartHeal = applyGaugeHeal(6); // v15.66: 독주 상한선 초과 후에는 회복 1회당 최대 +1%
@@ -8945,14 +8980,34 @@
       updateGaugeUI();
       updateMomState(false);
     }
-    burstAt(it.x, it.y, BUFF[t] ? BUFF[t].halo : '#FFD866', 14);
-    try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) {} // v15.49: PPL 버프 획득 손맛 진동 — 0.02초 기분 좋은 톡!
-    if (isPplBuff(t)) playPpl(t); else playItem(t);
+    if (!quiet) {
+      burstAt(it.x, it.y, BUFF[t] ? BUFF[t].halo : '#FFD866', 14);
+      try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) {} // v15.49: PPL 버프 획득 손맛 진동 — 0.02초 기분 좋은 톡!
+      if (isPplBuff(t)) playPpl(t); else playItem(t);
+    }
     if (t !== 'soothal') addUlt(ultGainBuff()); // v15.14: 1~3단계 +1.5% · 4~6단계 +2.25% (수달크림은 자체 +12/17/24%!)
-    if (isPplBuff(t)) showPplCutin(t);
-    // v15.21: 🥚 이스터에그 — 모든 5종 PPL 버프 획득 시 2% 확률로 '육.친.대!! 아빠 스크럼(인간 방패!)' 발동!
-    if (isPplBuff(t) && Math.random() < SCRUM_CHANCE) startScrum();
+    if (!quiet) {
+      if (isPplBuff(t)) showPplCutin(t);
+      // v15.21: 🥚 이스터에그 — 모든 5종 PPL 버프 획득 시 2% 확률로 '육.친.대!! 아빠 스크럼(인간 방패!)' 발동!
+      if (isPplBuff(t) && Math.random() < SCRUM_CHANCE) startScrum();
+    }
     updateStatusChips();
+  }
+
+  // v15.74: 🎉 ⚡ 역전 찬스 '육진대 로고' 상자 격파 전용 — 5종 PPL 버프 모두 +1Lv (최대 Lv3 · 기존 applyBuff 로직을 quiet 모드로 그대로 재사용)
+  //  · PPL 컷인 5장 연속·개별 팝업·개별 사운드·스크럼 이스터에그는 생략하고, 피버/타이머/변신/동료 합류/applyGaugeHeal(독주 상한선 초과 시 회복 1회당 +1% 캡)은 기존 로직 그대로
+  function grantAllBuffLvUp(it) {
+    var keys = ['hanwoo', 'kimchips', 'soothal', 'sweatshirt', 'meeting'];
+    var src = { type: '', x: it.x, y: it.y };
+    for (var i = 0; i < keys.length; i++) {
+      src.type = keys[i];
+      applyBuff(src, { quiet: true });
+    }
+    updateStatusChips();
+    updateGaugeUI();
+    updateMomState(false);
+    updateUltUI();
+    updateFeverUI();
   }
 
   // ======================= v5: PPL 특수버프 미니 컷인 / 아빠 변신 =======================
@@ -8989,6 +9044,7 @@
   function showPplCutin(type) {
     var def = PPL_CUTIN[type];
     if (!def || !pplCutin) return;
+    G.pplCutinCount = (G.pplCutinCount || 0) + 1; // v15.74: QA용 — 올버프 +1Lv가 PPL 컷인을 연속 발동하지 않는지 카운트
     // 실사 필살기 컷인과 절대 겹치지 않게
     if (G.ultActive) return;
     // v13: PPL 컷인이 뜨면 엄마 중앙 컷인은 깔끔히 숨긴다 (겹침 방지)
@@ -9033,11 +9089,11 @@
       });
     }
   }
-  function onDadTransform() {
+  function onDadTransform(quiet) {
     // v5: 짜잔! 평상복 아빠 → 육진대 맨투맨 아빠로 변신 (스케일 팝 1.25 → 1.0 + 황금 별 폭발)
     G.dadPop = 0.34;
     var d = G.dad;
-    if (d) {
+    if (d && !quiet) {
       starBurstGold(d.x, d.y, 14);
       spawnImpactRing(d.x, d.y, '#FFD166');
       addPopup(d.x, Math.max(66 * G.sc, d.y - d.h * 0.64), '짜잔! ✨', '#B87900', 15);
@@ -9686,6 +9742,14 @@
         spawnImpactRing(it.x, it.y, '#FFD166');
         playGoldBoxBreak();
         comboAdd += 2;
+        // v15.74: ⚡ 역전 찬스 '육진대 로고' 상자는 필살기 일괄 격파에서도 올버프 +1Lv 보너스 (일반 황금 상자는 그대로)
+        if (it.isReversal) {
+          G.reversalUltWipes = (G.reversalUltWipes || 0) + 1; // v15.74: QA용 — 필살기 일괄 격파 경로 카운트
+          grantAllBuffLvUp(it);
+          goldConfetti(it.x, it.y, 26);
+          starBurstGold(it.x, it.y, 14);
+          addPopup(it.x, Math.max(84 * G.sc, it.y - 34 * G.sc), '🎉 육진대 올버프 +1Lv!!', '#D97706', 20, true);
+        }
         continue;
       }
       var pts = it.isShot ? withFever(500) : Math.round((it.score * ULT_WIPE_MULT + ULT_WIPE_BONUS) * G.stage.scoreMult * feverMult()); // v15.14: 피버 ×2 포함
@@ -10126,6 +10190,13 @@
     addPopup(it.x, Math.max(84 * G.sc, py0 - 34 * G.sc), '📦✨ 황금 택배 상자 격파!', '#C4830A', 15);
     rollComboMilestone(prev, it.x, Math.max(84 * G.sc, it.y - 46 * G.sc));
     playGoldBoxBreak();
+    // v15.74: ⚡ 역전 찬스 '육진대 로고' 상자 격파 보너스 — 5종 버프 모두 +1Lv (일반 황금 상자 it.isReversal falsy는 100% 그대로)
+    if (it.isReversal) {
+      grantAllBuffLvUp(it);
+      goldConfetti(it.x, it.y, 26);
+      starBurstGold(it.x, it.y, 14);
+      addPopup(it.x, Math.max(84 * G.sc, py0 - 68 * G.sc), '🎉 육진대 올버프 +1Lv!!', '#D97706', 20, true);
+    }
     updateHudScore();
     updateComboUI(true);
     updateGaugeUI();
@@ -12260,6 +12331,90 @@
     ctx.restore();
   }
 
+  // ======================= v15.74: ⚡ 역전 찬스 전용 '육진대 로고' 상자 드로잉 =======================
+  //  · isReversal === true && yukjindae_logo.png 로드 완료일 때만 사용 — 일반 황금 택배 상자(drawGoldBoxAura + icon_gold_box.png)는 100% 불변
+  //  · 펄스 황금 후광(#FFE66D → #FFB020 → 투명 + 회전 광선) 뒤에 yukjindae_logo.png를 ctx.arc() 원형 clip() 안에 꽉 채워 그려
+  //    모서리(투명/검정)가 절대 밖으로 나오지 않게 자르고, 흰·금 원형 스티커 테두리(lineWidth 3px)를 둘러 한눈에 "로고 상자"로 읽히게 한다.
+  var REVERSAL_LOGO_R = 1.30; // 로고 원 반지름 = it.r × 1.30 (기존 황금 상자 아이콘 it.r × 2.65와 같은 시각 크기)
+  function drawReversalLogoHalo(ctx, it, sc, bob) {
+    var cx = it.x, cy = it.y + bob;
+    var t = it.age;
+    var lr = it.r * REVERSAL_LOGO_R;
+    var pulse = 0.5 + 0.5 * Math.sin(t * 5.6 + it.phase); // 0~1 숨 쉬는 펄스
+    var fade = it.state === 'retreat' ? Math.max(0.25, Math.min(1, (it.y + it.r * 2) / (it.r * 4))) : 1;
+    ctx.save();
+    ctx.globalAlpha = fade;
+    // 1) 펄스 황금 후광 — #FFE66D → #FFB020 → 투명
+    var R = lr * (1.95 + 0.30 * pulse);
+    var g = ctx.createRadialGradient(cx, cy, lr * 0.55, cx, cy, R);
+    g.addColorStop(0, 'rgba(255, 230, 109, ' + (0.76 + 0.18 * pulse).toFixed(3) + ')');
+    g.addColorStop(0.46, 'rgba(255, 176, 32, ' + (0.44 + 0.18 * pulse).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(255, 176, 32, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+    // 2) 펄스 골드 링 글로우
+    ctx.strokeStyle = 'rgba(255, 224, 109, ' + (0.50 + 0.36 * pulse).toFixed(3) + ')';
+    ctx.lineWidth = 2.6 * sc;
+    ctx.shadowColor = '#FFE66D';
+    ctx.shadowBlur = 8 * sc;
+    ctx.beginPath(); ctx.arc(cx, cy, lr * (1.24 + 0.18 * pulse), 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0;
+    // 3) 천천히 회전하는 반짝 광선 8줄 (shine)
+    ctx.fillStyle = 'rgba(255, 236, 150, ' + (0.42 + 0.38 * pulse).toFixed(3) + ')';
+    for (var i = 0; i < 8; i++) {
+      var a = t * 0.9 + i * (Math.PI / 4);
+      var r1 = lr * 1.42, r2 = lr * (1.62 + 0.16 * pulse);
+      var ca = Math.cos(a), sa = Math.sin(a);
+      var px = -sa, py = ca;
+      var hw = 1.7 * sc;
+      ctx.beginPath();
+      ctx.moveTo(cx + ca * r1 + px * hw, cy + sa * r1 + py * hw);
+      ctx.lineTo(cx + ca * r2, cy + sa * r2);
+      ctx.lineTo(cx + ca * r1 - px * hw, cy + sa * r1 - py * hw);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawReversalLogo(ctx, it, sc, bob, shakeX, fadeM) {
+    var logo = imgIcon.logo;
+    var cx = it.x + shakeX, cy = it.y + bob;
+    var t = it.age;
+    var lr = it.r * REVERSAL_LOGO_R;
+    ctx.save();
+    ctx.globalAlpha = fadeM;
+    ctx.translate(cx, cy);
+    ctx.rotate(Math.sin(t * 2.4 + it.phase) * 0.07);
+    // 1) 원형 클립 — yukjindae_logo.png 모서리 100% 잘라냄 · 안쪽 3% 확대해 원 경계 틈 0
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, lr, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(logo, -lr * 1.03, -lr * 1.03, lr * 2.06, lr * 2.06);
+    // 피격 순간 짧은 흰 플래시 — 원 안에만
+    if (it.hitFlash > 0) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.min(0.85, (it.hitFlash / 0.16) * 0.8) * fadeM;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(-lr, -lr, lr * 2, lr * 2);
+    }
+    ctx.restore();
+    // 2) 흰·금 원형 스티커 테두리 — 흰 링(lineWidth 3px) + 바깥 얇은 골드 링
+    ctx.shadowColor = '#FFB020';
+    ctx.shadowBlur = 7 * sc;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 3 * sc;
+    ctx.beginPath(); ctx.arc(0, 0, lr + 2.0 * sc, 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#FFD166';
+    ctx.lineWidth = 1.5 * sc;
+    ctx.beginPath(); ctx.arc(0, 0, lr + 4.3 * sc, 0, Math.PI * 2); ctx.stroke();
+    // 3) 테두리 위를 도는 하이라이트 아크 (반짝임)
+    ctx.strokeStyle = 'rgba(255, 248, 210, 0.92)';
+    ctx.lineWidth = 1.7 * sc;
+    ctx.beginPath(); ctx.arc(0, 0, lr + 2.0 * sc, t * 2.2, t * 2.2 + 0.62); ctx.stroke();
+    ctx.restore();
+  }
+
   function drawItem(ctx, it, sc) {
     var bob = Math.sin(it.age * 5 + it.phase) * 2.5 * sc;
     ctx.save();
@@ -12345,8 +12500,13 @@
       var popM = Math.min(1, (it.hitPop || 0) / 0.22);
       var shakeX = popM > 0 ? Math.sin(it.hitPop * 90) * 3.2 * sc * popM : 0;
       var fadeM = it.state === 'retreat' ? Math.max(0.25, Math.min(1, (it.y + it.r * 2) / (it.r * 4))) : 1;
+      // v15.74: ⚡ 역전 찬스 상자(isReversal)만 육진대 로고를 원형 클립 + 펄스 황금 후광으로 그린다 — 일반 황금 상자는 기존 그대로
+      var isRevLogo = !!(it.isGold && it.isReversal && imgIcon.logo && imgIconOk.logo);
       if (it.isGold) drawGoldBoxAura(ctx, it, sc, bob); // v15.16: 황금 택배 상자 전용 황금빛 오라 + 반짝 별
-      if (mIco && imgIconOk[it.type]) {
+      if (isRevLogo) {
+        drawReversalLogoHalo(ctx, it, sc, bob); // v15.74: 펄스 황금 후광(#FFE66D→#FFB020→투명) + 회전 광선
+        drawReversalLogo(ctx, it, sc, bob, shakeX, fadeM); // v15.74: 원형 clip() 로고 + 흰·금 스티커 테두리 + 피격 플래시
+      } else if (mIco && imgIconOk[it.type]) {
         ctx.save();
         ctx.globalAlpha = fadeM;
         ctx.translate(it.x + shakeX, it.y + bob);
@@ -12373,7 +12533,7 @@
       // 체력 미니 바 (맞은 뒤에만 — 남은 HP를 보여 격파 손맛 UP)
       if (it.hp < it.maxHp && it.state !== 'retreat') {
         var bw = it.r * 1.9, bh = 4.2 * sc;
-        var bx = it.x - bw / 2, by = it.y + it.r * 1.62 + bob;
+        var bx = it.x - bw / 2, by = it.y + it.r * (isRevLogo ? 1.95 : 1.62) + bob; // v15.74: 역전 찬스 로고 상자는 원형 테두리 아래로 살짝 내림
         ctx.save();
         ctx.fillStyle = 'rgba(27,44,85,0.18)';
         rr(ctx, bx, by, bw, bh, bh / 2); ctx.fill();
@@ -14884,6 +15044,9 @@
       LEADER_SPAWN_MULT: LEADER_CHECK_SPAWN_MULT,
       LEADER_BULLET_MULT: LEADER_CHECK_BULLET_MULT,
       REVERSAL_BOX_ZONE: REVERSAL_BOX_ZONE,
+      REVERSAL_SLOT1_AT: REVERSAL_SLOT1_AT, // v15.74
+      REVERSAL_SLOT2_AT: REVERSAL_SLOT2_AT, // v15.74
+      REVERSAL_SLOT2_ZONE: REVERSAL_SLOT2_ZONE, // v15.74
       LEADER_GAP_CAP: LEADER_GAP_CAP,
       LEADER_CAP_HEAL_MAX: LEADER_CAP_HEAL_MAX,
       LEADER_CAP_DRAIN_TIME: LEADER_CAP_DRAIN_TIME,
@@ -14909,6 +15072,8 @@
           leaderAlertShown: !!G.leaderAlertShown,
           leaderCheckActive: !!G.leaderCheckActive,
           reversalBoxSpawned: !!G.reversalBoxSpawned,
+          reversalSlotsSpawned: G.reversalSlotsSpawned ? G.reversalSlotsSpawned.slice() : [false, false], // v15.74
+          reversalBoxCount: G.reversalBoxCount || 0, // v15.74
           leaderCapTriggered: !!G.leaderCapTriggered,
           leaderCapDraining: !!G.leaderCapDraining,
           leaderCapDrainRate: G.leaderCapDrainRate || 0,
@@ -14921,6 +15086,7 @@
           rivalFxAlive: G.particles ? G.particles.filter(function (o) { return o.fx === 'rival'; }).length : 0,
           rivalFxLogCount: rivalFxLog.length,
           goldBoxesAlive: G.items ? G.items.filter(function (o) { return o.isGold && !o.dead; }).length : 0,
+          goldBoxes: G.items ? G.items.filter(function (o) { return o.isGold && !o.dead; }).map(function (o) { return { isReversal: !!o.isReversal, hp: o.hp, maxHp: o.maxHp, state: o.state, x: Math.round(o.x), y: Math.round(o.y), r: o.r }; }) : [], // v15.74: ⚡ 역전 찬스 로고 상자 검증
           goldSpawnedFlags: G.goldSpawned ? G.goldSpawned.slice() : [],
           liveRivals: G.liveRivalList.slice(),
           gauge: G.gauge
@@ -14954,6 +15120,33 @@
       gaugeHealDeltaForTest: function (amount) { return gaugeHealDelta(amount); },
       // v15.72: 🤫 독주 상한선 발동 후 점수 ×0.1 검증 — 실제 모든 G.score 증가가 거치는 applyLeaderCapScore() 그대로 호출
       applyLeaderCapScoreForTest: function (pts) { return applyLeaderCapScore(pts); },
+      // v15.74: ⚡ 역전 찬스 로고 이미지(yukjindae_logo.png) 로드 여부·황금 상자 피격 시뮬레이션(실제 damageObstacle 그대로 호출)
+      // v15.74: 🎉 ⚡ 역전 찬스 로고 상자 '올버프 +1Lv' 검증 — 현재 버프 레벨·타이머·피버·변신·동료 수·팝업 텍스트·PPL 컷인 횟수
+      buffSnapshot: function () {
+        return {
+          lv: { hanwoo: G.buffLv.hanwoo || 0, kimchips: G.buffLv.kimchips || 0, soothal: G.buffLv.soothal || 0, sweatshirt: G.buffLv.sweatshirt || 0, meeting: G.buffLv.meeting || 0 },
+          buffs: { hanwoo: G.buffs.hanwoo || 0, kimchips: G.buffs.kimchips || 0, soothal: G.buffs.soothal || 0, shield: G.buffs.shield || 0, meeting: G.buffs.meeting || 0 },
+          feverT: G.feverT || 0, feverMult: feverMult(),
+          mates: G.mates ? G.mates.length : 0, dadCount: G.dadCount || 1,
+          gauge: G.gauge, leaderCapTriggered: !!G.leaderCapTriggered,
+          pplT: G.pplT || 0, pplCutins: G.pplCutinCount || 0, pplCutinHidden: !pplCutin || !!pplCutin.hidden,
+          popups: G.popups ? G.popups.map(function (q) { return q.text; }) : []
+        };
+      },
+      // v15.74: QA용 — 임의로 황금 상자(역전 로고 / 일반)를 직접 스폰해 올버프 +1Lv·Lv3 캡 검증
+      spawnGoldBoxForTest: function (isReversal) { var o = spawnGoldBox({ isReversal: !!isReversal }); return { isReversal: !!o.isReversal }; },
+      // v15.74: QA용 — 필살기 게이지 세팅·필살기 진행 상태(일괄 격파 올버프 검증)
+      setUltForTest: function (v) { G.ult = Math.max(0, Math.min(ULT_MAX, Number(v) || 0)); updateUltUI(); },
+      ultState: function () { return { ult: G.ult, ultActive: !!G.ultActive, ultT: G.ultT || 0, ultCutinDur: G.ultCutinDur || 0, ultImpacted: !!G.ultImpacted, reversalUltWipes: G.reversalUltWipes || 0 }; },
+      hasReversalLogoImg: function () { return !!(imgIcon.logo && imgIconOk.logo); },
+      hitGoldBoxForTest: function (dmg) {
+        var o = null;
+        for (var i = 0; i < G.items.length; i++) { if (G.items[i].isGold && !G.items[i].dead) { o = G.items[i]; break; } }
+        if (!o) return null;
+        var b = { score: G.score, combo: G.combo, goldKills: G.goldKills || 0, hp: o.hp, isReversal: !!o.isReversal };
+        damageObstacle(o, (typeof dmg === 'number') ? dmg : 9999);
+        return { before: b, after: { score: G.score, combo: G.combo, goldKills: G.goldKills || 0, hp: o.hp, dead: !!o.dead, isReversal: !!o.isReversal } };
+      },
       setLiveTopForTest: function (list) { liveTop = normalizeLiveTop(list || []); top10ListCache = liveTop.slice(); },
       forceCheck: function () { updateRivalSystem(0); },
       // 1위 독주 견제 총알 속도 검증: 같은 시점에서 견제 OFF/ON일 때 새 적 총알(pellet) 속도를 각각 만들어 비교
@@ -14973,6 +15166,9 @@
     window.__YKD_RIVAL__ = rivalHook;
     try {
       Object.defineProperty(rivalHook, 'reversalBoxSpawned', { get: function () { return !!G.reversalBoxSpawned; }, enumerable: true });
+      // v15.74: ⚡ 역전 찬스 로고 상자 2회차 슬롯·출현 횟수
+      Object.defineProperty(rivalHook, 'reversalSlotsSpawned', { get: function () { return G.reversalSlotsSpawned ? G.reversalSlotsSpawned.slice() : [false, false]; }, enumerable: true });
+      Object.defineProperty(rivalHook, 'reversalBoxCount', { get: function () { return G.reversalBoxCount || 0; }, enumerable: true });
       Object.defineProperty(rivalHook, 'leaderCheckActive', { get: function () { return !!G.leaderCheckActive; }, enumerable: true });
       // v15.66: 🚨 1위 독주 상한선 — 현재 상태·상한 점수(top1 + 25,860 또는 0)
       Object.defineProperty(rivalHook, 'leaderCapTriggered', { get: function () { return !!G.leaderCapTriggered; }, enumerable: true });
