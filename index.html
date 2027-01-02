@@ -416,6 +416,7 @@
    *    v15.72: 🤫 👑 1위 독주 상한선(+25,860) 발동 후 점수 획득 ×0.1 스텔스 축소 — ① LEADER_CAP_SCORE_MULT = 0.1 · 독주 상한선 발동(leaderCapTriggered) 순간부터 모든 점수 획득(G.score += 11곳 전부)이 단일 헬퍼 applyLeaderCapScore(rawPts)를 거쳐 ×0.1(Math.max(1, Math.round(pts × 0.1)))로 축소 ② 상한을 넘기는 단일 대형 타격(예: 보스 격파 +54,000)은 상한선까지(under)는 원점수 그대로 + 초과분(over)만 ×0.1 → 예: 555,000 + 54,000 vs cap 561,538 → 561,538 + 4,746 = 566,284 ③ 팝업·HUD 표시 점수도 헬퍼 반환값을 사용해 실제 증가분과 100% 일치 ④ 상한 미발동·오프라인(liveTop1Score 0)·상한 이하 정상 플레이 100% 불변 ⑤ 토스트·비프·진동·'독주/상한' 문구 0(완전 스텔스) ⑥ QA용 window.__YKD_RIVAL__에 LEADER_CAP_SCORE_MULT·applyLeaderCapScoreForTest 추가 · 스플래시 버전 배지 v15.72
    *    v15.73: 🥩 따라잡기 보정 강화(우정한우 22%→26% · 평균 기준 4~10위 복원) + ⚡ 역전 찬스 황금상자 완화(60초·15% → 50초·20%) — ① BUFF_TABLE_CATCHUP: 우정한우 26 · 김칩스 21 · 수달크림 21 · 맨투맨 15 · 육진대 모임 17 = 합 100 (TOP 10 평균 이하 페이스에서만 사용 · 기본 BUFF_TABLE·PPL_DEFS.weight 17/26/25/15/17 불변) ② REVERSAL_BOX_ZONE 0.15 → 0.20 (다음 순위와 20% 이내 = 80% 이상) · 역전 찬스 발동 시각 G.elapsed >= 60.0 → 50.0 ③ 따라잡기 보정 평균 기준 5~10위 → 4~10위 복원: computeTop10Baseline() 유효 점수(>0) 내림차순 정렬 후 4명 이상이면 4~10위(desc.slice(3, 10), range '4-10') · 1~3명이면 그 구성원 그대로 평균(range '1-3') · 빈 목록/오프라인/오류는 폴백 300,000 그대로 · G.liveRivalList(1~10위 전체)와 v15.65 순위 경쟁 3종 100% 불변 ④ 그 외 로직·수치·UI·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.73
    *    v15.74: ⚡ 역전 찬스 전용 육진대 로고 상자(판당 최대 2회 · 격파 시 올버프 +1Lv) + 🥩 따라잡기 보정 우정한우 26%→22% — ① ICON_SRC에 logo: yukjindae_logo.png 추가·imgIcon 선로딩(이미지 자산 파일 변경 0) ② spawnGoldBox(opts)에 isReversal 옵션 추가 — ⚡ 역전 찬스만 spawnGoldBox({ isReversal: true })로 호출하고 일반 황금 택배 상자(18/42/68초)는 옵션 없이 100% 그대로(HP 55·+2,500·크기·이동 동일) ③ drawItem에서 isReversal && 로고 로드 시 펄스 황금 후광(radialGradient #FFE66D→#FFB020→투명 + 회전 광선) + ctx.arc() 원형 clip() 안에 yukjindae_logo.png를 꽉 차게 그려 모서리 100% 잘라냄 + 흰·금 원형 스티커 테두리(lineWidth 3px) + 피격 순간 흰 플래시 · 체력 미니 바는 로고 테두리 아래로 살짝 내림 · 기존 별 반짝임·흔들림·게이지 그대로 ④ ⚡ 역전 찬스 2회차 슬롯 — G.reversalSlotsSpawned [false,false]·G.reversalBoxCount 0 (G.reversalBoxSpawned는 1회차 발동 시 true 유지) · 1회차 G.elapsed >= 35.0 && 다음 순위와 20% 이내(REVERSAL_BOX_ZONE 0.20) · 2회차 G.elapsed >= 72.0 && 15% 이내(REVERSAL_SLOT2_ZONE 0.15) · 37초 간격 · else-if로 같은 프레임 동시 발동 금지 · initRivalRun()에서 둘 다 초기화 · 토스트 `⚡ 역전 찬스! 육진대 로고 출현!` ⑤ 🎉 로고 상자 격파 보너스 — destroyGoldBox·applyUltImpact(필살기 일괄 격파) 모두에서 기존 황금 상자 보상(+2,500 × 피버/스퍼트 + goldBoxUltGain)에 더해 grantAllBuffLvUp(): 5종 버프 모두 +1Lv(최대 Lv3) · applyBuff(it, { quiet: true })로 기존 버프 로직(피버·타이머·변신·동료 합류·applyGaugeHeal 독주 상한 +1% 캡)만 재사용하고 PPL 컷인 5장·개별 팝업·개별 사운드·스크럼 생략 · 팝업 `🎉 육진대 올버프 +1Lv!!` 1개 + 황금 색종이 · 일반 황금 상자(isReversal falsy)는 버프 변화 0 ⑥ 🥩 BUFF_TABLE_CATCHUP 우정한우 26→22 · 김칩스 21→23 · 수달크림 21→23 · 맨투맨 15 · 모임 17 = 합 100 (기본 BUFF_TABLE·PPL_DEFS.weight 17/26/25/15/17 · 4~10위 평균 기준 불변) ⑦ QA용 window.__YKD_RIVAL__에 goldBoxes·reversalSlotsSpawned·reversalBoxCount·buffSnapshot·spawnGoldBoxForTest·hasReversalLogoImg·hitGoldBoxForTest 추가 · 그 외 로직·수치·UI·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.74
+   *    v15.75: 🥩 고기 드랍률 상향(평상시 20% · 따라잡기 25%) + 🧴 수달크림 '아빠 이속 UP' + ⚡ 10위 아래도 역전 로고 상자 — ① BUFF_TABLE(평상시): 우정한우 17→20 · 김칩스 26→24 · 수달크림 25→24 · 맨투맨 15 · 육진대 모임 17 = 합 100 (PPL_DEFS.weight 20/24/24/15/17 동기화) ② BUFF_TABLE_CATCHUP(따라잡기 보정 ON): 우정한우 22→25 · 김칩스 23→22 · 수달크림 23→21 · 맨투맨 15 · 모임 17 = 합 100 (4~10위 평균 기준·발동 조건 불변) ③ 수달크림(soothal) 아빠 이동 속도 UP — SOOTHAL_SPEED_LV [1.15, 1.25, 1.35](Lv1 +15% · Lv2 +25% · Lv3 MAX +35%) · soothalActiveSpeedMult(): G.buffs.soothal > 0 && buffLevel('soothal') >= 1일 때만 배율 적용(레벨 0·만료 시 정확히 1.0) · 손가락 따라오기 rate 13 × 배율 + PC 방향키 KEY_MOVE_SPEED × 배율 · 기존 필살기 게이지 즉시 UP(+6/9/13%)·+300점·레벨 유지 타이머(4.0/5.0/6.0초)·알약 표시 100% 유지 · grantAllBuffLvUp(역전 로고 올버프 +1Lv)에서도 applyBuff('soothal') 경유로 자동 적용 ④ PPL_DEFS.soothal.line `수달크림! 필살기 게이지 UP + 이속 UP!` ⑤ ⚡ 역전 찬스 로고 상자 조건 완화 — 10위 컷(liveRivalList 최저 점수) 아래(belowTop10)면 80%/85% 문턱 없이도 발동: 1회차 t>=35.0 · 2회차 t>=72.0 · 10위 이상이면 기존 gap <= 0.20 / 0.15 그대로 · else-if·판당 최대 2회·올버프 +1Lv·로고/후광/토스트 100% 그대로 ⑥ QA용 window.__YKD_RIVAL__에 SOOTHAL_SPEED_LV·soothalSpeedMult·dadState·setDadForTest·setDadTargetForTest·stallBuffSpawnForTest 추가 · snapshot에 top10Cut·belowTop10 추가 · 그 외 로직·수치·UI·자산·가이드·PPL/컷인 전부 불변 · 스플래시 버전 배지 v15.75
    *    아빠의 상시 자동 하트·별 총알이 아래→위로 날아가 적 몹을 격파하고, 보스도 정통으로 격파한다.
    *    맞으면 게이지 감소, 안 맞고 하단 방어선을 통과해도 회피 성공! 버프·PPL은 챙겨 먹고, 맨투맨 무적·한우 파워 땐 3갈래 강화 샷!
    *  - 바탕: 따뜻한 크림(#FFF8EE) · 스카이 블루 · 민트(#D1F0E2). 육진대 시그니처 블루(#1D63DC→#2B7FFF)는
@@ -4061,7 +4062,7 @@
       <img class="splash-logo" id="splash-logo" src="yukjindae_logo.png" alt="육진대 공식 로고" />
     </div>
     <p class="splash-credit" id="splash-credit">제작 : 승찬아빠 · 서울</p>
-    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.74</span>
+    <span class="splash-version" id="splash-version" aria-label="게임 버전">v15.75</span>
     <p class="splash-tip" id="splash-tip">TIP : 보스 점수가 많으니 꼭 잡아요</p>
     <span class="splash-hint">탭하면 바로 시작</span>
   </div>
@@ -4448,7 +4449,7 @@
   // ======================= CONSTANTS =======================
   var DURATION = 90;
   // v15.6: 앱 버전 — 오프닝 스플래시의 파스텔 버전 배지(v15.10)와 추후 업데이트 표기를 이 상수 하나로 관리
-  var APP_VERSION = 'v15.74';
+  var APP_VERSION = 'v15.75';
   // v15.8: 시작하기 → 로딩중... 미니 튜토리얼(#screen-loading-tip) 표시 시간(초) — 이 시간이 지난 뒤에야 initGame()의 90초 타이머가 시작된다
   // v15.18: 3.0 → 5.0초 (로딩 게이지가 0%에서 100%까지 정확히 이 시간 동안 선형(linear)으로 차오른다 · 중간 스킵 불가)
   // v15.56: 5.0 → 6.0초 (3곳 손가락 5.1초 한 바퀴 + 마지막 0.9초 여유 · 타이머/게이지 모두 이 상수 하나로 동기화)
@@ -4645,12 +4646,12 @@
   };
   // v14: PPL 버프 5종 합계 100% — v15.15 '고득점·도파민 몰빵': 우정한우 25 · 김칩스 25 · 수달크림 25 · 육진대 모임 15 · 맨투맨 10
   //   (일반 버프 정기모임·소모임·점벙은 완전 삭제 — meeting은 '동료 아빠 합류 전용' PPL로 승격)
-  var BUFF_TABLE = [['hanwoo', 17], ['kimchips', 26], ['soothal', 25], ['sweatshirt', 15], ['meeting', 17]]; // v15.35: 한우 15→17 · 김칩스 30→26 · 수달 25 유지 · 맨투맨 15 유지 · 모임 15→17 = 100
+  var BUFF_TABLE = [['hanwoo', 20], ['kimchips', 24], ['soothal', 24], ['sweatshirt', 15], ['meeting', 17]]; // v15.75: 한우 17→20 · 김칩스 26→24 · 수달 25→24 · 맨투맨 15 유지 · 모임 17 유지 = 100 (PPL_DEFS.weight 동기화)
   // v15.64: 🥩 TOP 10 평균 이하 따라잡기 보정 테이블 — 초반 5초 이후 현재 점수가 예상 페이스(TOP10 평균 × t/90)보다 낮을 때만 사용
-  //   v15.74: 우정한우 26→22 (-4%p) · 김칩스 21→23 · 수달크림 21→23 · 맨투맨 15 · 모임 17 = 합 100 (기본 BUFF_TABLE·PPL_DEFS.weight 17/26/25/15/17과 4~10위 평균 기준은 그대로)
-  var BUFF_TABLE_CATCHUP = [['hanwoo', 22], ['kimchips', 23], ['soothal', 23], ['sweatshirt', 15], ['meeting', 17]];
+  //   v15.75: 우정한우 22→25 (+3%p) · 김칩스 23→22 · 수달크림 23→21 · 맨투맨 15 · 모임 17 = 합 100 (기본 BUFF_TABLE·PPL_DEFS.weight 20/24/24/15/17과 4~10위 평균 기준은 그대로)
+  var BUFF_TABLE_CATCHUP = [['hanwoo', 25], ['kimchips', 22], ['soothal', 21], ['sweatshirt', 15], ['meeting', 17]];
   var TOP10_AVG_FALLBACK = 300000; // v15.64: TOP 10을 못 불러오면(오프라인·빈 목록·fetch 불가) 쓰는 안전 폴백 평균
-  var CATCHUP_AFTER_T = 5;         // v15.64: 초반 0~5초는 보정 없음(중립 17%)
+  var CATCHUP_AFTER_T = 5;         // v15.64: 초반 0~5초는 보정 없음(중립 20% · v15.75)
   // v15.65: 🏆 실시간 TOP 10 연동 3종 상수 (발동하지 않을 때는 기존 밸런스·상수 100% 그대로)
   var RIVAL_CHIP_GAP = 100000;         // 🎯 칩 표시 문턱: 10위 점수 - 100,000점 이상이면 표시(10위를 추월한 뒤엔 항상 표시)
   var RIVAL_TOAST_TIME = 1.6;          // 🔥 추월 축하 토스트 표시 시간(초)
@@ -4668,9 +4669,9 @@
   var LEADER_CAP_SCORE_MULT = 0.1;     // v15.72: 🤫 독주 상한선 발동 후 점수 획득 ×0.1 축소 (스텔스 · 미발동·오프라인·상한 이하는 기존 그대로)
   // v14: PPL 5종 정의(아이콘·가중치·역할·컷인 문구의 단일 출처) — meeting은 돗자리 모임 사진 스티커 icon_group.png에 연결
   var PPL_DEFS = {
-    hanwoo:     { key: 'hanwoo',     name: '우정한우육가공', weight: 17, icon: 'icon_hanwoo.png',   cutinImg: 'icon_hanwoo.png',   aura: '#B3122E', cls: 'ppl-hanwoo',   dad: false, line: '우정한우육가공! 일정시간 점수 ×2~×3!' },
-    kimchips:   { key: 'kimchips',   name: '김칩스',       weight: 26, icon: 'icon_kimchips.png', cutinImg: 'icon_kimchips.png', aura: '#FFB020', cls: 'ppl-kimchips', dad: false, line: '김칩스! 너무 맛있다.' },
-    soothal:    { key: 'soothal',    name: '수달크림',     weight: 25, icon: 'icon_soothal.png',  cutinImg: 'icon_soothal.png',  aura: '#2DD4BF', cls: 'ppl-soothal',  dad: false, line: '수달크림! 필살기 게이지 UP!' },
+    hanwoo:     { key: 'hanwoo',     name: '우정한우육가공', weight: 20, icon: 'icon_hanwoo.png',   cutinImg: 'icon_hanwoo.png',   aura: '#B3122E', cls: 'ppl-hanwoo',   dad: false, line: '우정한우육가공! 일정시간 점수 ×2~×3!' },
+    kimchips:   { key: 'kimchips',   name: '김칩스',       weight: 24, icon: 'icon_kimchips.png', cutinImg: 'icon_kimchips.png', aura: '#FFB020', cls: 'ppl-kimchips', dad: false, line: '김칩스! 너무 맛있다.' },
+    soothal:    { key: 'soothal',    name: '수달크림',     weight: 24, icon: 'icon_soothal.png',  cutinImg: 'icon_soothal.png',  aura: '#2DD4BF', cls: 'ppl-soothal',  dad: false, line: '수달크림! 필살기 게이지 UP + 이속 UP!' },
     sweatshirt: { key: 'sweatshirt', name: '육진대 맨투맨', weight: 15, icon: 'icon_mtm.png',     cutinImg: 'dad_mtm.png',       aura: '#FFC02E', cls: 'ppl-mtm',      dad: true,  line: '육진대 맨투맨 변신!' },
     meeting:    { key: 'meeting',    name: '육진대 모임',   weight: 17, icon: 'icon_group.png',   cutinImg: 'icon_group.png',    aura: '#2DA98C', cls: 'ppl-meeting',  dad: false, line: '육진대 모임! 아빠 합류 + 엄마 휴식!' }
   };
@@ -4826,6 +4827,7 @@
   var KIMCHIPS_WAYS_LV = [1, 2, 3];          // 김칩스: 1발 / 2갈래 / 3갈래
   var SOOTHAL_ULT_LV = [6, 9, 13];          // v15.25 수달크림: 필살기 게이지 즉시 UP — Lv1 +6% · Lv2 +9% · Lv3 MAX +13% (v15.24 9/13/18 → 추가 하향)
   var SOOTHAL_DUR_LV = [4.0, 5.0, 6.0];      // v15.27 수달크림: 레벨 유지(알약 표시) 타이머 Lv1 4.0초 · Lv2 5.0초 · Lv3 MAX 6.0초 (v15.19 5.5/6.5/8.0 → -20~25% 하향)
+  var SOOTHAL_SPEED_LV = [1.15, 1.25, 1.35]; // v15.75 수달크림: 아빠 이동 속도 UP — Lv1 ×1.15(+15%) · Lv2 ×1.25(+25%) · Lv3 MAX ×1.35(+35%) · 필살기 게이지 UP(+6/9/13%)은 그대로 유지
   var SHORT_BUFF_DUR_LV = [4.0, 5.0, 6.0];   // v15.27 김칩스·맨투맨(무적) 지속 — Lv1 4.0초 · Lv2 5.0초 · Lv3 MAX 6.0초 (v15.19 5.5/6.5/8.0 → -20~25% 하향)
   var MEETING_DUR_LV = [5.5, 6.0, 6.5];      // v15.32 육진대 모임 유지 시간 — Lv1 5.5초 유지 · Lv2 6.0초(-0.8) · Lv3 MAX 6.5초(-1.5) (v15.27 5.5/6.8/8.0 에서 Lv2·3만 하향)
   var PPL_CUTIN_TIME = 1.0;     // v15.29: PPL 미니 컷인 길이(초) 1.3 → 1.0 — CSS pplBandPop 1.0s와 완벽 동기화 (v15.2 1.5 → 1.3 → 1.0)
@@ -6870,7 +6872,7 @@
       }
     }
 
-    // ---- ③ ⚡ 역전 찬스 육진대 로고 상자 — 판당 최대 2회 (1회차: 35초 이후·20% 이내 / 2회차: 72초 이후·15% 이내 · spawnGoldBox({ isReversal: true }) · v15.74) ----
+    // ---- ③ ⚡ 역전 찬스 육진대 로고 상자 — 판당 최대 2회 (1회차: 35초 이후 / 2회차: 72초 이후 · v15.75: 10위 아래면 문턱 없이, 10위 이상이면 gap <= 20% / 15% 이내 · spawnGoldBox({ isReversal: true }) · v15.74) ----
     if (G.running && G.gauge > 0) {
       var revSlot = -1;
       // else-if: 같은 프레임에 두 슬롯이 동시에 터지지 않게 1회차부터 순서대로 판정
@@ -6879,7 +6881,11 @@
       if (revSlot >= 0) {
         var rt = currentRivalTarget();
         var revZone = (revSlot === 0) ? REVERSAL_BOX_ZONE : REVERSAL_SLOT2_ZONE;
-        if (rt && G.score < rt.score && (rt.score - G.score) <= rt.score * revZone) {
+        // v15.75: 10위 컷(오름차순 liveRivalList[0] = 10번째·최저 점수)보다 내 점수가 낮으면 belowTop10 → 80%/85% 문턱 없이 발동!
+        //         (10위 이상이면 belowTop10 false → 기존 gap <= revZone 규칙 그대로 · 오프라인·빈 목록이면 목록이 없어 발동 안 함)
+        var top10Cut = (G.liveRivalList && G.liveRivalList.length) ? G.liveRivalList[0].score : 0;
+        var belowTop10 = !!(G.liveRivalList && G.liveRivalList.length > 0 && G.score < top10Cut);
+        if (belowTop10 || (rt && G.score < rt.score && (rt.score - G.score) <= rt.score * revZone)) {
           G.reversalSlotsSpawned[revSlot] = true;
           G.reversalBoxCount = (G.reversalBoxCount || 0) + 1;
           if (revSlot === 0) G.reversalBoxSpawned = true; // 하위 호환
@@ -7589,8 +7595,8 @@
 
   // ======================= v15.64: 🥩 TOP 10 평균 이하 따라잡기 보정 =======================
   //  - 진행 시간 t(0~90초) 기준 예상 페이스 paceScore = G.top10Avg × (t / 90)
-  //  - t >= 5초이고 현재 점수 G.score < paceScore일 때만 보정 테이블(BUFF_TABLE_CATCHUP): 우정한우 17→22 (+5%p · v15.73 26% → v15.74 22%) · 김칩스 26→23 · 수달크림 25→23 · 맨투맨 15 · 모임 17 = 합 100
-  //  - 평균 이상 페이스(score >= paceScore)와 초반 0~5초는 기존 BUFF_TABLE(17/26/25/15/17) 그대로 — 유저 UI 문구 없는 숨은 보정
+  //  - t >= 5초이고 현재 점수 G.score < paceScore일 때만 보정 테이블(BUFF_TABLE_CATCHUP): 우정한우 20→25 (+5%p · v15.74 22% → v15.75 25%) · 김칩스 24→22 · 수달크림 24→21 · 맨투맨 15 · 모임 17 = 합 100
+  //  - 평균 이상 페이스(score >= paceScore)와 초반 0~5초는 기존 BUFF_TABLE(20/24/24/15/17) 그대로 — 유저 UI 문구 없는 숨은 보정
   function catchupPace(t, score, avg) {
     var tt = Math.min(DURATION, Math.max(0, Number(t) || 0));
     var a = (Number(avg) > 0) ? Number(avg) : TOP10_AVG_FALLBACK;
@@ -7614,7 +7620,7 @@
   // v15.2: PPL 버프 5종은 하늘 위에서 천천히 둥실둥실 독립적으로 내려온다! (디버프 격파 드롭 없음)
   function spawnBuff(forcedType) {
     // v7: 중복 버프 허용 — 직전 버프 연속 배제 없이 매번 독립 확률로 뽑는다
-    var type = forcedType || pickBuffType(); // v15.64: TOP 10 평균 이하 페이스면 우정한우 확률 보정(v15.73: 26%)
+    var type = forcedType || pickBuffType(); // v15.64: TOP 10 평균 이하 페이스면 우정한우 확률 보정(v15.75: 25%)
     G.lastBuff = type;
     var def = BUFF[type];
     var sc = G.sc;
@@ -7898,9 +7904,9 @@
     updateMomCutin(dt); // v13: 엄마 상태 대형 중앙 컷인(70/40/20%) — 게임은 멈추지 않고 계속 흐른다
 
     updateKeyboardInput(dt); // v15.6: PC 방향키(←→↑↓ · WASD)로도 아빠를 움직인다
-    // ---- 아빠가 손가락을 부드럽게 따라감 (v15.14: 수달크림 이동 속도 업 삭제 — 필살기 게이지 UP 전용!) ----
+    // ---- 아빠가 손가락을 부드럽게 따라감 (v15.75: 🧴 수달크림 활성 중에는 아빠 이속 UP — rate × SOOTHAL_SPEED_LV[Lv1 1.15 · Lv2 1.25 · Lv3 1.35] · 만료/레벨 0이면 정확히 1.0) ----
     var d = G.dad;
-    var rate = 13; // v15.8: 컨디션 저하(느려짐) 삭제 — v15.14: 수달크림 이속 업도 삭제 → 항상 일정한 손맛
+    var rate = 13 * soothalActiveSpeedMult(); // v15.8: 컨디션 저하(느려짐) 삭제 — v15.75: 수달크림 이속 업(레벨별 ×1.15/1.25/1.35)만 추가
     var k = 1 - Math.exp(-rate * dt);
     var oldX = d.x;
     d.x += (d.tx - d.x) * k;
@@ -8809,6 +8815,14 @@
   // v15.33 우정한우육가공: 획득 즉시 엄마 휴식 게이지 회복 — v15.59 Lv1 +5% · Lv2 +6% · Lv3 MAX +8% (모임과 동일)
   function hanwooHeal(lv) { return HANWOO_HEAL_LV[clampLv(lv) - 1]; }
   function soothalDuration(lv) { return SOOTHAL_DUR_LV[clampLv(lv) - 1]; }      // v15.27: 4.0 / 5.0 / 6.0초 (레벨 유지 타이머)
+  // v15.75: 🧴 수달크림 아빠 이동 속도 배율 — 버프 타이머가 살아 있고(G.buffs.soothal > 0) 레벨이 1 이상일 때만 적용, 레벨 0·만료 시 정확히 1.0
+  function soothalSpeedMult(lv) { return SOOTHAL_SPEED_LV[clampLv(lv) - 1]; } // ×1.15 / ×1.25 / ×1.35
+  function soothalActiveSpeedMult() {
+    if (!(G.buffs && G.buffs.soothal > 0)) return 1;
+    var soLv = buffLevel('soothal');
+    if (soLv < 1) return 1;
+    return soothalSpeedMult(soLv);
+  }
   // v14: 동료 아빠 합류는 오직 '육진대 모임(meeting)' PPL 전용! (v15.16: 최대 4명 = 메인 1 + 동료 3)
   function canRecruitDad() { return !!(G.mates && G.mates.length < DAD_MAX_COUNT - 1); }
   function recruitDad(it, quiet) {
@@ -11913,7 +11927,7 @@
     var ky = (INPUT.keys.down ? 1 : 0) - (INPUT.keys.up ? 1 : 0);
     if (!kx && !ky) return;
     var len = Math.sqrt(kx * kx + ky * ky) || 1;
-    var step = KEY_MOVE_SPEED * G.sc * dt;
+    var step = KEY_MOVE_SPEED * G.sc * dt * soothalActiveSpeedMult(); // v15.75: 🧴 수달크림 활성 중 PC 방향키 이동도 같은 배율로 UP
     var d = G.dad;
     var mx = dadSquadExtent();
     d.tx = Math.min(G.W - mx, Math.max(mx, d.tx + (kx / len) * step));
@@ -15047,6 +15061,7 @@
       REVERSAL_SLOT1_AT: REVERSAL_SLOT1_AT, // v15.74
       REVERSAL_SLOT2_AT: REVERSAL_SLOT2_AT, // v15.74
       REVERSAL_SLOT2_ZONE: REVERSAL_SLOT2_ZONE, // v15.74
+      SOOTHAL_SPEED_LV: SOOTHAL_SPEED_LV.slice(), // v15.75: 🧴 수달크림 아빠 이속 배율 [1.15, 1.25, 1.35]
       LEADER_GAP_CAP: LEADER_GAP_CAP,
       LEADER_CAP_HEAL_MAX: LEADER_CAP_HEAL_MAX,
       LEADER_CAP_DRAIN_TIME: LEADER_CAP_DRAIN_TIME,
@@ -15089,7 +15104,9 @@
           goldBoxes: G.items ? G.items.filter(function (o) { return o.isGold && !o.dead; }).map(function (o) { return { isReversal: !!o.isReversal, hp: o.hp, maxHp: o.maxHp, state: o.state, x: Math.round(o.x), y: Math.round(o.y), r: o.r }; }) : [], // v15.74: ⚡ 역전 찬스 로고 상자 검증
           goldSpawnedFlags: G.goldSpawned ? G.goldSpawned.slice() : [],
           liveRivals: G.liveRivalList.slice(),
-          gauge: G.gauge
+          gauge: G.gauge,
+          top10Cut: (G.liveRivalList && G.liveRivalList.length) ? G.liveRivalList[0].score : 0, // v15.75: 10위 컷(오름차순 [0] = 최저 점수)
+          belowTop10: !!(G.liveRivalList && G.liveRivalList.length > 0 && G.score < G.liveRivalList[0].score) // v15.75: 10위 아래면 true
         };
       },
       state: function () { return rivalHook.snapshot(); },
@@ -15139,6 +15156,23 @@
       setUltForTest: function (v) { G.ult = Math.max(0, Math.min(ULT_MAX, Number(v) || 0)); updateUltUI(); },
       ultState: function () { return { ult: G.ult, ultActive: !!G.ultActive, ultT: G.ultT || 0, ultCutinDur: G.ultCutinDur || 0, ultImpacted: !!G.ultImpacted, reversalUltWipes: G.reversalUltWipes || 0 }; },
       hasReversalLogoImg: function () { return !!(imgIcon.logo && imgIconOk.logo); },
+      // v15.75: 🧴 수달크림 아빠 이속 배율 검증 — 현재 배율 · 아빠 위치/타깃 · 테스트용 배치
+      soothalSpeedMult: function () { return soothalActiveSpeedMult(); },
+      dadState: function () { return G.dad ? { x: G.dad.x, y: G.dad.y, tx: G.dad.tx, ty: G.dad.ty, vx: G.dad.vx || 0, w: G.dad.w, h: G.dad.h } : null; },
+      setDadForTest: function (x, y, tx, ty) {
+        if (!G.dad) return null;
+        var mx = dadSquadExtent();
+        var px = (typeof x === 'number') ? x : G.dad.x;
+        var py = (typeof y === 'number') ? y : G.dad.y;
+        G.dad.x = Math.min(G.W - mx, Math.max(mx, px));
+        G.dad.y = Math.min(dadMaxY(), Math.max(G.H * DAD_MIN_Y, py));
+        G.dad.tx = (typeof tx === 'number') ? Math.min(G.W - mx, Math.max(mx, tx)) : G.dad.x;
+        G.dad.ty = (typeof ty === 'number') ? Math.min(dadMaxY(), Math.max(G.H * DAD_MIN_Y, ty)) : G.dad.y;
+        G.dad.vx = 0;
+        return { x: G.dad.x, y: G.dad.y, tx: G.dad.tx, ty: G.dad.ty };
+      },
+      setDadTargetForTest: function (x, y) { setDadTarget(x, y); return G.dad ? { tx: G.dad.tx, ty: G.dad.ty } : null; },
+      stallBuffSpawnForTest: function (sec) { G.buffTimer = Math.max(G.buffTimer, Number(sec) || 0); return G.buffTimer; }, // v15.75: QA용 — 자연 버프 스폰을 sec초 뒤로 미룸(수달 만료 체인 검증)
       hitGoldBoxForTest: function (dmg) {
         var o = null;
         for (var i = 0; i < G.items.length; i++) { if (G.items[i].isGold && !G.items[i].dead) { o = G.items[i]; break; } }
